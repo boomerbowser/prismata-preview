@@ -274,6 +274,97 @@ these are the values that technique uses.</p>
 <p>Support claims must be verified on actual target browsers/devices. A native implementation should use supported compositor APIs where appropriate and adapt the custom hierarchy elsewhere. The browser preview does not prove native rendering, energy performance or accessibility parity.</p>
 <h2 id="performance-and-composition">Performance and composition</h2>
 <p>Keep backdrop filters confined to a few bounded surfaces, avoid continuous blur animations, and avoid putting a scrolling text layer under numerous overlapping filters. A low-power mode can select the opaque recipe without changing geometry. Measure actual scroll/compositor behavior before setting device-specific budgets.</p>
+<h2 id="atmosphere-styles-31">Atmosphere styles (3.1)</h2>
+<p>Plastic's atmosphere is chosen with <code>data-prismata-atmosphere</code> on the Plastic
+element or any ancestor (<code>atmosphereStyle</code> in a platform library):</p>
+<div class="pr-table-scroll"><table class="pr-table">
+<thead>
+<tr>
+<th>Style</th>
+<th>Where the palette's light falls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aurora</code></td>
+<td>The approved recipe and the default: a glow at upper left, the seed and the companion in opposite corners</td>
+</tr>
+<tr>
+<td><code>horizon</code></td>
+<td>A glow along the top edge over two long diagonal sweeps</td>
+</tr>
+<tr>
+<td><code>spotlight</code></td>
+<td>One centred glow over the seed rising from the bottom edge</td>
+</tr>
+<tr>
+<td><code>mesh</code></td>
+<td>A colour in each corner</td>
+</tr>
+<tr>
+<td><code>still</code></td>
+<td>No atmosphere: the opaque canvas alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every style is opaque and bounded by the atmosphere setting, so Plastic never
+reveals what is behind it and the contrast of everything above it is unchanged.
+The inactive window still removes the atmosphere whatever the style.</p>
+<h2 id="fidelity-tiers-31">Fidelity tiers (3.1)</h2>
+<p>A scope renders at one of three fidelities, chosen with
+<code>data-prismata-fidelity</code> (written by <code>core/assets/core/fidelity.js</code>, or by a
+platform library's provider). Load <code>@prismata/core/fidelity</code> after
+<code>@prismata/core/css</code>.</p>
+<div class="pr-table-scroll"><table class="pr-table">
+<thead>
+<tr>
+<th>Tier</th>
+<th>For</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseline</code></td>
+<td>Everyone, by default</td>
+<td>Nothing: the approved appearance</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>Desktops with a hardware GPU, integrated included</td>
+<td>Resin's rim lenses the backdrop with chromatic dispersion while its interior keeps the 20px blur (Chromium); a specular highlight follows the pointer over a control, on the rim in light mode and the pad in dark</td>
+</tr>
+<tr>
+<td><code>lite</code></td>
+<td>Devices that cannot afford live backdrop blur</td>
+<td>Frost and free-standing Resin are painted from a frozen copy of Plastic's atmosphere, as Mica samples the wallpaper once; controls drop their blur; Mirage uses its opaque scrim; shaders do not run</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>resolveFidelity({ requested, rules, signals })</code> chooses the tier. <code>auto</code>
+selects <code>lite</code> on a software renderer, the data saver, 2GB of memory or less, or
+a phone with four cores or fewer, and <code>full</code> otherwise. Products add rules per
+platform, model, GPU, brand, memory and cores, first match wins:
+<code>{ when: { platform: 'Android', model: '/^Pixel 6/' }, tier: 'lite' }</code>.</p>
+<p>Reduced transparency, forced colours and the opaque effects setting resolve to
+<code>baseline</code> and render exactly as without a tier; <code>tests/fidelity/a11y.mjs</code>
+compares the pixels. Measured on the reference scene
+(<code>tools/bench-fidelity.mjs</code>): on an integrated GPU every tier holds 60fps; on a
+software renderer baseline runs at about 13fps and lite at 60fps.</p>
+<h3 id="on-native-platforms">On native platforms</h3>
+<p>Native libraries take both features from <code>tokens/surface-recipes.json</code>, the
+same way they take every other surface:
+- Each record's <code>variants.atmosphere</code> and <code>variants.fidelity</code> hold what a style
+  or a tier changes, as declarations in the shape of a fallback branch.
+- The top-level <code>fidelity</code> record says what each tier asks of a platform beyond
+  those declarations.
+- <strong>Lite:</strong> the four <code>--pr-lite-*</code> measurements come from the platform's own
+  layout.
+- <strong>Full:</strong> the lens parameters (<code>fidelity.full.lens</code>) are the ones the web
+  runtime uses. A native library builds its lens from them with its own shader
+  (Metal, AGSL or WGSL) when the library itself is built. Until then, native
+  <code>full</code> renders baseline plus the specular highlight.</p>
+<p>This follows Meridian's ruling of 28 November 2026: recipes now, lenses later.</p>
 <h2 id="spacing-and-the-layout-shell">Spacing and the layout shell</h2>
 <p>This section defines two scales as tokens. They name what Prismata's own shell already does, so something other than the preview can reach the values. Neither is a new design decision.</p>
 <p><strong>The spacing scale</strong> is the 4px rhythm, tied at two points to the reading rhythm: <code>md</code> is the 16px reading size and <code>lg</code>, 24px, is the step nearest the 25.6px leading, so a <code>lg</code> gap reads as one blank line between blocks.</p>
@@ -605,4 +696,4 @@ feather softens the edge of the fill against the frame behind it and does nothin
 <p>The <a href="../playground.html#foundations">Playground</a> renders the full hierarchy live, with
 atmosphere, Frost tint, elevation and content radius adjustable. The
 <a href="../playground.html#supporting-materials">supporting materials section</a> shows Haze, Stone
-and Mirage in the compositions each is intended for.</p><nav class="hub-pager" aria-label="Previous and next pages"><a class="hub-pager-link previous" href="../docs/accessibility.html" rel="prev"><span class="hub-pager-dir">Previous</span><span>Accessibility</span></a><a class="hub-pager-link next" href="../docs/components.html" rel="next"><span class="hub-pager-dir">Next</span><span>Components</span></a></nav></main><aside class="hub-rail" aria-labelledby="rail-heading"><p class="hub-rail-heading" id="rail-heading">On this page</p><ol class="hub-rail-list"><li><a href="#visual-acceptance-requirement">Visual acceptance requirement</a></li><li><a href="#recommended-defaults">Recommended defaults</a></li><li><a href="#material-family-and-inspiration">Material family and inspiration</a></li><li><a href="#material-assignment">Material assignment</a></li><li><a href="#material-recipe-values">Material recipe values</a></li><li><a href="#haze-integrated-reading-surfaces">Haze: integrated reading surfaces</a></li><li><a href="#stone-protected-labels">Stone: protected labels</a></li><li><a href="#mirage-modal-separation">Mirage: modal separation</a></li><li><a href="#plastic-mica-inspiration-and-adaptation">Plastic: Mica inspiration and adaptation</a></li><li><a href="#frost-acrylic-inspiration-and-adaptation">Frost: Acrylic inspiration and adaptation</a></li><li><a href="#resin-liquid-glass-inspiration-and-adaptation">Resin: Liquid Glass inspiration and adaptation</a></li><li><a href="#elevation-hierarchy">Elevation hierarchy</a></li><li><a href="#fallbacks">Fallbacks</a></li><li><a href="#performance-and-composition">Performance and composition</a></li><li><a href="#spacing-and-the-layout-shell">Spacing and the layout shell</a></li><li><a href="#the-type-scale">The type scale</a></li><li><a href="#scrolling">Scrolling</a></li><li><a href="#acceptance">Acceptance</a></li><li><a href="#resin-with-haze-interactive-and-compact-surfaces">Resin with Haze: interactive and compact surfaces</a></li><li><a href="#material-definition-on-small-and-nested-surfaces">Material definition on small and nested surfaces</a></li><li><a href="#light">Light</a></li><li><a href="#resin-never-contains-resin">Resin never contains Resin</a></li><li><a href="#media-and-text-compositions">Media and text compositions</a></li><li><a href="#see-it-working">See it working</a></li></ol></aside></div><footer class="site-footer hub-footer"><div class="hub-footer-mast"><a class="wordmark" href="../index.html" aria-label="Prismata, home"><span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../vendor/@prismata/core/assets/icons.svg#prismata"/></svg></span><span class="wordmark-name">prismata</span></a><p>The design system for Meridian Digital products.</p></div><div class="hub-footer-columns"><div class="hub-footer-column"><h2 class="hub-footer-heading">Foundations</h2><ul><li><a href="../docs/principles.html">Principles</a></li><li><a href="../docs/colors.html">Colour</a></li><li><a href="../docs/tokens.html">Tokens</a></li><li><a href="../docs/icons.html">Icons</a></li><li><a href="../docs/accessibility.html">Accessibility</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Materials</h2><ul><li><a href="../docs/materials.html">Materials</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Components</h2><ul><li><a href="../docs/components.html">Components</a></li><li><a href="../docs/catalogue.html">Catalogue</a></li><li><a href="../docs/motion-components.html">Component motion</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Motion</h2><ul><li><a href="../docs/motion.html">Motion</a></li><li><a href="../motion.html">Motion studies</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Platforms</h2><ul><li><a href="../platforms.html">Platforms</a></li><li><a href="../docs/adoption.html">Adoption</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Evidence</h2><ul><li><a href="../verification/report.html">Verification</a></li></ul></div></div><div class="hub-footer-base"><p>Built against <code>@prismata/core</code> 3.0.0. Meridian Digital, Inc.</p><ul class="hub-footer-links"><li><a href="../vendor/@prismata/core/docs/materials.md">Specification source</a></li><li><a href="https://github.com/boomerbowser/prismata">Source on GitHub</a></li></ul></div></footer></div><dialog class="pr-dialog hub-search" aria-labelledby="hub-search-title" data-search><form method="dialog" class="hub-search-form" role="search"><h2 class="hub-search-title" id="hub-search-title">Search Prismata</h2><div class="pr-field-shell hub-search-field"><input class="pr-input" type="search" id="hub-search-input" name="q" autocomplete="off" placeholder="A page, a section or a term" aria-describedby="hub-search-hint" aria-controls="hub-search-results" aria-autocomplete="list"></div><p class="hub-search-hint" id="hub-search-hint">Arrow keys move through the results; Enter opens one.</p><ul class="hub-search-results" id="hub-search-results" role="listbox" aria-label="Results"></ul><p class="hub-search-empty" hidden>Nothing matches. Try a material, a component or a token name.</p></form></dialog></body></html>
+and Mirage in the compositions each is intended for.</p><nav class="hub-pager" aria-label="Previous and next pages"><a class="hub-pager-link previous" href="../docs/accessibility.html" rel="prev"><span class="hub-pager-dir">Previous</span><span>Accessibility</span></a><a class="hub-pager-link next" href="../docs/components.html" rel="next"><span class="hub-pager-dir">Next</span><span>Components</span></a></nav></main><aside class="hub-rail" aria-labelledby="rail-heading"><p class="hub-rail-heading" id="rail-heading">On this page</p><ol class="hub-rail-list"><li><a href="#visual-acceptance-requirement">Visual acceptance requirement</a></li><li><a href="#recommended-defaults">Recommended defaults</a></li><li><a href="#material-family-and-inspiration">Material family and inspiration</a></li><li><a href="#material-assignment">Material assignment</a></li><li><a href="#material-recipe-values">Material recipe values</a></li><li><a href="#haze-integrated-reading-surfaces">Haze: integrated reading surfaces</a></li><li><a href="#stone-protected-labels">Stone: protected labels</a></li><li><a href="#mirage-modal-separation">Mirage: modal separation</a></li><li><a href="#plastic-mica-inspiration-and-adaptation">Plastic: Mica inspiration and adaptation</a></li><li><a href="#frost-acrylic-inspiration-and-adaptation">Frost: Acrylic inspiration and adaptation</a></li><li><a href="#resin-liquid-glass-inspiration-and-adaptation">Resin: Liquid Glass inspiration and adaptation</a></li><li><a href="#elevation-hierarchy">Elevation hierarchy</a></li><li><a href="#fallbacks">Fallbacks</a></li><li><a href="#performance-and-composition">Performance and composition</a></li><li><a href="#atmosphere-styles-31">Atmosphere styles (3.1)</a></li><li><a href="#fidelity-tiers-31">Fidelity tiers (3.1)</a></li><li><a href="#spacing-and-the-layout-shell">Spacing and the layout shell</a></li><li><a href="#the-type-scale">The type scale</a></li><li><a href="#scrolling">Scrolling</a></li><li><a href="#acceptance">Acceptance</a></li><li><a href="#resin-with-haze-interactive-and-compact-surfaces">Resin with Haze: interactive and compact surfaces</a></li><li><a href="#material-definition-on-small-and-nested-surfaces">Material definition on small and nested surfaces</a></li><li><a href="#light">Light</a></li><li><a href="#resin-never-contains-resin">Resin never contains Resin</a></li><li><a href="#media-and-text-compositions">Media and text compositions</a></li><li><a href="#see-it-working">See it working</a></li></ol></aside></div><footer class="site-footer hub-footer"><div class="hub-footer-mast"><a class="wordmark" href="../index.html" aria-label="Prismata, home"><span class="mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../vendor/@prismata/core/assets/icons.svg#prismata"/></svg></span><span class="wordmark-name">prismata</span></a><p>The design system for Meridian Digital products.</p></div><div class="hub-footer-columns"><div class="hub-footer-column"><h2 class="hub-footer-heading">Foundations</h2><ul><li><a href="../docs/principles.html">Principles</a></li><li><a href="../docs/colors.html">Colour</a></li><li><a href="../docs/tokens.html">Tokens</a></li><li><a href="../docs/icons.html">Icons</a></li><li><a href="../docs/accessibility.html">Accessibility</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Materials</h2><ul><li><a href="../docs/materials.html">Materials</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Components</h2><ul><li><a href="../docs/components.html">Components</a></li><li><a href="../docs/catalogue.html">Catalogue</a></li><li><a href="../docs/motion-components.html">Component motion</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Motion</h2><ul><li><a href="../docs/motion.html">Motion</a></li><li><a href="../motion.html">Motion studies</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Platforms</h2><ul><li><a href="../platforms.html">Platforms</a></li><li><a href="../docs/adoption.html">Adoption</a></li></ul></div><div class="hub-footer-column"><h2 class="hub-footer-heading">Evidence</h2><ul><li><a href="../verification/report.html">Verification</a></li></ul></div></div><div class="hub-footer-base"><p>Built against <code>@prismata/core</code> 3.1.0. Meridian Digital, Inc.</p><ul class="hub-footer-links"><li><a href="../vendor/@prismata/core/docs/materials.md">Specification source</a></li><li><a href="https://github.com/boomerbowser/prismata">Source on GitHub</a></li></ul></div></footer></div><dialog class="pr-dialog hub-search" aria-labelledby="hub-search-title" data-search><form method="dialog" class="hub-search-form" role="search"><h2 class="hub-search-title" id="hub-search-title">Search Prismata</h2><div class="pr-field-shell hub-search-field"><input class="pr-input" type="search" id="hub-search-input" name="q" autocomplete="off" placeholder="A page, a section or a term" aria-describedby="hub-search-hint" aria-controls="hub-search-results" aria-autocomplete="list"></div><p class="hub-search-hint" id="hub-search-hint">Arrow keys move through the results; Enter opens one.</p><ul class="hub-search-results" id="hub-search-results" role="listbox" aria-label="Results"></ul><p class="hub-search-empty" hidden>Nothing matches. Try a material, a component or a token name.</p></form></dialog></body></html>

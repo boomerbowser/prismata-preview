@@ -137,7 +137,7 @@ def header(path):
         '<header class="hub-header pr-frost">'
         '<div class="hub-header-inner">'
         f'{wordmark(prefix)}'
-        '<nav class="hub-tabs" aria-label="Sections">' + ''.join(tabs) + '</nav>'
+        '<nav class="hub-tabs pr-scroll-frost pr-scroll-x" aria-label="Sections">' + ''.join(tabs) + '</nav>'
         '<div class="hub-actions">'
         '<button class="pr-nav-item hub-search-open" type="button" data-search-open '
         'aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">'

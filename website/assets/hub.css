@@ -148,7 +148,7 @@ html, body { overflow-x: clip; }
 .frontis-stage {
   position: relative; overflow: hidden; isolation: isolate;
   display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--pr-spacing-lg); align-items: center;
-  min-height: max(600px, calc(100svh - 132px)); padding: 56px 44px;
+  min-height: 720px; padding: 56px 44px;
   border-radius: calc(var(--pr-radius) + 12px);
   box-shadow: var(--pr-shadow-content);
 }
@@ -186,6 +186,8 @@ html, body { overflow-x: clip; }
 
 /* Plates */
 .plates { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* Specimens are not prose: the reading measure that caps list items elsewhere does not apply. */
+.plates li { max-width: none; }
 .plate { padding-top: 112px; scroll-margin-top: 96px; }
 .plate:first-child { padding-top: 88px; }
 .plate-head {

@@ -321,7 +321,7 @@ html { scroll-padding-top: 104px; }
 @media (max-width: 850px) {
   .hub-header { border-radius: calc(var(--pr-radius) - 4px); }
   .hub-header-inner { flex-wrap: wrap; padding: 10px 10px 8px 18px; row-gap: 6px; }
-  .hub-tabs { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; padding-inline-end: 32px;
+  .hub-tabs { order: 3; width: 100%; margin: 0; overflow-x: auto; padding-bottom: 6px; padding-inline-end: 32px;
     /* The strip scrolls: its trailing edge fades, so the tabs past it read as more, not as missing. */
     mask-image: linear-gradient(to right, var(--pr-text) calc(100% - 48px), transparent); }
   [dir=rtl] .hub-tabs { mask-image: linear-gradient(to left, var(--pr-text) calc(100% - 48px), transparent); }

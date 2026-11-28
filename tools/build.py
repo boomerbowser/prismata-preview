@@ -4,7 +4,7 @@ Every page (the overview, the playground, the motion studies and the ten
 specification pages) is generated here and wrapped by `shell.py`. The
 specification markdown ships inside `@prismata/core` and is read from the
 copy `assemble-site.mjs` places under `website/vendor/@prismata/core/docs/`.
-What is hand-authored here is `website/src/overview.md` and the body fragments
+What is hand-authored here is the front page (`tools/home.py`) and the body fragments
 under `website/src/pages/`.
 """
 from pathlib import Path
@@ -116,33 +116,64 @@ for p in sorted(SPEC.glob('*.md')):
     (SITE / 'docs' / f'{p.stem}.html').write_text(shell.document(
         title=title, path=f'docs/{p.stem}.html', content=content,
         styles=[f'{shell.CORE}/assets/motion.css'], scripts=['assets/docs.js'],
-        skip='Skip to specification',
-        footer_note=f'Prismata {VERSION} · Editable specification',
+        skip='Skip to specification', version=VERSION,
         footer_link=(f'{shell.CORE}/docs/{p.name}', 'Specification source')))
     built.append(f'docs/{p.stem}.html')
 
-# 2. The overview, which is the site's index page.
-title, content = render_markdown(SITE / 'src/overview.md')
-content += libraries_section()
+# 2. The front page: Prismata set as a specimen book (tools/home.py). The
+# motion plate plays real recipes, so it loads the motion runtime.
+import home  # noqa: E402
+versions = json.loads((SITE / 'src/library-versions.json').read_text())['packages']
 (SITE / 'index.html').write_text(shell.document(
-    title=title, path='index.html', content=content,
-    styles=[f'{shell.CORE}/assets/motion.css'], scripts=['assets/docs.js'],
+    title='Prismata', path='index.html', content=home.page(VERSION, versions),
+    styles=[f'{shell.CORE}/assets/motion.css'], scripts=['assets/docs.js'] + INTERACTIVE,
     # Fragments never reach the server, so an inbound link to the old
     # index.html#playground anchor can only be forwarded in the page.
-    head_extra='<script>if(location.hash&&/^#(playground|workbench|palettes|foundations|content-blending|supporting-materials|components|media-and-text|accessibility|motion|adoption|specification)$/.test(location.hash))'
+    head_extra='<script>if(location.hash&&/^#(playground|workbench|palettes|foundations|content-blending|supporting-materials|components|media-and-text|accessibility|adoption|specification)$/.test(location.hash))'
                'location.replace("playground.html"+location.hash);</script>',
-    footer_note=f'Prismata {VERSION} · Meridian Digital, Inc.',
-    footer_link=('verification/report.html', 'Verification')))
+    version=VERSION, footer_link=('verification/report.html', 'Verification report')))
 built.append('index.html')
+
+# 2b. Platforms: the libraries that implement Prismata, from the installed
+# registry, with the version each has published.
+platforms = ('<h1>Platforms</h1><p>Prismata is one specification with a library for each platform. '
+             'A library takes every token, material and motion recipe from <code>@prismata/core</code> '
+             'and defines none of its own; the bar it has to clear is in '
+             '<a href="docs/adoption.html">Adoption</a>.</p>' + libraries_section())
+(SITE / 'platforms.html').write_text(shell.document(
+    title='Platforms', path='platforms.html', content=platforms,
+    scripts=['assets/docs.js'], skip='Skip to the platforms', version=VERSION,
+    footer_link=(f'{shell.CORE}/tokens/libraries.json', 'Library registry')))
+built.append('platforms.html')
 
 # 3. The interactive pages, from hand-authored body fragments.
 for name, title in [('playground', 'Playground'), ('motion', 'Motion studies')]:
     (SITE / f'{name}.html').write_text(shell.document(
         title=title, path=f'{name}.html', content=fragment(f'{name}.html'),
         styles=PAGE_ASSETS[name]['styles'], scripts=PAGE_ASSETS[name]['scripts'],
-        main_class='site-main', tail=fragment(f'{name}.tail.html'),
-        footer_note=f'Prismata {VERSION} · Meridian Digital, Inc.',
-        footer_link=('verification/report.html', 'Verification')))
+        main_class='site-main', tail=fragment(f'{name}.tail.html'), version=VERSION,
+        footer_link=('verification/report.html', 'Verification report')))
     built.append(f'{name}.html')
+
+# 4. The search index: every page and each of its second-level headings, read
+# back from the pages just written, so search finds exactly what the site has.
+entries = []
+titles = dict(shell.UNSECTIONED)
+for _, section, pages in shell.SECTIONS:
+    for target, label, abstract in pages:
+        titles[target] = label
+for target in built:
+    page_html = (SITE / target).read_text()
+    _, section, _ = shell.section_of(target)
+    label = titles.get(target, target)
+    entries.append({'t': label, 'p': target, 's': section or 'Start', 'k': 'page'})
+    main = page_html.split('<main', 1)[-1].split('</main>', 1)[0]
+    for ident, text in re.findall(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', main, re.S):
+        clean = html.unescape(re.sub(r'<[^>]+>', '', text)).strip()
+        if clean:
+            entries.append({'t': clean, 'p': f'{target}#{ident}', 's': label, 'k': 'section'})
+(SITE / 'assets/search-index.js').write_text(
+    '/* Generated by tools/build.py from the built pages. Do not edit. */\n'
+    'window.PRISMATA_SEARCH=' + json.dumps(entries, separators=(',', ':')) + ';\n')
 
 print(f'Rendered {len(built)} pages through one shell, against the installed library.')

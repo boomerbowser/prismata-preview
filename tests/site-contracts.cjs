@@ -38,8 +38,9 @@ const COMPONENT_WIDTHS = new Map([
   [450, 'the reference image strip goes to one'],
 ]);
 
-check('every breakpoint in site.css is a token or a named exception', () => {
-  const css = fs.readFileSync(path.join(SITE, 'assets/site.css'), 'utf8');
+check('every breakpoint in site.css and hub.css is a token or a named exception', () => {
+  const css = ['site.css', 'hub.css']
+    .map((name) => fs.readFileSync(path.join(SITE, 'assets', name), 'utf8')).join('\n');
   const tokens = JSON.parse(fs.readFileSync(path.join(CORE, 'tokens/prismata.tokens.json'), 'utf8'));
   const shell = new Set(Object.values(tokens.semantic.breakpoint)
     .map((leaf) => Number.parseInt(leaf.$value, 10)));

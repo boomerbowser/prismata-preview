@@ -217,7 +217,19 @@
     }
   }
 
+  /* The section menu lists the whole site, so the current page can sit below
+     its fold: bring it into the menu's own view, at once, without moving the
+     page. */
+  function initMenu() {
+    var menu = document.getElementById('site-menu');
+    var current = menu && menu.querySelector('[aria-current=page]');
+    if (!current || menu.scrollHeight <= menu.clientHeight) return;
+    var offset = current.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+    if (offset > menu.clientHeight - 80) menu.scrollTop = offset - menu.clientHeight / 3;
+  }
+
   function init() {
+    initMenu();
     initPalettes();
     initMotion();
     initRail();

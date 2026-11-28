@@ -56,8 +56,10 @@ html, body { overflow-x: clip; }
 /* The Playground and the motion studies need the whole container; the header's tabs
    carry the navigation, and the menu returns only in the narrow layout. */
 .site-layout.hub-wide { grid-template-columns: minmax(0, 1fr); }
-.hub-wide .site-menu { display: none; }
+.hub-body .hub-wide .site-menu { display: none; }
 .menu-start { display: none; }
+.hub-body .site-menu .menu-start + .menu-section { padding-top: 0; border-top: 0; }
+.hub-body .site-layout[data-menu-open] .site-menu .menu-start + .menu-section { padding-top: 12px; border-top: 1px solid var(--pr-edge); }
 .site-layout.hub-doc.has-rail { grid-template-columns: var(--pr-layout-sidebar-width) minmax(0, 1fr) 232px; }
 
 .hub-body .site-menu {
@@ -285,8 +287,10 @@ html, body { overflow-x: clip; }
   /* The Playground and the motion studies need the whole container; the header's tabs
    carry the navigation, and the menu returns only in the narrow layout. */
 .site-layout.hub-wide { grid-template-columns: minmax(0, 1fr); }
-.hub-wide .site-menu { display: none; }
+.hub-body .hub-wide .site-menu { display: none; }
 .menu-start { display: none; }
+.hub-body .site-menu .menu-start + .menu-section { padding-top: 0; border-top: 0; }
+.hub-body .site-layout[data-menu-open] .site-menu .menu-start + .menu-section { padding-top: 12px; border-top: 1px solid var(--pr-edge); }
 .site-layout.hub-doc.has-rail { grid-template-columns: var(--pr-layout-sidebar-width) minmax(0, 1fr); }
   .hub-rail { display: none; }
   .hub-search-label, .hub-kbd { display: none; }

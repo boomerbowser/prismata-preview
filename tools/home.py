@@ -27,10 +27,10 @@ def plate(number, ident, title, lede, link, body, cls=''):
     return (
         f'<section class="plate {cls}" id="{ident}" aria-labelledby="{ident}-title">'
         '<div class="plate-head">'
-        f'<p class="plate-number">Plate {number}</p>'
         f'<h2 class="plate-title" id="{ident}-title">{e(title)}</h2>'
         f'<p class="plate-lede">{lede}</p>'
-        f'<a class="plate-link" href="{href}">{e(label)}</a>'
+        f'<p class="plate-caption"><span class="plate-numeral">Plate {number}</span>'
+        f'<a class="plate-link" href="{href}">{e(label)}</a></p>'
         '</div>'
         f'<div class="plate-body">{body}</div>'
         '</section>'
@@ -161,7 +161,7 @@ def depth_plate(tokens):
     shadows = [('contact', 'Contact'), ('content', 'Content'), ('panel', 'Panel'),
                ('float', 'Float'), ('cast', 'Cast')]
     tiles = ''.join(
-        f'<li class="depth-tile" style="box-shadow:var(--pr-shadow-{k})"><span>{e(label)}</span>'
+        f'<li class="depth-tile pr-frost" style="box-shadow:var(--pr-shadow-{k})"><span>{e(label)}</span>'
         f'<code>--pr-shadow-{k}</code></li>' for k, label in shadows)
     radii = [('Choice', 'var(--pr-choice-box-radius)', 'choice'), ('Field', 'calc(var(--pr-radius) - 8px)', 'field'),
              ('Well', 'calc(var(--pr-radius) - 7px)', 'well'), ('Content', 'var(--pr-radius)', 'content'),
@@ -169,7 +169,9 @@ def depth_plate(tokens):
     shapes = ''.join(
         f'<li class="radius-tile radius-{cls}"><span class="radius-shape" style="border-radius:{value}"></span>'
         f'<span>{e(label)}</span></li>' for label, value, cls in radii)
-    body = (f'<div class="depth-grid"><ol class="depth-tiles">{tiles}</ol>'
+    body = ('<div class="depth-grid"><div class="depth-stage pr-plastic">'
+            '<div class="frontis-art" aria-hidden="true"><span class="art-band"></span><span class="art-sun"></span></div>'
+            f'<ol class="depth-tiles">{tiles}</ol></div>'
             f'<ol class="radius-tiles">{shapes}</ol></div>')
     return plate(4, 'depth', 'Depth and shape',
                  'Elevation describes a relationship. Five shadows, each a pair, and radii that nest inside one another.',

@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-27T19:31:21.497Z",
+  "date": "2026-11-29T00:05:10.040Z",
   "scope": "Token pairs, bounded composite models, normalization and exported theme behavior. Not a WCAG certification.",
-  "checks": 1836,
+  "checks": 1860,
   "minimum": 3.0673,
   "failures": [],
   "results": [
@@ -57,6 +57,22 @@
       "label": "Input outline / content",
       "ratio": 7.0012,
       "minimum": 3,
+      "palette": "prism",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary label / action",
+      "ratio": 4.6015,
+      "minimum": 4.5,
+      "palette": "prism",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 9.7436,
+      "minimum": 4.5,
       "palette": "prism",
       "mode": "light",
       "kind": "solid"
@@ -1622,6 +1638,22 @@
       "kind": "solid"
     },
     {
+      "label": "Secondary label / action",
+      "ratio": 7.3941,
+      "minimum": 4.5,
+      "palette": "prism",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 8.8789,
+      "minimum": 4.5,
+      "palette": "prism",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
       "label": "Success status",
       "ratio": 8.8548,
       "minimum": 4.5,
@@ -3177,6 +3209,22 @@
       "label": "Input outline / content",
       "ratio": 7.2326,
       "minimum": 3,
+      "palette": "fuchsia",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary label / action",
+      "ratio": 4.7471,
+      "minimum": 4.5,
+      "palette": "fuchsia",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 9.7875,
+      "minimum": 4.5,
       "palette": "fuchsia",
       "mode": "light",
       "kind": "solid"
@@ -4742,6 +4790,22 @@
       "kind": "solid"
     },
     {
+      "label": "Secondary label / action",
+      "ratio": 7.5871,
+      "minimum": 4.5,
+      "palette": "fuchsia",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 8.858,
+      "minimum": 4.5,
+      "palette": "fuchsia",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
       "label": "Success status",
       "ratio": 8.8548,
       "minimum": 4.5,
@@ -6297,6 +6361,22 @@
       "label": "Input outline / content",
       "ratio": 6.798,
       "minimum": 3,
+      "palette": "cobalt",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary label / action",
+      "ratio": 5.4022,
+      "minimum": 4.5,
+      "palette": "cobalt",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 9.6835,
+      "minimum": 4.5,
       "palette": "cobalt",
       "mode": "light",
       "kind": "solid"
@@ -7862,6 +7942,22 @@
       "kind": "solid"
     },
     {
+      "label": "Secondary label / action",
+      "ratio": 7.6198,
+      "minimum": 4.5,
+      "palette": "cobalt",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 8.8446,
+      "minimum": 4.5,
+      "palette": "cobalt",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
       "label": "Success status",
       "ratio": 8.8548,
       "minimum": 4.5,
@@ -9417,6 +9513,22 @@
       "label": "Input outline / content",
       "ratio": 6.2919,
       "minimum": 3,
+      "palette": "ion",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary label / action",
+      "ratio": 6.1641,
+      "minimum": 4.5,
+      "palette": "ion",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 9.3851,
+      "minimum": 4.5,
       "palette": "ion",
       "mode": "light",
       "kind": "solid"
@@ -10982,6 +11094,22 @@
       "kind": "solid"
     },
     {
+      "label": "Secondary label / action",
+      "ratio": 7.6583,
+      "minimum": 4.5,
+      "palette": "ion",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 8.8846,
+      "minimum": 4.5,
+      "palette": "ion",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
       "label": "Success status",
       "ratio": 8.8548,
       "minimum": 4.5,
@@ -12537,6 +12665,22 @@
       "label": "Input outline / content",
       "ratio": 7.2449,
       "minimum": 3,
+      "palette": "amethyst",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary label / action",
+      "ratio": 4.7038,
+      "minimum": 4.5,
+      "palette": "amethyst",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 9.7018,
+      "minimum": 4.5,
       "palette": "amethyst",
       "mode": "light",
       "kind": "solid"
@@ -14102,6 +14246,22 @@
       "kind": "solid"
     },
     {
+      "label": "Secondary label / action",
+      "ratio": 7.4347,
+      "minimum": 4.5,
+      "palette": "amethyst",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 8.8618,
+      "minimum": 4.5,
+      "palette": "amethyst",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
       "label": "Success status",
       "ratio": 8.8548,
       "minimum": 4.5,
@@ -15662,6 +15822,22 @@
       "kind": "solid"
     },
     {
+      "label": "Secondary label / action",
+      "ratio": 4.6626,
+      "minimum": 4.5,
+      "palette": "harbor",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 9.4284,
+      "minimum": 4.5,
+      "palette": "harbor",
+      "mode": "light",
+      "kind": "solid"
+    },
+    {
       "label": "Success status",
       "ratio": 6.9417,
       "minimum": 4.5,
@@ -17217,6 +17393,22 @@
       "label": "Input outline / content",
       "ratio": 4.0524,
       "minimum": 3,
+      "palette": "harbor",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary label / action",
+      "ratio": 7.6093,
+      "minimum": 4.5,
+      "palette": "harbor",
+      "mode": "dark",
+      "kind": "solid"
+    },
+    {
+      "label": "Secondary container",
+      "ratio": 8.8602,
+      "minimum": 4.5,
       "palette": "harbor",
       "mode": "dark",
       "kind": "solid"

@@ -85,6 +85,9 @@ CONTROLS = 'v=selection-pill-1'
 DESCRIPTION = ('Prismata, the design system for Meridian Digital products: tokens, materials, '
                'motion and components, with the evidence for each.')
 REPOSITORY = 'https://github.com/boomerbowser/prismata'
+# Prismata React's documentation site. Core's registry records it too, from
+# the core release after 3.1.0; the footer links it on every page meanwhile.
+REACT_DOCS = 'https://prismata-react.vercel.app'
 
 
 def prefix_for(path):
@@ -231,7 +234,7 @@ def footer(path, version, notes):
         '<div class="hub-footer-columns">' + ''.join(columns) + '</div>'
         '<div class="hub-footer-base">'
         f'<p>Built against <code>@prismata/core</code> {html.escape(version)}. Meridian Digital, Inc.</p>'
-        f'<ul class="hub-footer-links">{extra}<li><a href="{REPOSITORY}">Source on GitHub</a></li></ul>'
+        f'<ul class="hub-footer-links">{extra}<li><a href="{REACT_DOCS}">Prismata React documentation</a></li><li><a href="{REPOSITORY}">Source on GitHub</a></li></ul>'
         '</div></footer>'
     )
 

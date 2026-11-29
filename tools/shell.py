@@ -189,7 +189,7 @@ def contents(content):
         return ''
     items = ''.join(f'<li><a href="#{ident}">{html.escape(html.unescape(text))}</a></li>'
                     for ident, text in found)
-    return ('<aside class="hub-rail" aria-labelledby="rail-heading">'
+    return ('<aside class="hub-rail pr-scroll-frost" aria-labelledby="rail-heading">'
             '<p class="hub-rail-heading" id="rail-heading">On this page</p>'
             f'<ol class="hub-rail-list">{items}</ol></aside>')
 

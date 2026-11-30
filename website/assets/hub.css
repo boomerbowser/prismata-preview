@@ -72,7 +72,7 @@ html { scroll-padding-top: 104px; }
 .hub-body .site-menu {
   position: sticky; top: 96px; align-self: start;
   display: flex; flex-direction: column; gap: var(--pr-spacing-md);
-  padding: 14px 10px; max-height: calc(100vh - 112px); overflow-y: auto;
+  padding: 14px 10px; max-height: calc(100vh - 112px);max-height: calc(100dvh - 112px); overflow-y: auto;
   border-radius: var(--pr-radius);
 }
 .hub-body .menu-section + .menu-section { padding-top: 12px; border-top: 1px solid var(--pr-edge); }
@@ -89,8 +89,22 @@ html { scroll-padding-top: 104px; }
 .hub-doc .doc-body :is(h2, h3) + p { margin-top: 0; }
 .hub-doc .doc-body .pr-table-scroll { margin-block: 20px 28px; }
 .hub-doc .doc-body .pr-table td, .hub-doc .doc-body .pr-table th { font-variant-numeric: tabular-nums; }
+/* On a narrow page a table of prose keeps a readable measure in each column
+   and scrolls sideways inside `.pr-table-scroll`. On a wide page it fits its
+   column as before.
+   Without a floor the columns squeeze until each word takes a line, and a
+   five-row table runs to several screens on a phone. */
+@media (max-width: 850px) {
+  .hub-doc .doc-body .pr-table:has(:is(th, td):nth-child(3)) { min-inline-size: 620px; }
+  .hub-doc .doc-body .pr-table:has(:is(th, td):nth-child(4)) { min-inline-size: 780px; }
+  .hub-doc .doc-body .pr-table:has(:is(th, td):nth-child(5)) { min-inline-size: 920px; }
+  .hub-doc .doc-body .pr-table:has(:is(th, td):nth-child(6)) { min-inline-size: 1060px; }
+}
+/* A file path or a token name is one long word. In running text it wraps
+   wherever it has to, so it cannot push past the edge of a narrow page. */
+.hub-doc .doc-body :is(p, li, dd, h2, h3, h4, pre) code { overflow-wrap: anywhere; }
 
-.hub-rail { position: sticky; top: 96px; align-self: start; padding: 8px 0 0; max-height: calc(100vh - 112px); overflow-y: auto; }
+.hub-rail { position: sticky; top: 96px; align-self: start; padding: 8px 0 0; max-height: calc(100vh - 112px);max-height: calc(100dvh - 112px); overflow-y: auto; }
 .hub-rail-heading { font-size: 13px; font-weight: 700; color: var(--pr-text); margin: 0 0 12px; }
 .hub-rail-list { list-style: none; margin: 0; padding: 0; border-inline-start: 1px solid var(--pr-edge); }
 .hub-rail-list a {
@@ -222,7 +236,7 @@ html { scroll-padding-top: 104px; }
 .ink { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 12px; }
 .ink-tile { display: block; height: 72px; border-radius: 14px; background: var(--ink); box-shadow: inset 0 0 0 1px var(--pr-edge); margin-bottom: 6px; }
 .ink-name { font-weight: 650; color: var(--pr-text); line-height: 1.3; }
-.ink code { font-size: 11px; color: var(--pr-muted); }
+.ink code { font-size: 12px; color: var(--pr-muted); }
 
 /* Plate 2, type */
 .type-plate { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--pr-spacing-xl); align-items: start; }
@@ -363,6 +377,13 @@ html { scroll-padding-top: 104px; }
   .palette-inks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-motion-specimen { width: 78%; }
   .hub-footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The wordmark is one unbreakable word. Below about 400px its fixed 56px
+     is wider than the Haze well it sits in, and the last letters were cut. */
+  .frontis-well h1 { font-size: min(56px, 13.6vw); }
+  /* Three tiles across left 60px for a token name, which then broke at every
+     hyphen. Two across gives each name one line or two. */
+  .depth-tiles, .radius-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .depth-tile { min-height: 150px; padding: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -374,4 +395,15 @@ html { scroll-padding-top: 104px; }
   .hub-rail-list a[aria-current] { border-inline-start-color: Highlight; }
   .art-band, .art-sun, .art-moon { display: none; }
 }
+}
+
+/* Touch. A list of links 30px tall with 4px between them is easy to read and
+   easy to miss with a finger. On a coarse pointer each link is as tall as a
+   fingertip; the type and the look are unchanged. */
+@media (pointer: coarse) {
+  .hub-footer ul { gap: 0; }
+  .hub-footer li > a { display: flex; align-items: center; min-height: 44px; }
+  .hub-footer-links { row-gap: 0; }
+  .plate-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .hub-footer-mast .wordmark { min-height: 44px; }
 }

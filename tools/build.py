@@ -69,8 +69,13 @@ def render_markdown(path):
     body = markdown.markdown(text, extensions=['tables', 'fenced_code', 'toc', 'md_in_html'])
     # Only wrap real document tables. A table inside an example belongs to the
     # example, and wrapping it would change what the example demonstrates.
-    body = re.sub(r'<table>(?!</table>)', '<div class="pr-table-scroll"><table class="pr-table">', body)
-    body = body.replace('</table>', '</table></div>')
+    # The opening and the closing tag are wrapped together, as one match. The
+    # library's catalogue writes its own tables already wrapped, with a class
+    # on the tag, and closing every `</table>` separately gave each of those a
+    # second `</div>`: it closed the page's layout after the first entry, and
+    # the rest of the chapter rendered outside it with no gutter or header.
+    body = re.sub(r'<table>((?:(?!</?table\b).)+)</table>',
+                  r'<div class="pr-table-scroll"><table class="pr-table">\1</table></div>', body, flags=re.S)
     return title, body
 
 

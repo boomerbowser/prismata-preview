@@ -104,6 +104,11 @@ jobs:
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321
       - run: npm run verify:interactions
+      # The shader script loads on every page: no page makes a WebGL context
+      # by loading, attaches share one, and a press compiles nothing.
+      - run: npm run verify:shaders
+        env:
+          PRISMATA_ORIGIN: http://127.0.0.1:4321
       # D-36: nothing keeps a backdrop blur with forced colours emulated.
       - run: npm run verify:forced-colours
       - run: npm run verify:deploy

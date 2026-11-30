@@ -104,10 +104,36 @@ for (const page of PAGES) {
     return out;
   });
 
+  const trapped = await tab.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll('*')) {
+      if (el === document.documentElement || el === document.body) continue;
+      const cs = getComputedStyle(el);
+      if (!/(auto|scroll|overlay)/.test(cs.overflowX + cs.overflowY)) continue;
+      if (el.getClientRects().length === 0) continue;
+      const name = (el.className || el.tagName).toString().trim().slice(0, 40);
+      /* A surface over the page: a dialog and what is inside it. The page behind
+         it must not move, so it contains both axes whether or not it overflows. */
+      if (el.closest('dialog, [role="dialog"]')) {
+        if (el.matches('dialog, [role="dialog"], .pr-dialog-body') && !/contain|none/.test(cs.overscrollBehaviorY)) out.push(`${name}: a dialog chains its scroll to the page behind it`);
+        continue;
+      }
+      /* In the page's flow. `contain` is honoured on an axis with nothing to
+         scroll, so there it stops the page moving under a swipe or a wheel. */
+      if (el.scrollHeight <= el.clientHeight + 2 && cs.overscrollBehaviorY !== 'auto') {
+        out.push(`${name}: holds vertical scrolling it has nothing to scroll with (overscroll-behavior-y: ${cs.overscrollBehaviorY}), so the page does not move under it`);
+      }
+      if (el.scrollWidth > el.clientWidth + 2 && el.scrollHeight <= el.clientHeight + 2 && cs.overscrollBehaviorX === 'auto') {
+        out.push(`${name}: a sideways scroller that chains its inline scroll (overscroll-behavior-x: auto)`);
+      }
+    }
+    return out;
+  });
+  for (const problem of trapped) failures.push(`${MODEL} · ${page} · ${problem}`);
+
   for (const container of found) {
     const where = `${MODEL} · ${page} · ${container.name}`;
     measured.push({ where, ...container });
-    if (!/contain|none/.test(container.overscrollBehavior)) failures.push(`${where}: chains its scroll (overscroll-behavior: ${container.overscrollBehavior})`);
     if (!/rgba?\(/.test(container.scrollbarColor)) failures.push(`${where}: uses the operating system's scrollbar (scrollbar-color: ${container.scrollbarColor})`);
     if (container.scrollsY && container.shift !== 0) failures.push(`${where}: content shifts ${container.shift}px when its scrollbar appears (scrollbar-gutter: ${container.scrollbarGutter})`);
   }

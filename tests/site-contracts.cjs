@@ -36,6 +36,7 @@ const COMPONENT_WIDTHS = new Map([
   [860, 'the documentation shell drops its sidebar'],
   [700, 'the reference image strip goes from three across to two'],
   [450, 'the reference image strip goes to one'],
+  [360, 'the playground stage on the narrowest phones: the dock drops its icons and a specimen card stacks its note'],
 ]);
 
 check('every breakpoint in site.css and hub.css is a token or a named exception', () => {
@@ -122,6 +123,34 @@ check('the site writes no markup for a withdrawn Prismata class', () => {
     }
   }
   assert.deepEqual(found, [], 'withdrawn Prismata classes in the site\'s own markup');
+});
+
+/* A stray closing tag does not fail a build or show in a diff of prose, and a
+   browser repairs it silently by closing the layout early. The catalogue lost
+   its gutter, its header and its sidebar that way: every table closed one
+   `<div>` more than it opened, so nine tenths of the chapter rendered outside
+   the page's shell. These elements have no optional end tag, so their opening
+   and closing tags must count the same on every page. */
+check('every page closes the containers it opens, and no more', () => {
+  const pages = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) { if (!['vendor', 'src', 'reference', 'artifacts'].includes(entry.name)) walk(full); }
+      else if (entry.name.endsWith('.html')) pages.push(full);
+    }
+  })(SITE);
+  assert.ok(pages.length > 10, 'no pages found to check');
+  const unbalanced = [];
+  for (const page of pages) {
+    const html = fs.readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|pre|code|textarea)\b[\s\S]*?<\/\1>/g, '');
+    for (const tag of ['div', 'main', 'section', 'article', 'nav', 'aside', 'header', 'footer', 'table', 'figure', 'ul', 'ol', 'form']) {
+      const opened = (html.match(new RegExp(`<${tag}(?=[\\s>])`, 'g')) || []).length;
+      const closed = (html.match(new RegExp(`</${tag}>`, 'g')) || []).length;
+      if (opened !== closed) unbalanced.push(`${path.relative(SITE, page)}: ${opened} <${tag}> opened, ${closed} closed`);
+    }
+  }
+  assert.deepEqual(unbalanced, [], 'pages with unbalanced containers');
 });
 
 const failures = results.filter((r) => r.status === 'fail');

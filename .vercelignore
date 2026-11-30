@@ -1,0 +1,3 @@
+# Build sources. The pages are composed from these by tools/build.py and
+# committed; the fragments themselves are not pages and are not served.
+website/src

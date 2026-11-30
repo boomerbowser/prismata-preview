@@ -1,16 +1,21 @@
 #!/usr/bin/env node
 /* The scroll contract.
  *
- * With `overscroll-behavior: auto` on a horizontally scrollable table, a swipe
- * that reaches the end of the table scrolls the page underneath instead. That
- * reads as the table refusing to move, and it is invisible on a desktop with a
- * mouse, which is why the check runs on a phone viewport as well.
+ * A scroll container must never stop the page from scrolling. Until
+ * @prismata/core 3.1.x every Prismata scroller set `overscroll-behavior:
+ * contain`, and this script required it. A browser honours `contain` on an
+ * axis the element has nothing to scroll in, so a swipe or a wheel turn that
+ * started over a table did not move the page: on a phone, where a table fills
+ * the screen, the page was stuck. Containment now follows where a surface sits.
  *
  * Four things every scroll container in Prismata owes, checked on a phone
  * viewport and a desktop one because the failures differ:
  *
- *   1. It does not chain. `overscroll-behavior: contain` keeps a swipe inside
- *      the thing being swiped.
+ *   1. It never traps the page. In the page's flow it leaves the block axis
+ *      alone unless it scrolls down itself, and a sideways scroller contains
+ *      its inline axis. A dialog contains both, since the page behind it must
+ *      not move. Asked of every container that declares overflow, including
+ *      one with nothing to scroll yet: that is the one that trapped the page.
  *   2. It does not shift. `scrollbar-gutter: stable` stops content jumping when
  *      a scrollbar appears, which is what makes a growing list jitter. Asked of
  *      vertical scrollers only: the gutter is reserved on the inline edge, so on
@@ -97,12 +102,36 @@ for (const [label, contextOptions] of [
       return out;
     });
 
+    const trapped = await tab.evaluate(() => {
+      const out = [];
+      for (const el of document.querySelectorAll('*')) {
+        if (el === document.documentElement || el === document.body) continue;
+        const cs = getComputedStyle(el);
+        if (!/(auto|scroll|overlay)/.test(cs.overflowX + cs.overflowY)) continue;
+        if (el.getClientRects().length === 0) continue;
+        const name = (el.className || el.tagName).toString().trim().slice(0, 40);
+        /* A surface over the page: a dialog and what is inside it. The page behind
+           it must not move, so it contains both axes whether or not it overflows. */
+        if (el.closest('dialog, [role="dialog"]')) {
+          if (el.matches('dialog, [role="dialog"], .pr-dialog-body') && !/contain|none/.test(cs.overscrollBehaviorY)) out.push(`${name}: a dialog chains its scroll to the page behind it`);
+          continue;
+        }
+        /* In the page's flow. `contain` is honoured on an axis with nothing to
+           scroll, so there it stops the page moving under a swipe or a wheel. */
+        if (el.scrollHeight <= el.clientHeight + 2 && cs.overscrollBehaviorY !== 'auto') {
+          out.push(`${name}: holds vertical scrolling it has nothing to scroll with (overscroll-behavior-y: ${cs.overscrollBehaviorY}), so the page does not move under it`);
+        }
+        if (el.scrollWidth > el.clientWidth + 2 && el.scrollHeight <= el.clientHeight + 2 && cs.overscrollBehaviorX === 'auto') {
+          out.push(`${name}: a sideways scroller that chains its inline scroll (overscroll-behavior-x: auto)`);
+        }
+      }
+      return out;
+    });
+    for (const problem of trapped) failures.push(`${label} · ${page} · ${problem}`);
+
     for (const container of found) {
       checked += 1;
       const where = `${label} · ${page} · ${container.name}`;
-      if (!/contain|none/.test(container.overscrollBehavior)) {
-        failures.push(`${where}: chains its scroll (overscroll-behavior: ${container.overscrollBehavior})`);
-      }
       if (container.scrolls.includes('y') && container.scrollbarGutter === 'auto') {
         failures.push(`${where}: no stable scrollbar gutter, so content shifts when the scrollbar appears`);
       }

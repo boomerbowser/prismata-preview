@@ -88,6 +88,17 @@ html { scroll-padding-top: 104px; }
 .hub-doc .doc-body h3 { font-size: 19px; line-height: 1.3; letter-spacing: -0.02em; margin: 36px 0 12px; scroll-margin-top: 104px; }
 .hub-doc .doc-body :is(h2, h3) + p { margin-top: 0; }
 .hub-doc .doc-body .pr-table-scroll { margin-block: 20px 28px; }
+/* The catalogue is 286 property tables on one page, and laying them all out
+   as the page opens held the main thread for 300 to 430 ms at a quarter of
+   this Mac's speed (30 November 2026); skipped until they near the viewport,
+   that is under 80 ms. The sizes are the tables' average heights, wide and
+   narrow, so the scrollbar is close before a table has been measured, and
+   `auto` keeps the real height once it has. Find in page and links to an
+   anchor inside a table still reach it. */
+.hub-doc .doc-body .pr-table-scroll:has(> .pr-table-properties) { content-visibility: auto; contain-intrinsic-block-size: auto 480px; }
+@media (max-width: 600px) {
+  .hub-doc .doc-body .pr-table-scroll:has(> .pr-table-properties) { contain-intrinsic-block-size: auto 830px; }
+}
 .hub-doc .doc-body .pr-table td, .hub-doc .doc-body .pr-table th { font-variant-numeric: tabular-nums; }
 /* On a narrow page a table of prose keeps a readable measure in each column
    and scrolls sideways inside `.pr-table-scroll`. On a wide page it fits its

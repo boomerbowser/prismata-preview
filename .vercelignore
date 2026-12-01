@@ -1,3 +1,5 @@
-# Build sources. The pages are composed from these by tools/build.py and
-# committed; the fragments themselves are not pages and are not served.
-website/src
+# Vercel builds the site from source (npm run build) and serves dist/.
+# Kept out of the upload: what the build never reads.
+validation
+tests
+.github

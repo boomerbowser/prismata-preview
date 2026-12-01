@@ -34,17 +34,20 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --no-audit --no-fund
-      # The page build is Python and does not live on stdlib alone.
+      # The link and asset check is Python and does not live on stdlib alone.
       - run: pip install -r tools/requirements.txt
 
-      # Assembles the installed library into the site, renders the fourteen
-      # pages, then checks what this site owes the library, token contrast,
-      # the motion recipes and bundle, documentation drift, and the link graph.
+      # Assembles the installed library into the site, renders every page from
+      # its Vue component into dist/, then checks what this site owes the
+      # library, token contrast, the motion recipes and bundle, documentation
+      # drift, and the link graph.
       - run: npm test
 
-      # If a build produces something different from what is committed, the
-      # committed copy is stale and every downstream gate is reading a file
-      # nobody has looked at.
+      # The pages are built, never committed. What is committed and generated
+      # is the evidence the checks write, the motion catalogue and the engine
+      # bundle. If a run produces something different from what is committed,
+      # the committed copy is stale and the site is publishing a record nobody
+      # has looked at.
       #
       # `website/verification/token-checks.json` is the exception, and only for
       # its `date`: it records when the evidence was produced, so it differs on
@@ -83,8 +86,8 @@ jobs:
       - run: pip install -r tools/requirements.txt
       - run: npx playwright install --with-deps chromium
 
-      # The build copies the library into the site, and the copy is gitignored,
-      # so nothing else here would make it. serve.py refuses to start without it.
+      # The build renders the site into dist/, which is not committed, so
+      # nothing else here would make it. serve.py refuses to start without it.
       - run: npm run build
 
       # The site has no backend, but it is verified served rather than opened
@@ -100,6 +103,12 @@ jobs:
           echo "::error::The site did not come up on 127.0.0.1:4321"
           exit 1
 
+      # Every page is rendered twice, by the build and again by the browser
+      # taking it over. Where the two disagree Vue repairs the page and says
+      # so only in the console; this reads the console.
+      - run: npm run verify:hydration
+        env:
+          PRISMATA_ORIGIN: http://127.0.0.1:4321
       - run: npm run verify:scroll
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321

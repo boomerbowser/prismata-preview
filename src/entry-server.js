@@ -1,0 +1,31 @@
+/* Render a page to HTML. Run by tools/build.mjs, once for every page. */
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import App from './App.vue';
+import { SPEC_HTML, VIEW } from './composables/view.js';
+import HomePage from './pages/HomePage.vue';
+import MotionPage from './pages/MotionPage.vue';
+import MotionTail from './pages/MotionTail.vue';
+import PlaygroundPage from './pages/PlaygroundPage.vue';
+import PlaygroundTail from './pages/PlaygroundTail.vue';
+import PlatformsPage from './pages/PlatformsPage.vue';
+import ReportPage from './pages/ReportPage.vue';
+import SpecPage from './pages/SpecPage.js';
+
+export { SECTIONS, UNSECTIONED, CORE, DESCRIPTION, rootOf, sectionOf } from './site.js';
+
+const VIEWS = {
+  spec: { view: SpecPage },
+  home: { view: HomePage },
+  platforms: { view: PlatformsPage },
+  playground: { view: PlaygroundPage, tail: PlaygroundTail },
+  motion: { view: MotionPage, tail: MotionTail },
+  report: { view: ReportPage },
+};
+
+export function render(page, { html = null } = {}) {
+  const app = createSSRApp(App, { page });
+  app.provide(VIEW, { tail: null, ...VIEWS[page.kind] });
+  if (html !== null) app.provide(SPEC_HTML, html);
+  return renderToString(app);
+}

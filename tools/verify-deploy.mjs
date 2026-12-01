@@ -14,9 +14,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 
 const ROOT = process.argv[2];
-/* What .vercelignore keeps out of the upload. src/pages holds body fragments that
-   the shell composes into real pages; they are not deployed and their relative
-   links are resolved from the composed page, not from where the fragment lives. */
+/* Never part of a built site, should one be pointed at a source tree. */
 const NOT_DEPLOYED = new Set(['tools', 'src', 'node_modules', '.venv', '__pycache__']);
 
 const pages = [];

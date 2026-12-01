@@ -24,3 +24,7 @@ CODEX.md
 .env.*
 !.env.example
 validation/failed-frames/
+
+# The built site, and the server bundle the build renders it with.
+dist/
+.ssr/

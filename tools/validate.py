@@ -4,10 +4,13 @@ from urllib.parse import urlsplit,unquote
 import hashlib,json,re
 from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[1]
-# Pages belong to the website and nowhere else. Every link below is resolved the
-# way a browser resolves it, from the page inside `website/`, so a path that
+# Pages belong to the built site and nowhere else. Every link below is resolved
+# the way a browser resolves it, from the page inside `dist/`, so a path that
 # only works because the repository happens to sit around it fails here.
-SITE=ROOT/'website'
+SITE=ROOT/'dist'
+# The record this check writes is evidence, which is committed and published
+# with the next build; `dist/` is rebuilt from nothing every time.
+EVIDENCE=ROOT/'website/verification'
 # The library as the site serves it. This repository installs Prismata rather
 # than containing it, and a reader's browser loads the assembled copy, so that
 # is what is checked. Validating the installed package instead would pass
@@ -92,6 +95,6 @@ manifest=json.loads((SITE/'reference/provenance.json').read_text())
 for item in manifest['files']:
     if hashlib.sha256((SITE/item['copy']).read_bytes()).hexdigest()!=item['sha256']:errors.append('Changed source copy: '+item['copy'])
 report={'scope':'Static artifact integrity; not product or complete WCAG validation','htmlPages':len(pages),'localLinksAndAssets':links,'iconsChecked':icons_checked,'preservedSourceCopies':len(manifest['files']),'errors':errors}
-(SITE/'verification/artifact-checks.json').write_text(json.dumps(report,indent=2)+'\n')
+(EVIDENCE/'artifact-checks.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))
 raise SystemExit(bool(errors))

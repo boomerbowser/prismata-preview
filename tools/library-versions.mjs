@@ -3,7 +3,7 @@
  * The site shows which component libraries Prismata has and what version each is
  * on. The list is Prismata's (`@prismata/core/libraries`, installed); a version
  * is the package's own and is not in that list, so it is asked of the registry
- * here and written to `website/src/library-versions.json`, which the page build
+ * here and written to `src/data/library-versions.json`, which the page build
  * reads. It is committed, so a build is reproducible offline, and it is
  * refreshed by `.github/workflows/follow-prismata.yml`, which adopts a new
  * version the hour it is published.
@@ -16,7 +16,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = resolve(ROOT, 'website/src/library-versions.json');
+const OUT = resolve(ROOT, 'src/data/library-versions.json');
 const { libraries } = JSON.parse(readFileSync(resolve(ROOT, 'node_modules/@prismata/core/tokens/libraries.json'), 'utf8'));
 
 /* The `latest` tag, or, for a package published only under a pre-release tag

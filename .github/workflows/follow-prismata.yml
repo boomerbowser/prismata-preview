@@ -87,7 +87,6 @@ jobs:
         run: |
           set -euo pipefail
           npm test
-          python3 tools/report.py
           # The token evidence records when it ran; only its numbers are held.
           git checkout -- website/verification/token-checks.json || true
           # `follow/`, not `follow-prismata/`: a branch called `follow-prismata`

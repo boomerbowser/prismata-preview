@@ -18,6 +18,7 @@
  * be corrected from this side.
  */
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -45,6 +46,11 @@ const VERSION = json('node_modules/@prismata/core/package.json').version;
 const tokens = json('node_modules/@prismata/core/tokens/prismata.json');
 const registry = json('node_modules/@prismata/core/tokens/libraries.json').libraries;
 const published = json('src/data/library-versions.json').packages;
+/* The headless core, for the choices it defines: the Playground offers what
+   the installed library offers, in the library's order. */
+const core = createRequire(import.meta.url);
+const { ATMOSPHERE_STYLES } = core('@prismata/core/core/preferences');
+const { TIERS } = core('@prismata/core/core/fidelity');
 
 /* ---- What each page loads ------------------------------------------------ */
 
@@ -251,14 +257,15 @@ const palettes = Object.entries(tokens.palettes).map(([key, p]) => ({ key, name:
 await write({
   title: 'Playground',
   entry: 'src/entry-playground.js',
-  styles: MOTION_STYLES,
-  scripts: MOTION,
+  /* The fidelity stylesheet applies to nothing until a scope asks for a tier. */
+  styles: [...MOTION_STYLES, `${CORE}/assets/prismata-fidelity.css`],
+  scripts: [...MOTION, `${CORE}/assets/core/palette.js`, `${CORE}/assets/core/fidelity.js`],
   after: [FEEDBACK],
   page: {
     path: 'playground.html', kind: 'playground', layout: 'wide', skip: 'Skip to content', version: VERSION,
     footerLink: ['verification/report.html', 'Verification report'],
     data: {
-      defaults: tokens.default, palettes,
+      defaults: tokens.default, palettes, atmosphereStyles: ATMOSPHERE_STYLES, fidelityTiers: TIERS,
       /* The reading rhythm is the installed library's, not a literal in the page. */
       rhythm: `${tokens.typography.readingSize} / ${tokens.typography.readingLeading}`,
     },

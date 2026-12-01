@@ -10,6 +10,7 @@
     "serve": "python3 tools/serve.py",
     "verify:deploy": "node tools/verify-deploy.mjs dist",
     "verify:hydration": "node tools/verify-hydration.mjs",
+    "verify:behaviour": "node tools/verify-behaviour.mjs",
     "verify:scroll": "node tools/verify-scroll.mjs",
     "verify:interactions": "node tools/verify-interactions.mjs",
     "verify:shaders": "node tools/verify-shaders.mjs",

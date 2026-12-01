@@ -171,3 +171,5 @@
   .section-link{padding-block:12px;margin-top:2px}
 }
 @media(pointer:coarse){.swatch{min-height:44px}}
+/* The Playground's brand colour: its label, then a field and its action on one line. */
+.brand-label{margin-top:16px}.brand-line{display:flex;align-items:center;gap:9px}.brand-line .pr-field-shell{flex:1;min-width:0}.brand-line .pr-input{inline-size:100%;min-height:44px;font-size:12px}

@@ -82,12 +82,9 @@ function expand(text, md, env) {
   }
 }
 
-const LIBRARY_RELATIVE = /(?<=\.\.\/)(?:core\/)?(assets|tokens|licenses|exports)\//g;
-
 /* The package's links are written relative to itself: `../assets/…` from
-   `docs/`. One, the icon gallery's manifest, is written `../core/assets/…`,
-   relative to the library's repository, and resolves nowhere once installed;
-   it is taken to mean the same place. */
+   `docs/`. */
+const LIBRARY_RELATIVE = /(?<=\.\.\/)(assets|tokens|licenses|exports)\//g;
 
 /** Render one specification file. `core` is where the site serves the library
  *  from, which is where the package's own relative links have to point. */

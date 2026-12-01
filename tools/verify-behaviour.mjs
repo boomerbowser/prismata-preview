@@ -11,10 +11,13 @@
  *
  *   node tools/verify-behaviour.mjs   (needs the built site on 4321)
  */
-import { chromium } from 'playwright';
+import * as engines from 'playwright';
+
+/* Chromium unless told otherwise: PRISMATA_BROWSER=webkit or firefox. */
+const engine = engines[process.env.PRISMATA_BROWSER || 'chromium'];
 
 const O = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
-const b = await chromium.launch();
+const b = await engine.launch();
 const failures = [];
 let cases = 0;
 /* A recipe takes as long as the machine lets it, and a runner without a GPU

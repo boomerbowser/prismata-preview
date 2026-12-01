@@ -17,7 +17,10 @@
 import { readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import * as engines from 'playwright';
+
+/* Chromium unless told otherwise: PRISMATA_BROWSER=webkit or firefox. */
+const engine = engines[process.env.PRISMATA_BROWSER || 'chromium'];
 
 const ORIGIN = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist');
@@ -35,7 +38,7 @@ const SAVED = {
 };
 
 const failures = [];
-const browser = await chromium.launch();
+const browser = await engine.launch();
 try {
   for (const saved of [null, SAVED]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });

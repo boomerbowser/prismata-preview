@@ -1,0 +1,308 @@
+/* Build the website: render every page from its Vue component.
+ *
+ *   node tools/build.mjs
+ *
+ * 1. Assemble the installed library into website/vendor/@prismata/core/.
+ * 2. Build each page's browser script, and copy website/ to dist/.
+ * 3. Build the server entry and run it: every page is rendered to HTML here,
+ *    so a page reads complete with scripting off, and a browser takes over
+ *    what it was sent rather than drawing it again.
+ * 4. Write the search index from the pages just rendered.
+ *
+ * dist/ is the site: what tools/serve.py serves, what the gates read and what
+ * Vercel deploys. Nothing in it is committed.
+ *
+ * The specification markdown ships inside @prismata/core, as do the tokens,
+ * the catalogue and the library registry; this repository renders what it
+ * installed. A value that looks wrong here is wrong in the library and cannot
+ * be corrected from this side.
+ */
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseFragment } from 'parse5';
+import { build } from 'vite';
+import { renderSpecification } from './markdown.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const at = (...parts) => resolve(ROOT, ...parts);
+const json = (...parts) => JSON.parse(readFileSync(at(...parts), 'utf8'));
+const DIST = at('dist');
+
+execFileSync(process.execPath, [at('tools/assemble-site.mjs')], { cwd: ROOT, stdio: 'inherit' });
+
+await build({ root: ROOT, logLevel: 'warn' });
+await build({ root: ROOT, logLevel: 'warn', build: { ssr: true } });
+const site = await import(pathToFileURL(at('.ssr/entry-server.mjs')).href);
+const { CORE, SECTIONS, UNSECTIONED, DESCRIPTION, rootOf, sectionOf } = site;
+const manifest = json('dist/build/manifest.json');
+
+/* The version of Prismata this site was built against: the installed
+   package's. Every footer states it, and so does the Playground, so the site
+   never names a version it does not show. */
+const VERSION = json('node_modules/@prismata/core/package.json').version;
+const tokens = json('node_modules/@prismata/core/tokens/prismata.json');
+const registry = json('node_modules/@prismata/core/tokens/libraries.json').libraries;
+const published = json('src/data/library-versions.json').packages;
+
+/* ---- What each page loads ------------------------------------------------ */
+
+/* Loaded by every page. Order matters: tokens define the theme the rest reads. */
+const BASE_STYLES = [`${CORE}/assets/prismata-theme.css`, `${CORE}/assets/prismata.css`, 'assets/site.css', 'assets/hub.css'];
+/* `modality.js` starts by itself and sets `data-prismata-modality` on the
+   document, which Prismata's focus rings read: a ring for the keyboard, none
+   for a click. A page without it draws a ring on every click. */
+const BASE_SCRIPTS = [`${CORE}/assets/core/modality.js`, `${CORE}/assets/tokens.js`, `${CORE}/assets/prismata.js`,
+  `${CORE}/assets/core/state.js`, `${CORE}/assets/core/preferences.js`, `${CORE}/assets/core/spring.js`,
+  'assets/motion-shaders.js', 'assets/search-index.js'];
+/* The motion runtime, for the pages that play recipes. The shared preset
+   module must load before motion.js, which reads it. */
+const MOTION = ['assets/vendor/prismata-engines.js?v=modal-cleanup-1', 'assets/motion-catalog.js',
+  `${CORE}/assets/core/presets.js`, `${CORE}/assets/motion.js`];
+/* Behaviour that binds to the document rather than to a component: press and
+   state feedback, and the control state the stylesheet cannot derive. They
+   load after the page's own script, so Vue takes over the HTML as the server
+   wrote it before anything else touches it. */
+const FEEDBACK = 'assets/motion-interactions.js';
+/* Cache-busted together, because the pill focus recipe spans both files. */
+const CONTROLS = 'v=selection-pill-1';
+const MOTION_STYLES = [`${CORE}/assets/motion.css`];
+
+const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function document({ page, body, title, entry, styles = [], scripts = [], after = [], headExtra = '' }) {
+  const root = rootOf(page.path);
+  const link = (href) => `<link rel="stylesheet" href="${root}${href}">`;
+  const script = (src) => `<script src="${root}${src}" defer></script>`;
+  const chunk = manifest[entry];
+  if (!chunk) throw new Error(`No built script for ${entry}; is it listed in vite.config.mjs?`);
+  /* The page's data, for the browser to render the same page the server did. */
+  const data = JSON.stringify(page).replace(/</g, '\\u003c');
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<meta name="color-scheme" content="light dark">'
+    + `<meta name="description" content="${escape(DESCRIPTION)}">`
+    + `<title>${escape(title === 'Prismata' ? title : `${title}, Prismata`)}</title>`
+    + `<link rel="icon" href="${root}${CORE}/assets/icon.svg" type="image/svg+xml">`
+    + [...BASE_STYLES, ...styles].map(link).join('')
+    + `<link rel="stylesheet" href="${root}assets/controls.css?${CONTROLS}">`
+    + `<script type="application/json" id="page-data">${data}</script>`
+    + [...BASE_SCRIPTS, ...scripts].map(script).join('')
+    + `<script type="module" src="${root}${chunk.file}"></script>`
+    + [...after, `assets/controls.js?${CONTROLS}`].map(script).join('')
+    + headExtra
+    + '</head>'
+    + `<body class="hub-body" data-root="${root || './'}" data-layout="${page.layout}">${body}</body></html>`;
+}
+
+const built = [];
+async function write(spec, options = {}) {
+  const body = await site.render(spec.page, options);
+  const file = resolve(DIST, spec.page.path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, document({ ...spec, body }));
+  built.push({ path: spec.page.path, title: spec.title, body, html: options.html });
+}
+
+/* ---- 1. The specification pages ------------------------------------------ */
+
+const SPEC = at('node_modules/@prismata/core/docs');
+const HEADING = /<h2 id="([^"]+)">(.*?)<\/h2>/gs;
+const unescape = (text) => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const plain = (markup) => unescape(markup.replace(/<[^>]+>/g, '')).trim();
+
+for (const name of readdirSync(SPEC).filter((file) => file.endsWith('.md')).sort()) {
+  const stem = name.slice(0, -3);
+  const path = `docs/${stem}.html`;
+  const { title, html } = renderSpecification(readFileSync(resolve(SPEC, name), 'utf8'), CORE);
+  await write({
+    title,
+    entry: 'src/entry-doc.js',
+    styles: MOTION_STYLES,
+    page: {
+      path, kind: 'spec', layout: 'doc', skip: 'Skip to specification', version: VERSION,
+      footerLink: [`${CORE}/docs/${name}`, 'Specification source'],
+      headings: [...html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) })),
+      /* How many nodes the browser steps over without reading them. */
+      nodes: parseFragment(html).childNodes.length,
+    },
+  }, { html });
+}
+
+/* ---- 2. The front page ---------------------------------------------------- */
+
+const evidence = (name) => json('website/verification', name);
+const count = (value) => value.toLocaleString('en-US');
+const failures = (record) => (Array.isArray(record.failures) ? record.failures.length : record.failures);
+
+function homeData() {
+  const catalogue = json('node_modules/@prismata/core/tokens/catalogue.json');
+  const checks = evidence('token-checks.json');
+  const frames = evidence('frames.json').frames;
+  const artifact = evidence('artifact-checks.json');
+  const drift = evidence('doc-drift-checks.json');
+  const motion = evidence('motion-runtime-checks.json');
+  return {
+    components: catalogue.categories.reduce((total, category) => total + category.components.length, 0),
+    defaultPalette: tokens.default.palette,
+    palettes: Object.entries(tokens.palettes).map(([key, p]) => ({
+      key, name: p.name, description: p.description, seed: p.seed, companion: p.companion, glow: p.glow,
+      light: { primary: p.modes.light.primary, canvas: p.modes.light.canvas },
+      dark: { primary: p.modes.dark.primary, canvas: p.modes.dark.canvas },
+    })),
+    type: Object.entries(tokens.typography.scale).map(([role, spec]) => ({
+      role, size: Math.round(tokens.typography.readingSize * spec.ratio), leading: spec.leading,
+    })),
+    materials: ['plastic', 'frost', 'resin', 'haze', 'stone', 'mirage'].map((key) => ({
+      name: tokens.materials[key].name, role: tokens.materials[key].role,
+      code: tokens.materials[key].primitive.split(' ')[0],
+    })),
+    platforms: registry.map((lib) => {
+      const isBuilt = lib.status === 'built';
+      return {
+        framework: lib.framework, built: isBuilt,
+        state: isBuilt ? (lib.stage ? `Built, ${lib.stage}` : 'Built') : 'Planned',
+        package: lib.package || null, version: (lib.package && published[lib.package]) || null,
+      };
+    }),
+    evidence: [
+      [count(checks.checks), 'token pairs and composites checked',
+        `${failures(checks)} failures; lowest ratio ${checks.minimum.toFixed(2)}:1`],
+      [String(frames.length), 'visual regression frames',
+        'light, dark, forced colours, reduced transparency, right to left, 390px'],
+      [String(motion.recipes), 'motion recipes under browser contracts',
+        `${motion.passed} contracts passed in a real browser`],
+      [count(artifact.iconsChecked), 'icons checked against the manifest',
+        `${count(artifact.localLinksAndAssets)} local links and assets resolved`],
+      [String(drift.checks), 'documentation drift checks', `${failures(drift)} failures`],
+    ],
+  };
+}
+
+await write({
+  title: 'Prismata',
+  entry: 'src/entry-home.js',
+  styles: MOTION_STYLES,
+  /* The motion plate plays real recipes, so the page loads the motion runtime. */
+  scripts: MOTION,
+  after: [FEEDBACK],
+  /* Fragments never reach the server, so an inbound link to the old
+     index.html#playground anchor can only be forwarded in the page. */
+  headExtra: '<script>if(location.hash&&/^#(playground|workbench|palettes|foundations|content-blending|supporting-materials|components|media-and-text|accessibility|adoption|specification)$/.test(location.hash))'
+    + 'location.replace("playground.html"+location.hash);</script>',
+  page: {
+    path: 'index.html', kind: 'home', layout: 'home', skip: 'Skip to content', version: VERSION,
+    footerLink: ['verification/report.html', 'Verification report'], data: homeData(),
+  },
+});
+
+/* ---- 3. Platforms ---------------------------------------------------------- */
+
+await write({
+  title: 'Platforms',
+  entry: 'src/entry-doc.js',
+  page: {
+    path: 'platforms.html', kind: 'platforms', layout: 'doc', skip: 'Skip to the platforms', version: VERSION,
+    footerLink: [`${CORE}/tokens/libraries.json`, 'Library registry'],
+    data: {
+      libraries: registry.map((lib) => ({
+        framework: lib.framework, name: lib.name || null,
+        status: lib.status === 'built' ? (lib.stage ? `Built (${lib.stage})` : 'Built') : 'Planned',
+        package: lib.package || null, registry: lib.registry || null,
+        version: (lib.package && published[lib.package]) || null,
+        documentation: lib.documentation || null, repository: lib.repository || null,
+      })),
+    },
+  },
+});
+
+/* ---- 3b. The verification report --------------------------------------- */
+
+/* Rendered from the records the checks wrote, which are committed: a check
+   runs against a built site, so its record is always one build behind the
+   page that reports it. */
+{
+  const checks = evidence('token-checks.json');
+  const artifact = evidence('artifact-checks.json');
+  const motion = evidence('motion-runtime-checks.json');
+  const text = checks.results.filter((result) => result.minimum === 4.5).map((result) => result.ratio);
+  await write({
+    title: 'Verification',
+    entry: 'src/entry-doc.js',
+    page: {
+      path: 'verification/report.html', kind: 'report', layout: 'doc', skip: 'Skip to the verification summary',
+      version: VERSION, footerLink: ['docs/adoption.html', 'Build and adoption guide'],
+      data: {
+        tokens: { checks: checks.checks, failures: checks.failures.length, minimum: Math.min(...text).toFixed(2) },
+        artifact: { pages: artifact.htmlPages, links: artifact.localLinksAndAssets, errors: artifact.errors.length },
+        motion: { passed: motion.passed, failed: motion.failed, recipes: motion.recipes },
+        scenarios: evidence('browser-checks.json').checks.map((item) => item.check)
+          .filter((check) => check !== 'palette and material rendering'),
+      },
+    },
+  });
+}
+
+/* ---- 4. The interactive pages ---------------------------------------------- */
+
+const palettes = Object.entries(tokens.palettes).map(([key, p]) => ({ key, name: p.name, seed: p.seed, companion: p.companion }));
+
+await write({
+  title: 'Playground',
+  entry: 'src/entry-playground.js',
+  styles: MOTION_STYLES,
+  scripts: MOTION,
+  after: [FEEDBACK],
+  page: {
+    path: 'playground.html', kind: 'playground', layout: 'wide', skip: 'Skip to content', version: VERSION,
+    footerLink: ['verification/report.html', 'Verification report'],
+    data: {
+      defaults: tokens.default, palettes,
+      /* The reading rhythm is the installed library's, not a literal in the page. */
+      rhythm: `${tokens.typography.readingSize} / ${tokens.typography.readingLeading}`,
+    },
+  },
+});
+
+/* The motion studies are the suite: their own layout on top of the shared one. */
+await write({
+  title: 'Motion studies',
+  entry: 'src/entry-motion.js',
+  styles: [...MOTION_STYLES, 'assets/motion-suite.css'],
+  scripts: MOTION,
+  after: [FEEDBACK],
+  page: {
+    path: 'motion.html', kind: 'motion', layout: 'wide', skip: 'Skip to content', version: VERSION,
+    footerLink: ['verification/report.html', 'Verification report'],
+    data: { defaults: tokens.default, palettes },
+  },
+});
+
+/* The library's icon gallery (assets/icons.js, on the Icons page) addresses
+   the sprite as `../assets/icons.svg`, relative to the page: the library's own
+   repository layout, where nothing on this site lives. Until that is corrected
+   in @prismata/core, the sprite is also placed where the gallery looks, so
+   the thirteen original icons draw. */
+cpSync(resolve(DIST, CORE, 'assets/icons.svg'), resolve(DIST, 'assets/icons.svg'));
+
+/* ---- 5. The search index --------------------------------------------------- */
+
+/* Every page and each of its second-level headings, read back from the pages
+   just rendered, so search finds exactly what the site has. */
+const labels = { ...UNSECTIONED };
+for (const section of SECTIONS) for (const page of section.pages) labels[page.path] = page.label;
+const entries = [];
+for (const { path, body, html } of built) {
+  const label = labels[path] || path;
+  entries.push({ t: label, p: path, s: sectionOf(path)?.label || 'Start', k: 'page' });
+  const main = html ?? body.split('<main', 2)[1].split('</main>', 1)[0];
+  for (const [, id, text] of main.matchAll(/<h2 id="([^"]+)"[^>]*>(.*?)<\/h2>/gs)) {
+    if (plain(text)) entries.push({ t: plain(text), p: `${path}#${id}`, s: label, k: 'section' });
+  }
+}
+writeFileSync(resolve(DIST, 'assets/search-index.js'),
+  `/* Written by tools/build.mjs from the rendered pages. */\nwindow.PRISMATA_SEARCH=${JSON.stringify(entries)};\n`);
+
+rmSync(at('.ssr'), { recursive: true, force: true });
+console.log(`Rendered ${built.length} pages from Vue components, against @prismata/core ${VERSION}.`);

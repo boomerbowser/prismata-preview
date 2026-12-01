@@ -27,8 +27,8 @@ const BASE = process.argv.includes('--base')
 // Discovered rather than listed, so a hand-maintained list cannot silently stop
 // covering pages as the site grows.
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '../..');
-// Every page belongs to the website; the library has no pages.
-const SITE = path.join(ROOT, 'website');
+// Every page belongs to the built site; the library has no pages.
+const SITE = path.join(ROOT, 'dist');
 const PAGES = [
   ...fs.readdirSync(SITE).filter(f => f.endsWith('.html')),
   ...['docs', 'verification'].flatMap(dir =>

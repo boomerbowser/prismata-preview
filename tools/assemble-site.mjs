@@ -12,9 +12,8 @@
  * stylesheet, script or specification link depends on where the library was
  * installed.
  *
- * Node built-ins only, and no arguments. On Vercel the install step is
- * `npm ci --omit=dev`, which installs `@prismata/core` and nothing else, and
- * this script is the whole build.
+ * Node built-ins only, and no arguments. It is the first step of the build
+ * (tools/build.mjs), which copies `website/`, vendor/ included, into `dist/`.
  *
  *   node tools/assemble-site.mjs
  */
@@ -45,8 +44,10 @@ if (!LIBRARY) {
 
 /* Removed rather than merged. A copy that only ever adds cannot notice a file
    the library has deleted, and the site would go on serving and testing a
-   stylesheet the library no longer ships. */
-rmSync(VENDOR, { recursive: true, force: true });
+   stylesheet the library no longer ships. The whole of vendor/ goes, not this
+   package's folder alone: a checkout that predates the rename still held
+   `vendor/@crystal-ui/core`, the library at 2.x, which nothing cleared. */
+rmSync(resolve(SITE, 'vendor'), { recursive: true, force: true });
 
 /* What the site loads is `assets/`, plus `tokens/` for the pages that read the
    token source directly, `licenses/` for the attribution the icons page links,

@@ -13,6 +13,8 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'website');
+/* The built site: the pages as they are served. */
+const DIST = path.join(ROOT, 'dist');
 const CORE = path.join(ROOT, 'node_modules/@prismata/core');
 
 const results = [];
@@ -85,44 +87,91 @@ check('the halo this site renders is the halo the library exports', () => {
     'this site renders a focus halo the installed library does not export');
 });
 
-/* The site does not write markup for a Prismata class the library withdrew.
+/* Every variant of a Prismata button the site writes is one the installed
+ * library defines.
  *
- * The other direction of the same rule. `core-contracts` stops `.pr-button.secondary`
- * coming back as a rule; this stops it surviving as markup. A class with no rule
- * renders as an ordinary action, so nobody notices it until somebody adds a rule
- * for it again.
+ * A class with no rule renders as an ordinary action, so nobody notices it
+ * until somebody adds a rule for it again. That is how `.pr-button.secondary`
+ * survived its withdrawal on 22 September 2026: the markup went on saying
+ * "secondary" to a stylesheet that had no such rule, and the buttons changed
+ * colour the day 3.1.0 restored it. The list of variants is therefore read
+ * from the installed stylesheet, never written here.
  *
- * `.secondary` named a second action colour and Prismata defines one: the palettes
- * publish a single action pair, and the companion and glow hues are expressive
- * paint that `colors.md` says is never assumed to be text-safe. Meridian withdrew
- * the variant on 22 September 2026. An ordinary action is `.pr-button` and the
- * emphatic one is `.pr-button.primary`.
+ * A button may also carry classes of the site's own (`hub-playground`,
+ * `palette-use`); those must have a rule in the site's stylesheets.
  *
- * Read from the hand-authored sources rather than the built pages, because the
- * built pages are output: fixing them without fixing the source puts the class
- * back on the next build.
+ * Read from the components rather than the built pages, because the built
+ * pages are output: fixing them without fixing the source puts the class back
+ * on the next build.
  */
-const WITHDRAWN = [
-  { pattern: /\bpr-button\b[^"]*\bsecondary\b/, why: 'the .secondary button variant was withdrawn; an ordinary action is `pr-button` and the emphatic one is `pr-button primary`' },
-];
+check('every class the site puts on a Prismata button has a rule', () => {
+  const dir = path.join(ROOT, 'src');
+  const sources = fs.readdirSync(dir, { recursive: true }).filter((name) => /\.(vue|js)$/.test(name));
+  assert.ok(sources.length > 10, `no components under ${dir}; this check is looking at nothing`);
 
-check('the site writes no markup for a withdrawn Prismata class', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const dir = path.join(__dirname, '../website/src/pages');
-  const pages = fs.readdirSync(dir).filter((name) => name.endsWith('.html'));
-  assert.ok(pages.length > 0, `no hand-authored pages under ${dir}; this check is looking at nothing`);
+  const library = fs.readFileSync(path.join(CORE, 'assets/prismata.css'), 'utf8');
+  const variants = new Set([...library.matchAll(/\.pr-button\.([a-z-]+)/g)].map(([, name]) => name));
+  assert.ok(variants.has('primary'), 'the installed stylesheet defines no .pr-button.primary; this check is reading the wrong file');
+  const own = fs.readdirSync(path.join(SITE, 'assets')).filter((name) => name.endsWith('.css'))
+    .map((name) => fs.readFileSync(path.join(SITE, 'assets', name), 'utf8')).join('\n');
 
-  const found = [];
-  for (const page of pages) {
-    const html = fs.readFileSync(path.join(dir, page), 'utf8');
-    for (const { pattern, why } of WITHDRAWN) {
-      for (const match of html.matchAll(new RegExp(pattern.source, 'g'))) {
-        found.push(`${page}: ${match[0]} — ${why}`);
+  const unruled = [];
+  for (const source of sources) {
+    const text = fs.readFileSync(path.join(dir, source), 'utf8');
+    for (const [, classes] of text.matchAll(/class="([^"]*\bpr-button\b[^"]*)"/g)) {
+      for (const name of classes.split(/\s+/).filter(Boolean)) {
+        if (name === 'pr-button' || variants.has(name)) continue;
+        if (name.startsWith('pr-') ? library.includes(`.${name}`) : own.includes(`.${name}`)) continue;
+        unruled.push(`${source}: "${classes}" — no rule for .${name}`);
       }
     }
   }
-  assert.deepEqual(found, [], 'withdrawn Prismata classes in the site\'s own markup');
+  assert.deepEqual(unruled, [], 'classes on a Prismata button that no stylesheet defines');
+});
+
+/* Every motion the site plays is one the installed library has.
+ *
+ * `PrismataMotion.play` throws on a name it does not know, and it throws where
+ * it is called: in the middle of a handler, after the state has changed and
+ * before whatever came next. The motion studies went on playing `busy` and
+ * `reaction` for two months after 2.3.0 withdrew them. The reaction threw in
+ * the console; the hashing example disabled its button, threw, and never
+ * enabled it again. Nothing failed, because nothing pressed the button.
+ *
+ * So the names are read from the components and held against the installed
+ * catalogue and the runtime's own material names.
+ */
+check('every motion the site plays is in the installed catalogue', () => {
+  const recipes = JSON.parse(fs.readFileSync(path.join(CORE, 'tokens/motion-recipes.json'), 'utf8')).recipes;
+  const runtime = fs.readFileSync(path.join(CORE, 'assets/motion.js'), 'utf8');
+  const materials = /durationNames\s*=\s*\{([^}]*)\}/.exec(runtime);
+  assert.ok(materials, 'could not read the material motions from the installed motion.js');
+  const known = new Set([
+    ...recipes.map((recipe) => recipe.id),
+    ...[...materials[1].matchAll(/['"]?([a-z-]+)['"]?\s*:/g)].map(([, name]) => name),
+  ]);
+  assert.ok(known.has('press') && known.has('frost'), 'the installed catalogue has no press or frost; this check is reading the wrong files');
+
+  const dir = path.join(ROOT, 'src');
+  const unknown = [];
+  let seen = 0;
+  for (const source of fs.readdirSync(dir, { recursive: true }).filter((name) => /\.(vue|js)$/.test(name))) {
+    const text = fs.readFileSync(path.join(dir, source), 'utf8');
+    /* The second argument of a play() call, which may choose between two
+       names, and the names an overlay is given to enter and leave by. */
+    const named = [
+      ...[...text.matchAll(/\bplay\(\s*[^,\n{}]+,\s*([^,)\n]+)/g)].map(([, argument]) => argument),
+      ...[...text.matchAll(/\b(?:enter|leave):\s*('[^']+')/g)].map(([, argument]) => argument),
+    ];
+    for (const argument of named) {
+      for (const [, name] of argument.matchAll(/'([^']+)'/g)) {
+        seen += 1;
+        if (!known.has(name)) unknown.push(`${source}: plays '${name}', which the installed library does not have`);
+      }
+    }
+  }
+  assert.ok(seen > 30, `found only ${seen} motion names in the components; this check has stopped reading them`);
+  assert.deepEqual(unknown, [], 'motion names the installed library does not have');
 });
 
 /* A stray closing tag does not fail a build or show in a diff of prose, and a
@@ -136,18 +185,18 @@ check('every page closes the containers it opens, and no more', () => {
   (function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) { if (!['vendor', 'src', 'reference', 'artifacts'].includes(entry.name)) walk(full); }
+      if (entry.isDirectory()) { if (!['vendor', 'build', 'reference', 'artifacts'].includes(entry.name)) walk(full); }
       else if (entry.name.endsWith('.html')) pages.push(full);
     }
-  })(SITE);
-  assert.ok(pages.length > 10, 'no pages found to check');
+  })(DIST);
+  assert.ok(pages.length > 10, 'no pages found to check; run the build first');
   const unbalanced = [];
   for (const page of pages) {
     const html = fs.readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|pre|code|textarea)\b[\s\S]*?<\/\1>/g, '');
     for (const tag of ['div', 'main', 'section', 'article', 'nav', 'aside', 'header', 'footer', 'table', 'figure', 'ul', 'ol', 'form']) {
       const opened = (html.match(new RegExp(`<${tag}(?=[\\s>])`, 'g')) || []).length;
       const closed = (html.match(new RegExp(`</${tag}>`, 'g')) || []).length;
-      if (opened !== closed) unbalanced.push(`${path.relative(SITE, page)}: ${opened} <${tag}> opened, ${closed} closed`);
+      if (opened !== closed) unbalanced.push(`${path.relative(DIST, page)}: ${opened} <${tag}> opened, ${closed} closed`);
     }
   }
   assert.deepEqual(unbalanced, [], 'pages with unbalanced containers');

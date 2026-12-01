@@ -173,6 +173,12 @@ for (const frame of frames) {
         void select.offsetHeight;
         select.style.display = display;
       }
+      /* The Playground's canvas states the installed library's version. That
+         is supposed to change with every release, and a frame that held it
+         would stop every release at this gate for a label nobody needs to
+         look at. The frames photograph a fixed one; `verify:behaviour` holds
+         the real label to the installed version. */
+      for (const label of document.querySelectorAll('.stage-actions .version')) label.textContent = 'Prismata 0.0.0';
       void document.body.offsetHeight;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });

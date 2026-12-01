@@ -61,7 +61,7 @@ comparison, not for the build. `serve` refuses to start until the site has been
 built.
 
 With the site served, the browser checks are `npm run verify:hydration`,
-`verify:scroll`, `verify:interactions`, `verify:shaders`,
+`verify:behaviour`, `verify:scroll`, `verify:interactions`, `verify:shaders`,
 `verify:forced-colours` and `verify:visual`. `verify:hydration` fails when a
 browser could not take a page over exactly as the build rendered it; build with
 `PRISMATA_HYDRATION_DETAILS=1` to have each mismatch named.

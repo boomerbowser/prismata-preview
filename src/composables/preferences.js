@@ -18,6 +18,18 @@ let media = null;
 
 const library = () => globalThis.Prismata;
 
+/* The library's resolver normalises what it resolves. The atmosphere style
+   (3.1) is a preference its headless core defines and an attribute writes, so
+   it is carried beside the resolver's state and checked against the core's
+   own list. The first style is the default. */
+const styles = () => globalThis.PrismataCore?.preferences?.ATMOSPHERE_STYLES ?? [];
+function normalise(value) {
+  const state = library().normalize(value);
+  const style = value?.atmosphereStyle;
+  if (styles().indexOf(style) > 0) state.atmosphereStyle = style;
+  return state;
+}
+
 export function effectiveMode(state = store.state) {
   if (!state) return 'light';
   return state.mode === 'system' ? (media?.matches ? 'dark' : 'light') : state.mode;
@@ -33,15 +45,17 @@ function apply() {
   root.dataset.motion = state.reduceMotion ? 'reduce' : 'full';
   root.dataset.prismataMode = mode;
   root.dataset.effects = state.reduced ? 'opaque' : 'full';
+  if (state.atmosphereStyle) root.dataset.prismataAtmosphere = state.atmosphereStyle;
+  else delete root.dataset.prismataAtmosphere;
   root.style.colorScheme = mode;
   store.mode = mode;
 }
 
 function read() {
-  let state = library().normalize();
+  let state = normalise();
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) state = library().normalize(JSON.parse(saved));
+    if (saved) state = normalise(JSON.parse(saved));
   } catch { store.storage = false; }
   return state;
 }
@@ -67,14 +81,14 @@ export function startPreferences() {
 /** Change some preferences, apply them and save the record. */
 export function setPreferences(delta) {
   if (!library()) return;
-  store.state = library().normalize({ ...(store.state || {}), ...delta });
+  store.state = normalise({ ...(store.state || {}), ...delta });
   apply();
   savePreferences();
 }
 
 export function resetPreferences() {
   if (!library()) return;
-  store.state = library().normalize();
+  store.state = normalise();
   apply();
   savePreferences();
 }

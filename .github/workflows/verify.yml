@@ -109,6 +109,11 @@ jobs:
       - run: npm run verify:hydration
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321
+      # The site, used: search, palettes, the Playground's controls, the motion
+      # studies' components. A broken example fails here, not two months on.
+      - run: npm run verify:behaviour
+        env:
+          PRISMATA_ORIGIN: http://127.0.0.1:4321
       - run: npm run verify:scroll
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321

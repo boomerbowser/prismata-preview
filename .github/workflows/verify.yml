@@ -84,7 +84,7 @@ jobs:
           python-version: '3.12'
       - run: npm ci --no-audit --no-fund
       - run: pip install -r tools/requirements.txt
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
 
       # The build renders the site into dist/, which is not committed, so
       # nothing else here would make it. serve.py refuses to start without it.
@@ -109,6 +109,13 @@ jobs:
       - run: npm run verify:hydration
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321
+      # And again in WebKit. A specification page tells the browser how many
+      # nodes to step over, a number the build counted with its own parser; an
+      # engine that parsed the chapter differently would drop the rest of it.
+      - run: npm run verify:hydration
+        env:
+          PRISMATA_ORIGIN: http://127.0.0.1:4321
+          PRISMATA_BROWSER: webkit
       # The site, used: search, palettes, the Playground's controls, the motion
       # studies' components. A broken example fails here, not two months on.
       - run: npm run verify:behaviour

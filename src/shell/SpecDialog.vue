@@ -2,7 +2,7 @@
 /* The dialog the interactive pages open: a native modal that enters with
    Haze, leaves with the `dismiss` recipe, keeps focus inside while it does,
    and hands focus back to whatever opened it. */
-import { nextTick, onMounted, reactive, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { stage } from '../composables/announce.js';
 
 const props = defineProps({
@@ -16,13 +16,18 @@ const closeButton = ref(null);
 const shown = reactive({ title: props.title, content: null, code: null, custom: false });
 let trigger = null;
 let closing = null;
+/* What opened the dialog is whatever holds focus, except in Safari, where a
+   click does not focus a button and focus would return to nothing. So the
+   control last pressed is remembered too. */
+let pressed = null;
+const remember = (event) => { pressed = event.target.closest?.('button, a[href], [role=button]') ?? null; };
 const motion = () => window.PrismataMotion;
 
 async function show({ title = props.title, content = null, code = null, direction } = {}) {
   if (title !== props.title || content || code) Object.assign(shown, { title, content, code, custom: true });
   await nextTick();
   const el = dialog.value;
-  trigger = document.activeElement;
+  trigger = document.activeElement === document.body ? pressed : document.activeElement;
   delete el.dataset.closing;
   motion().direction(el, direction);
   el.showModal();
@@ -57,7 +62,11 @@ function onTab(event) {
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 }
 
-onMounted(() => { stage.show = show; });
+onMounted(() => {
+  stage.show = show;
+  document.addEventListener('click', remember, true);
+});
+onBeforeUnmount(() => document.removeEventListener('click', remember, true));
 </script>
 
 <template>

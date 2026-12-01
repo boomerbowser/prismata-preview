@@ -19,7 +19,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseFragment } from 'parse5';
@@ -258,6 +258,8 @@ await write({
     footerLink: ['verification/report.html', 'Verification report'],
     data: {
       defaults: tokens.default, palettes, atmosphereStyles: ATMOSPHERE_STYLES, fidelityTiers: TIERS,
+      /* Counted from the installed catalogue; the page said 59 after there were 60. */
+      recipes: json('node_modules/@prismata/core/tokens/motion-recipes.json').recipes.length,
       /* The reading rhythm is the installed library's, not a literal in the page. */
       rhythm: `${tokens.typography.readingSize} / ${tokens.typography.readingLeading}`,
     },
@@ -276,13 +278,6 @@ await write({
     data: { defaults: tokens.default, palettes },
   },
 });
-
-/* The library's icon gallery (assets/icons.js, on the Icons page) addresses
-   the sprite as `../assets/icons.svg`, relative to the page: the library's own
-   repository layout, where nothing on this site lives. Until that is corrected
-   in @prismata/core, the sprite is also placed where the gallery looks, so
-   the thirteen original icons draw. */
-cpSync(resolve(DIST, CORE, 'assets/icons.svg'), resolve(DIST, 'assets/icons.svg'));
 
 /* The motion runtime's contracts, run in the reader's own browser. */
 await write({

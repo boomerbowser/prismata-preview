@@ -25,7 +25,7 @@ const engine = engines[process.env.PRISMATA_BROWSER || 'chromium'];
 const ORIGIN = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../dist');
 const pages = [
-  ...readdirSync(DIST).filter((file) => file.endsWith('.html') && file !== 'motion-contracts.html'),
+  ...readdirSync(DIST).filter((file) => file.endsWith('.html')),
   ...['docs', 'verification'].flatMap((dir) => readdirSync(resolve(DIST, dir))
     .filter((file) => file.endsWith('.html')).map((file) => `${dir}/${file}`)),
 ].sort();

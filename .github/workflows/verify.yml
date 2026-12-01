@@ -121,6 +121,11 @@ jobs:
       - run: npm run verify:behaviour
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321
+      # The motion runtime's sixteen contracts, on the real Motion and GSAP
+      # bundle: the same button a reader can press on motion-contracts.html.
+      - run: npm run verify:motion-runtime
+        env:
+          PRISMATA_ORIGIN: http://127.0.0.1:4321
       - run: npm run verify:scroll
         env:
           PRISMATA_ORIGIN: http://127.0.0.1:4321

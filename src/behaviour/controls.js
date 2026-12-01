@@ -1,6 +1,6 @@
 /* Prismata controls: state synchronisation only.
  *
- * This script creates no elements and observes no mutations. Field shells and
+ * This module creates no elements and observes no mutations. Field shells and
  * indicators are authored in markup, or emitted by whichever renderer owns the
  * control. All this does is read state and set attributes on elements that
  * already exist.
@@ -10,8 +10,7 @@
  * attributes can be replaced wholesale by a framework binding to the same
  * headless core.
  */
-(function () {
-  'use strict';
+export function startControls() {
 
   const core = (globalThis.PrismataCore || {});
   const state = core.state;
@@ -68,4 +67,4 @@
 
   syncAllRanges(document);
   syncIndicators(document);
-})();
+}

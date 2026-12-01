@@ -173,3 +173,6 @@
 @media(pointer:coarse){.swatch{min-height:44px}}
 /* The Playground's brand colour: its label, then a field and its action on one line. */
 .brand-label{margin-top:16px}.brand-line{display:flex;align-items:center;gap:9px}.brand-line .pr-field-shell{flex:1;min-width:0}.brand-line .pr-input{inline-size:100%;min-height:44px;font-size:12px}
+
+/* The motion runtime checks: a grid of fixtures, and results that keep their line breaks. */
+.contract-fixtures{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin:30px 0}.contract-fixtures>div{position:relative;min-height:60px;padding:12px;border-radius:18px}.contract-results{white-space:pre-wrap}

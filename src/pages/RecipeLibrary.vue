@@ -19,6 +19,17 @@ const count = computed(() => (recipes.value.length ? `${shown.value.size} of ${r
 
 async function replay(recipe, button) {
   const specimen = button.closest('.recipe-card').querySelector('.recipe-specimen');
+  /* A continuous recipe repeats for as long as work is pending, and here no
+     work is: it is shown for two cycles and stopped, because nothing on this
+     site moves at rest. */
+  if (recipe.loop) {
+    const running = play(specimen, recipe.id);
+    const speed = Number(getComputedStyle(document.documentElement).getPropertyValue('--pr-motion-speed')) || 1;
+    setTimeout(() => window.PrismataMotion.stop(specimen), (recipe.duration * 2) / speed);
+    await running;
+    suite.live = `${recipe.label}: played for two cycles and stopped.`;
+    return;
+  }
   const outcome = await play(specimen, recipe.id);
   suite.live = `${recipe.label}: ${outcome.status}.`;
 }

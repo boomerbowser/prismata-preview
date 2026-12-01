@@ -9,8 +9,8 @@
  * The contract lives in assets/shaders/manifest.json. This is the web
  * implementation of it; a platform library honours the same uniforms its own way.
  */
-(function (root) {
-  'use strict';
+export function installShaders(root = window) {
+  if (root.PrismataShaders) return root.PrismataShaders;
 
   /* The shaders are the library's, so they are read from the library's copy in
      the site, beside its headless core. Every page loads `core/spring.js`
@@ -18,13 +18,9 @@
      depth, under any origin or subpath, without naming its package. A
      page-relative 'assets/shaders/...' 404s from /docs/, and `assets/shaders/`
      beside this file does not exist; either way the runtime fails quietly and
-     the optical layer is lost with no visible symptom. This script's own folder
-     is kept only as the fallback for a page without the core script. */
-  const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+     the optical layer is lost with no visible symptom. */
   const CORE_SCRIPT = document.querySelector('script[src$="/assets/core/spring.js"]');
-  const SHADER_DIR = CORE_SCRIPT
-    ? new URL('../shaders/', CORE_SCRIPT.src).href
-    : new URL('shaders/', SCRIPT_SRC ? new URL('.', SCRIPT_SRC).href : 'assets/').href;
+  const SHADER_DIR = new URL(CORE_SCRIPT ? '../shaders/' : 'assets/shaders/', CORE_SCRIPT ? CORE_SCRIPT.src : document.baseURI).href;
   const MANIFEST_URL = new URL('manifest.json', SHADER_DIR).href;
 
   const VERTEX = `#version 300 es
@@ -375,4 +371,5 @@ void main(){ gl_Position = vec4(a_position, 0.0, 1.0); }`;
     get supported() { return 'WebGL2RenderingContext' in root && runtime !== null; },
   });
 
-})(window);
+  return root.PrismataShaders;
+}

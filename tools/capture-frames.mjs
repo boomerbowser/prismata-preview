@@ -179,6 +179,8 @@ for (const frame of frames) {
          look at. The frames photograph a fixed one; `verify:behaviour` holds
          the real label to the installed version. */
       for (const label of document.querySelectorAll('.stage-actions .version')) label.textContent = 'Prismata 0.0.0';
+      /* The front page states it too, in its first screen. */
+      for (const fact of document.querySelectorAll('.frontis-fact')) fact.textContent = fact.textContent.replace(/\d+\.\d+\.\d+[\w.-]*/, '0.0.0');
       void document.body.offsetHeight;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });

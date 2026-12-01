@@ -3,6 +3,7 @@ import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import App from './App.vue';
 import { SPEC_HTML, VIEW } from './composables/view.js';
+import ContractsPage from './pages/ContractsPage.vue';
 import HomePage from './pages/HomePage.vue';
 import MotionPage from './pages/MotionPage.vue';
 import MotionTail from './pages/MotionTail.vue';
@@ -21,6 +22,7 @@ const VIEWS = {
   playground: { view: PlaygroundPage, tail: PlaygroundTail },
   motion: { view: MotionPage, tail: MotionTail },
   report: { view: ReportPage },
+  contracts: { view: ContractsPage },
 };
 
 export function render(page, { html = null } = {}) {

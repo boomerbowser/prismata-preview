@@ -61,23 +61,18 @@ const BASE_STYLES = [`${CORE}/assets/prismata-theme.css`, `${CORE}/assets/prisma
    for a click. A page without it draws a ring on every click. */
 const BASE_SCRIPTS = [`${CORE}/assets/core/modality.js`, `${CORE}/assets/tokens.js`, `${CORE}/assets/prismata.js`,
   `${CORE}/assets/core/state.js`, `${CORE}/assets/core/preferences.js`, `${CORE}/assets/core/spring.js`,
-  'assets/motion-shaders.js', 'assets/search-index.js'];
+  'assets/search-index.js'];
 /* The motion runtime, for the pages that play recipes. The shared preset
    module must load before motion.js, which reads it. */
 const MOTION = ['assets/vendor/prismata-engines.js?v=modal-cleanup-1', 'assets/motion-catalog.js',
   `${CORE}/assets/core/presets.js`, `${CORE}/assets/motion.js`];
-/* Behaviour that binds to the document rather than to a component: press and
-   state feedback, and the control state the stylesheet cannot derive. They
-   load after the page's own script, so Vue takes over the HTML as the server
-   wrote it before anything else touches it. */
-const FEEDBACK = 'assets/motion-interactions.js';
-/* Cache-busted together, because the pill focus recipe spans both files. */
+/* Cache-busted by hand when the pill focus recipe changes. */
 const CONTROLS = 'v=selection-pill-1';
 const MOTION_STYLES = [`${CORE}/assets/motion.css`];
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function document({ page, body, title, entry, styles = [], scripts = [], after = [], headExtra = '' }) {
+function document({ page, body, title, entry, styles = [], scripts = [], headExtra = '' }) {
   const root = rootOf(page.path);
   const link = (href) => `<link rel="stylesheet" href="${root}${href}">`;
   const script = (src) => `<script src="${root}${src}" defer></script>`;
@@ -96,7 +91,6 @@ function document({ page, body, title, entry, styles = [], scripts = [], after =
     + `<script type="application/json" id="page-data">${data}</script>`
     + [...BASE_SCRIPTS, ...scripts].map(script).join('')
     + `<script type="module" src="${root}${chunk.file}"></script>`
-    + [...after, `assets/controls.js?${CONTROLS}`].map(script).join('')
     + headExtra
     + '</head>'
     + `<body class="hub-body" data-root="${root || './'}" data-layout="${page.layout}">${body}</body></html>`;
@@ -192,7 +186,6 @@ await write({
   styles: MOTION_STYLES,
   /* The motion plate plays real recipes, so the page loads the motion runtime. */
   scripts: MOTION,
-  after: [FEEDBACK],
   /* Fragments never reach the server, so an inbound link to the old
      index.html#playground anchor can only be forwarded in the page. */
   headExtra: '<script>if(location.hash&&/^#(playground|workbench|palettes|foundations|content-blending|supporting-materials|components|media-and-text|accessibility|adoption|specification)$/.test(location.hash))'
@@ -260,7 +253,6 @@ await write({
   /* The fidelity stylesheet applies to nothing until a scope asks for a tier. */
   styles: [...MOTION_STYLES, `${CORE}/assets/prismata-fidelity.css`],
   scripts: [...MOTION, `${CORE}/assets/core/palette.js`, `${CORE}/assets/core/fidelity.js`],
-  after: [FEEDBACK],
   page: {
     path: 'playground.html', kind: 'playground', layout: 'wide', skip: 'Skip to content', version: VERSION,
     footerLink: ['verification/report.html', 'Verification report'],
@@ -278,7 +270,6 @@ await write({
   entry: 'src/entry-motion.js',
   styles: [...MOTION_STYLES, 'assets/motion-suite.css'],
   scripts: MOTION,
-  after: [FEEDBACK],
   page: {
     path: 'motion.html', kind: 'motion', layout: 'wide', skip: 'Skip to content', version: VERSION,
     footerLink: ['verification/report.html', 'Verification report'],
@@ -292,6 +283,18 @@ await write({
    in @prismata/core, the sprite is also placed where the gallery looks, so
    the thirteen original icons draw. */
 cpSync(resolve(DIST, CORE, 'assets/icons.svg'), resolve(DIST, 'assets/icons.svg'));
+
+/* The motion runtime's contracts, run in the reader's own browser. */
+await write({
+  title: 'Motion runtime checks',
+  entry: 'src/entry-contracts.js',
+  styles: MOTION_STYLES,
+  scripts: MOTION,
+  page: {
+    path: 'motion-contracts.html', kind: 'contracts', layout: 'doc', skip: 'Skip to the checks', version: VERSION,
+    footerLink: ['verification/motion-runtime-checks.json', 'Recorded results'],
+  },
+});
 
 /* ---- 5. The search index --------------------------------------------------- */
 

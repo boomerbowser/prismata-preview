@@ -163,8 +163,13 @@ check('every motion the site plays is in the installed catalogue', () => {
       ...[...text.matchAll(/\bplay\(\s*[^,\n{}]+,\s*([^,)\n]+)/g)].map(([, argument]) => argument),
       ...[...text.matchAll(/\b(?:enter|leave):\s*('[^']+')/g)].map(([, argument]) => argument),
     ];
+    /* The contracts page plays names on purpose, refused ones included. */
+    if (source.endsWith('contracts.js')) continue;
     for (const argument of named) {
-      for (const [, name] of argument.matchAll(/'([^']+)'/g)) {
+      /* A name is a bare literal. One inside a call or a comparison is
+         something else: getAttribute('aria-checked') === 'true'. */
+      const bare = argument.replace(/[\w.]+\('[^']*'\)?/g, '').replace(/[!=]==?\s*'[^']*'/g, '');
+      for (const [, name] of bare.matchAll(/'([^']+)'/g)) {
         seen += 1;
         if (!known.has(name)) unknown.push(`${source}: plays '${name}', which the installed library does not have`);
       }

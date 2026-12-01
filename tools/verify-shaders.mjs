@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* The shader layer's cost.
  *
- * `assets/motion-shaders.js` loads on every page. It used to make a WebGL 2
+ * The shader layer (src/behaviour/shaders.js) is installed on every page. It used to make a WebGL 2
  * context as it loaded, only to learn whether one exists, and a new context for
  * every attach, in which it compiled, linked and asked for the link status.
  * Asking makes the page wait for the GPU process, about 300 ms the first time

@@ -1,4 +1,4 @@
-/* Opt-in installer used by both Prismata preview pages. Returns a cleanup function.
+/* State feedback for the pages that load the motion runtime.
  *
  * Everything here binds to state. A checkbox animates when `checked` changes, not
  * when it is pressed, so a keyboard user and assistive technology get the same
@@ -7,7 +7,8 @@
  * so checkboxes, switches, fields and disclosures animate in an application that
  * has adopted Prismata and not only from the catalogue's replay button.
  */
-(function(root){
+export function startFeedback(root=window){
+ if(root.PrismataInteractions)return;
  const MANUAL='[data-pr-motion=manual]';
 
  /* A page may drive a component itself; the motion studies suite does, by id. A
@@ -116,4 +117,4 @@
  }
  root.PrismataInteractions=Object.freeze({bindFeedback});
  bindFeedback();
-})(window);
+}

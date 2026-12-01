@@ -14,6 +14,7 @@ export const ENTRIES = {
   home: 'src/entry-home.js',
   playground: 'src/entry-playground.js',
   motion: 'src/entry-motion.js',
+  contracts: 'src/entry-contracts.js',
 };
 
 export default defineConfig(({ isSsrBuild }) => ({

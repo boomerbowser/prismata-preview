@@ -11,6 +11,7 @@
     "verify:deploy": "node tools/verify-deploy.mjs dist",
     "verify:hydration": "node tools/verify-hydration.mjs",
     "verify:behaviour": "node tools/verify-behaviour.mjs",
+    "verify:motion-runtime": "node tools/verify-motion-runtime.mjs",
     "verify:scroll": "node tools/verify-scroll.mjs",
     "verify:interactions": "node tools/verify-interactions.mjs",
     "verify:shaders": "node tools/verify-shaders.mjs",

@@ -40,7 +40,9 @@ export const SECTIONS = [
 
 /* Pages that belong to no section: the front page, and the Playground, which
    the header offers as its one action. */
-export const UNSECTIONED = { 'index.html': 'Prismata', 'playground.html': 'Playground' };
+export const UNSECTIONED = {
+  'index.html': 'Prismata', 'playground.html': 'Playground', 'motion-contracts.html': 'Motion runtime checks',
+};
 
 /* Where the library sits inside the site. tools/assemble-site.mjs copies the
    installed package there on every build. */

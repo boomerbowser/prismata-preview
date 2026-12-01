@@ -10,8 +10,8 @@ The site is written in Vue 3 and built to static HTML.
 
 | Path | What it is |
 |---|---|
-| `src/` | The site: `App.vue` and `shell/` are the frame every page shares, `pages/` holds one component for each kind of page, `composables/` the state they share, and `site.js` the site index. |
-| `website/` | The static tree, copied into the build as it is: the site's stylesheets, the scripts that are not Vue's, the evidence under `verification/`, and the library the assembler places under `vendor/`. |
+| `src/` | The site: `App.vue` and `shell/` are the frame every page shares, `pages/` holds one component for each kind of page, `composables/` the state they share, `behaviour/` what belongs to the document and not to one component (control state, motion feedback, the shader layer), and `site.js` the site index. |
+| `website/` | The static tree, copied into the build as it is: the site's stylesheets, the generated motion catalogue and engine bundle, the evidence under `verification/`, and the library the assembler places under `vendor/`. No page script is written here. |
 | `tools/` | The build (`build.mjs`, `markdown.mjs`, `assemble-site.mjs`) and the checks. |
 | `dist/` | The built site. Not committed. It is what `npm run serve` serves, what the checks read and what Vercel deploys. |
 | `validation/` | The visual-regression baselines, which are never served. |
@@ -61,7 +61,7 @@ comparison, not for the build. `serve` refuses to start until the site has been
 built.
 
 With the site served, the browser checks are `npm run verify:hydration`,
-`verify:behaviour`, `verify:scroll`, `verify:interactions`, `verify:shaders`,
+`verify:behaviour`, `verify:motion-runtime`, `verify:scroll`, `verify:interactions`, `verify:shaders`,
 `verify:forced-colours` and `verify:visual`. `verify:hydration` fails when a
 browser could not take a page over exactly as the build rendered it; build with
 `PRISMATA_HYDRATION_DETAILS=1` to have each mismatch named.

@@ -1,7 +1,8 @@
 {
+  "scope": "Motion runtime contracts, run in headless Chromium on the installed Motion and GSAP bundle; not accessibility or cross-browser certification",
   "passed": 16,
   "failed": 0,
-  "recipes": 54,
+  "recipes": 60,
   "results": [
     {
       "name": "Installed Motion and GSAP versions",
@@ -13,6 +14,10 @@
     },
     {
       "name": "Every material signature completes on real paint layers",
+      "status": "pass"
+    },
+    {
+      "name": "Completed animations restore paint after subsequent browser frames",
       "status": "pass"
     },
     {
@@ -60,15 +65,8 @@
       "status": "pass"
     },
     {
-      "name": "Completed animations restore paint after subsequent browser frames",
-      "status": "pass"
-    },
-    {
       "name": "Mirage dialog remains visible across repeated real preview openings",
       "status": "pass"
     }
-  ],
-  "observedIn": "Codex in-app browser over localhost:4321, September 17, 2026",
-  "scope": "Real browser and installed engines. Includes 320px layout, Resin/Haze popup composition, highlight stacking, 54 recipes and extended travel. Not full WCAG or cross-platform certification.",
-  "revision": "Glowing focus and Resin/Haze indicators: 16 browser contracts pass, including native required/error badges, accessible label preservation, 320px layout, focus paint, and Mirage reopening. Focus checked in light and dark modes; fractional CSS pixel rounding at browser zoom is allowed."
+  ]
 }

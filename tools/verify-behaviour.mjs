@@ -9,9 +9,20 @@
  * It exists because the hashing example on the motion page was broken for two
  * months and nothing failed: no check pressed its button.
  *
+ * A Chromium run also writes what it did to
+ * website/verification/behaviour-checks.json, which the verification report
+ * lists. The report's list of browser scenarios used to be a record typed up
+ * after a manual session in September 2026, and went on describing that
+ * session after the site had been rebuilt twice.
+ *
  *   node tools/verify-behaviour.mjs   (needs the built site on 4321)
  */
+import { writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as engines from 'playwright';
+
+const RECORD = resolve(dirname(fileURLToPath(import.meta.url)), '../website/verification/behaviour-checks.json');
 
 /* Chromium unless told otherwise: PRISMATA_BROWSER=webkit or firefox. */
 const engine = engines[process.env.PRISMATA_BROWSER || 'chromium'];
@@ -25,7 +36,8 @@ let cases = 0;
 let page = null;
 const eventually = (test, argument) => page.waitForFunction(test, argument, { timeout: 15000 }).then(() => true, () => false);
 const closed = (id) => eventually((dialog) => !document.getElementById(dialog).open, id);
-const ok = (name, passed, detail = '') => { cases += 1; if (!passed) failures.push(`${name}${detail ? `: ${detail}` : ''}`); };
+const results = [];
+const ok = (name, passed, detail = '') => { cases += 1; results.push({ name, status: passed ? 'pass' : 'fail' }); if (!passed) failures.push(`${name}${detail ? `: ${detail}` : ''}`); };
 const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); page=p; const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});
 // search
 await p.goto(O+'/docs/tokens.html'); await p.waitForFunction(()=>document.body.__vue_app__);
@@ -102,6 +114,20 @@ await q.locator('#menu-toggle').click(); ok('menu toggles', await q.evaluate(()=
 const ns=await (await b.newContext({javaScriptEnabled:false})).newPage(); await ns.goto(O+'/docs/catalogue.html'); ok('reads without script', await ns.locator('main h2').count()>5 && await ns.locator('.hub-rail-list a').count()>3);
 await b.close();
 for (const error of errs) failures.push(`an error reached the console: ${error}`);
+/* The record is Chromium's: the other engines run the same cases as a check and
+   leave the committed record alone, so it does not change with whoever ran last.
+   It carries no date and no version for the same reason: the report's footer
+   states the installed library. */
+if (!process.env.PRISMATA_BROWSER || process.env.PRISMATA_BROWSER === 'chromium') {
+  writeFileSync(RECORD, `${JSON.stringify({
+    scope: 'What a reader can do on each page, done in headless Chromium against the built site; not accessibility or cross-browser certification',
+    cases,
+    passed: results.filter((item) => item.status === 'pass').length,
+    failed: results.filter((item) => item.status === 'fail').length,
+    consoleErrors: errs.length,
+    results,
+  }, null, 2)}\n`);
+}
 if (failures.length) {
   for (const failure of failures) console.error(failure);
   process.exit(1);

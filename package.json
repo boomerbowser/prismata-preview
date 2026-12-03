@@ -18,6 +18,7 @@
     "verify:forced-colours": "node tools/verify-forced-colours.mjs",
     "audit:materials": "node tools/audit-materials.mjs",
     "capture:frames": "node tools/capture-frames.mjs",
+    "capture:previews": "node tools/capture-frames.mjs --set website/verification/previews.json --out website/artifacts",
     "verify:visual": "node tools/verify-frames.mjs",
     "verify:floor": "node tools/verify-frames.mjs --no-webgl",
     "verify:visual:ci": "node tools/verify-frames.mjs --baselines validation/baselines-ci --keep validation/failed-frames",

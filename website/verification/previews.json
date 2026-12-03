@@ -1,0 +1,63 @@
+{
+  "$description": "The preview pictures the verification report shows. Each is one rendering of the built site, taken by tools/capture-frames.mjs with `npm run capture:previews`, the same driver the visual regression frames use. They are documentation: no gate compares them, so they keep the installed version's label, and they are taken again when a release changes what they show. Captured from @prismata/core 3.2.1 on 3 December 2026.",
+  "versionLabel": "installed",
+  "defaults": {
+    "viewport": { "width": 1280, "height": 900 },
+    "palette": "prism",
+    "mode": "light",
+    "density": "comfortable",
+    "effects": "full",
+    "direction": "ltr",
+    "forcedColors": "none",
+    "settleMs": 900
+  },
+  "frames": [
+    {
+      "id": "prismata-motion",
+      "page": "motion.html",
+      "shows": "The motion suite: every recipe on the component that claims it."
+    },
+    {
+      "id": "prismata-mirage-chromatic",
+      "page": "playground.html",
+      "anchor": "#supporting-materials",
+      "press": "#open-mirage",
+      "shows": "Mirage, the chromatic scrim behind a modal, previewed over the supporting materials."
+    },
+    {
+      "id": "prismata-named-materials",
+      "page": "playground.html",
+      "anchor": "#supporting-materials",
+      "shows": "Haze, Stone and Mirage: the three named supporting materials."
+    },
+    {
+      "id": "prismata-content-blending",
+      "page": "docs/materials.html",
+      "anchor": "#the-correct-composition-live",
+      "clip": "#haze-in-resin-demo",
+      "shows": "The 80% Haze reading fill inside a Resin shell."
+    },
+    {
+      "id": "prismata-desktop-dark",
+      "page": "playground.html",
+      "anchor": "#playground",
+      "mode": "dark",
+      "press": "[data-scene=conversation]",
+      "shows": "The Playground's conversation scene, dark, at desktop width."
+    },
+    {
+      "id": "prismata-mobile-light",
+      "page": "playground.html",
+      "anchor": "#playground",
+      "viewport": { "width": 390, "height": 844 },
+      "press": "[data-scene=conversation]",
+      "shows": "The Playground's conversation scene, light, at 390px."
+    },
+    {
+      "id": "prismata-material-hierarchy",
+      "page": "playground.html",
+      "anchor": "#foundations",
+      "shows": "The six materials and their hierarchy."
+    }
+  ]
+}

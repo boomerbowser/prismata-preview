@@ -1,0 +1,241 @@
+{
+  "scope": "What a reader can do on each page, done in headless Chromium against the built site; not accessibility or cross-browser certification",
+  "cases": 58,
+  "passed": 58,
+  "failed": 0,
+  "consoleErrors": 0,
+  "results": [
+    {
+      "name": "search opens",
+      "status": "pass"
+    },
+    {
+      "name": "search lists pages",
+      "status": "pass"
+    },
+    {
+      "name": "search filters",
+      "status": "pass"
+    },
+    {
+      "name": "active option",
+      "status": "pass"
+    },
+    {
+      "name": "arrow moves",
+      "status": "pass"
+    },
+    {
+      "name": "enter navigates",
+      "status": "pass"
+    },
+    {
+      "name": "escape closes, focus returns",
+      "status": "pass"
+    },
+    {
+      "name": "rail marks a heading",
+      "status": "pass"
+    },
+    {
+      "name": "home re-inks",
+      "status": "pass"
+    },
+    {
+      "name": "rail arrows",
+      "status": "pass"
+    },
+    {
+      "name": "motion plate wears resin",
+      "status": "pass"
+    },
+    {
+      "name": "playground opens in saved palette",
+      "status": "pass"
+    },
+    {
+      "name": "audit rendered",
+      "status": "pass"
+    },
+    {
+      "name": "config names version",
+      "status": "pass"
+    },
+    {
+      "name": "dark mode",
+      "status": "pass"
+    },
+    {
+      "name": "radius applies",
+      "status": "pass"
+    },
+    {
+      "name": "compact",
+      "status": "pass"
+    },
+    {
+      "name": "scene switches",
+      "status": "pass"
+    },
+    {
+      "name": "announces",
+      "status": "pass"
+    },
+    {
+      "name": "dialog opens with copy",
+      "status": "pass"
+    },
+    {
+      "name": "dialog closes, focus returns",
+      "status": "pass"
+    },
+    {
+      "name": "export inspected",
+      "status": "pass"
+    },
+    {
+      "name": "rename",
+      "status": "pass"
+    },
+    {
+      "name": "narrow canvas keeps its indicator",
+      "status": "pass"
+    },
+    {
+      "name": "reset",
+      "status": "pass"
+    },
+    {
+      "name": "recipes rendered",
+      "status": "pass"
+    },
+    {
+      "name": "recipes filter",
+      "status": "pass"
+    },
+    {
+      "name": "replay reports",
+      "status": "pass"
+    },
+    {
+      "name": "tabs",
+      "status": "pass"
+    },
+    {
+      "name": "tab arrows",
+      "status": "pass"
+    },
+    {
+      "name": "menu opens, focus in",
+      "status": "pass"
+    },
+    {
+      "name": "menu chooses and closes",
+      "status": "pass"
+    },
+    {
+      "name": "list adds",
+      "status": "pass"
+    },
+    {
+      "name": "list moves",
+      "status": "pass"
+    },
+    {
+      "name": "list removes",
+      "status": "pass"
+    },
+    {
+      "name": "invalid name",
+      "status": "pass"
+    },
+    {
+      "name": "message added",
+      "status": "pass"
+    },
+    {
+      "name": "reaction keeps indicator",
+      "status": "pass"
+    },
+    {
+      "name": "drawer opens",
+      "status": "pass"
+    },
+    {
+      "name": "drawer closes",
+      "status": "pass"
+    },
+    {
+      "name": "work completes and frees its button",
+      "status": "pass"
+    },
+    {
+      "name": "motion dialog",
+      "status": "pass"
+    },
+    {
+      "name": "motion mode saves",
+      "status": "pass"
+    },
+    {
+      "name": "the canvas states the installed version",
+      "status": "pass"
+    },
+    {
+      "name": "atmosphere style is worn and saved",
+      "status": "pass"
+    },
+    {
+      "name": "a colour that is not one is refused",
+      "status": "pass"
+    },
+    {
+      "name": "a palette is generated and worn",
+      "status": "pass"
+    },
+    {
+      "name": "the generated palette clears the audit",
+      "status": "pass"
+    },
+    {
+      "name": "a generated palette exports under its own name",
+      "status": "pass"
+    },
+    {
+      "name": "the theme downloads",
+      "status": "pass"
+    },
+    {
+      "name": "fidelity full is the canvas's alone",
+      "status": "pass"
+    },
+    {
+      "name": "fidelity lite is the canvas's alone",
+      "status": "pass"
+    },
+    {
+      "name": "fidelity baseline is the canvas's alone",
+      "status": "pass"
+    },
+    {
+      "name": "reduced transparency renders the canvas at baseline",
+      "status": "pass"
+    },
+    {
+      "name": "the front page wears a generated palette and checks none of the six",
+      "status": "pass"
+    },
+    {
+      "name": "reset restores the library defaults",
+      "status": "pass"
+    },
+    {
+      "name": "menu toggles",
+      "status": "pass"
+    },
+    {
+      "name": "reads without script",
+      "status": "pass"
+    }
+  ]
+}

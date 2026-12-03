@@ -1,6 +1,6 @@
 {
-  "$description": "The visual regression frame set. Each entry is one deterministic rendering of the preview. A frame exists because some axis of it has broken before, or because a contract says it must not break; the 'why' field records which. Captures live in validation/captures/<date>-<topic>/ and are compared with tools/compare-captures.py.",
-  "$status": "Frame set and comparison tool are complete. The capture driver that walks this file automatically is NOT yet written; frames so far were driven manually through a real browser. See proposals/prismata-2.0-status.md, task 14.",
+  "$description": "The visual regression frame set. Each entry is one deterministic rendering of the preview. A frame exists because some axis of it has broken before, or because a contract says it must not break; the 'why' field records which. Captures live in website/verification/captures/<date>-<topic>/ and are compared with tools/compare-captures.py.",
+  "$status": "The frame set, the capture driver (tools/capture-frames.mjs) and the comparison (tools/verify-frames.mjs with tools/compare-captures.py) are complete. CI compares against validation/baselines-ci, captured on the runner; validation/baselines is the desk set.",
   "defaults": {
     "viewport": {
       "width": 1280,

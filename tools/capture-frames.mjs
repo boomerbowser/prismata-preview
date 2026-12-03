@@ -1,4 +1,4 @@
-/* Drive a real browser over the frame set in validation/frames.json.
+/* Drive a real browser over the frame set in website/verification/frames.json.
  *
  * The frame set is data: this script only knows how to realise the axes it
  * declares. Adding a frame is editing JSON; only a new axis needs a change
@@ -10,9 +10,14 @@
  * and an animation in flight makes the capture depend on timing. Fonts are
  * awaited for the same reason.
  *
- *   node tools/capture-frames.mjs --out validation/captures/<dir>
+ *   node tools/capture-frames.mjs --out website/verification/captures/<dir>
  *   node tools/capture-frames.mjs --out <dir> --only forced-colours-dark
  *   node tools/capture-frames.mjs --out <dir> --base http://127.0.0.1:4321
+ *
+ * `--set` walks another set through the same path. The preview pictures the
+ * verification report shows are one (`npm run capture:previews`): they are
+ * documentation and no gate compares them, so they keep the installed version's
+ * label and may press a control first.
  */
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -37,7 +42,10 @@ const ONLY = arg('only', null);
    reasons that have nothing to do with shaders. */
 const NO_WEBGL = process.argv.includes('--no-webgl');
 
-const set = JSON.parse(readFileSync(resolve(ROOT, 'website/verification/frames.json'), 'utf8'));
+const set = JSON.parse(readFileSync(resolve(ROOT, arg('set', 'website/verification/frames.json')), 'utf8'));
+/* The frame set photographs a fixed version label (see below). A set that is
+   shown to readers and compared with nothing says so and keeps the real one. */
+const PIN_VERSION = set.versionLabel !== 'installed';
 const frames = set.frames
   .map((f) => ({ ...set.defaults, ...f }))
   .filter((f) => !ONLY || f.id === ONLY);
@@ -160,7 +168,7 @@ for (const frame of frames) {
        natively, and one run in twenty it kept a text baseline measured before
        Manrope was in use: the glyphs painted in Manrope, 0.8px high, inside a
        box whose width did not move, so nothing reflowed around it. */
-    await page.evaluate(async () => {
+    await page.evaluate(async (pinVersion) => {
       await Promise.all([...document.fonts].map((face) => face.load().catch(() => null)));
       await document.fonts.ready;
       /* A native <select> lays its own text out, and one run in twenty keeps a
@@ -178,12 +186,14 @@ for (const frame of frames) {
          would stop every release at this gate for a label nobody needs to
          look at. The frames photograph a fixed one; `verify:behaviour` holds
          the real label to the installed version. */
-      for (const label of document.querySelectorAll('.stage-actions .version')) label.textContent = 'Prismata 0.0.0';
-      /* The front page states it too, in its first screen. */
-      for (const fact of document.querySelectorAll('.frontis-fact')) fact.textContent = fact.textContent.replace(/\d+\.\d+\.\d+[\w.-]*/, '0.0.0');
+      if (pinVersion) {
+        for (const label of document.querySelectorAll('.stage-actions .version')) label.textContent = 'Prismata 0.0.0';
+        /* The front page states it too, in its first screen. */
+        for (const fact of document.querySelectorAll('.frontis-fact')) fact.textContent = fact.textContent.replace(/\d+\.\d+\.\d+[\w.-]*/, '0.0.0');
+      }
       void document.body.offsetHeight;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    });
+    }, PIN_VERSION);
     if (frame.anchor) {
       /* Re-apply the anchor: the hash is consumed before styles settle. */
       await page.evaluate((hash) => {
@@ -211,6 +221,16 @@ for (const frame of frames) {
         return el.matches(':focus-visible') ? 'ok' : 'not-focus-visible';
       }, frame.focus);
       if (ok !== 'ok') throw new Error(`focus target ${frame.focus}: ${ok}`);
+      await page.waitForTimeout(frame.settleMs);
+    }
+
+    /* A preview may show a state a reader has to ask for: a scene, an open
+       scrim. One control is pressed, and a selector that matches nothing fails
+       the capture rather than photographing the page without it. No frame in
+       the gated set presses anything: a press animates, and the settle below is
+       what makes that safe here. */
+    if (frame.press) {
+      await page.locator(frame.press).first().click({ timeout: 10000 });
       await page.waitForTimeout(frame.settleMs);
     }
 

@@ -233,11 +233,19 @@ await write({
       path: 'verification/report.html', kind: 'report', layout: 'doc', skip: 'Skip to the verification summary',
       version: VERSION, footerLink: ['docs/adoption.html', 'Build and adoption guide'],
       data: {
-        tokens: { checks: checks.checks, failures: checks.failures.length, minimum: Math.min(...text).toFixed(2) },
-        artifact: { pages: artifact.htmlPages, links: artifact.localLinksAndAssets, errors: artifact.errors.length },
+        tokens: {
+          checks: checks.checks, failures: checks.failures.length, minimum: Math.min(...text).toFixed(2),
+          date: new Date(checks.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+        },
+        artifact: { pages: artifact.htmlPages, links: artifact.localLinksAndAssets, errors: artifact.errors.length, sources: artifact.preservedSourceCopies },
         motion: { passed: motion.passed, failed: motion.failed, recipes: motion.recipes },
-        scenarios: evidence('browser-checks.json').checks.map((item) => item.check)
-          .filter((check) => check !== 'palette and material rendering'),
+        behaviour: (({ cases, passed, failed, results }) => ({ cases, passed, failed, names: results.map((item) => item.name) }))(evidence('behaviour-checks.json')),
+        frames: evidence('frames.json').frames.map(({ id, why }) => ({ id, why })),
+        previews: evidence('previews.json').frames.map(({ id, shows }) => ({ id, shows })),
+        /* The newest capture of the frame set. The folders are dated, so the
+           last name is the latest. */
+        capture: readdirSync(resolve(ROOT, 'website/verification/captures'), { withFileTypes: true })
+          .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort().at(-1),
       },
     },
   });

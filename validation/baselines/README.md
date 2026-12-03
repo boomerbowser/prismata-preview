@@ -190,16 +190,27 @@ across twelve palette-and-mode combinations.
 correct. Forced colours discards `box-shadow`, so that frame guards the outline,
 which survives forced colours, and cannot see the halo.
 
-### The focus baselines are 2.0.0's
+## Re-blessed 3 December 2026: the whole set, from `@prismata/core` 3.2.1
 
-These were first captured against a working copy of 2.1.0 and then re-blessed
-here against the published 2.0.0, which is the version the site installs. Exactly
-two frames moved, `focus-ring-light` and `focus-ring-dark`, because the 2.0.0 theme
-exports a four-layer `--pr-focus-ring` and the 2.1.0 theme exports six layers.
-Nothing else in the set differed between the two libraries.
+Until this date the desk set was the one captured between 20 September and
+2 October 2026, under Crystal 2.0.0 to 2.4.0, the library's name and versions at
+the time. The site has since been renamed, given its present front page and
+navigation, rewritten in Vue and moved to `@prismata/core` 3.2.1, and the desk set
+was not re-captured through any of it. The runner's set in
+[`../baselines-ci`](../baselines-ci) was, and it is the set CI compares.
 
-The gate caught the change it was built for, across a real difference between two
-versions of the library and not a planted one, five minutes after the planted
-changes showed that it could. When 2.1.0 is published and `adopt-prismata-2.1.0`
-merges, these two frames will move again, and the commit that moves them should say
-so.
+Compared with the build of 3 December, every one of the twenty-three desk frames
+failed, each by more than a tenth of its pixels, and the two scrollbar frames by
+their dimensions. A difference of that size across the whole set is a baseline
+from another site and not a regression. So all twenty-three were replaced in one
+`node tools/verify-frames.mjs --bless`, from the site built against the published
+3.2.1, and the gate was then run three more times against them: twenty-three of
+twenty-three identical each time.
+
+The frames as blessed, with the version label the capture pins, are in
+[`website/verification/captures/2026-12-03-prismata-3.2.1`](../../website/verification/captures/2026-12-03-prismata-3.2.1/README.md).
+The before images are in this repository's history, at the commit before this one.
+
+The sections above are dated records of how the gate was built and are kept as
+written. Where they name a version, such as "2.1.0 changed the recipe from four
+halo layers to six", it is the version of the library then called Crystal.

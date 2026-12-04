@@ -25,7 +25,7 @@
     "verify:scroll:device": "node tools/verify-scroll-device.mjs"
   },
   "dependencies": {
-    "@prismata/core": "^3.2.1"
+    "@prismata/core": "^3.2.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",

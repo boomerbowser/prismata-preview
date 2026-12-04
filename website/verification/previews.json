@@ -1,5 +1,5 @@
 {
-  "$description": "The preview pictures the verification report shows. Each is one rendering of the built site, taken by tools/capture-frames.mjs with `npm run capture:previews`, the same driver the visual regression frames use. They are documentation: no gate compares them, so they keep the installed version's label, and they are taken again when a release changes what they show. Captured from @prismata/core 3.2.1 on 3 December 2026.",
+  "$description": "The preview pictures the verification report shows. Each is one rendering of the built site, taken by tools/capture-frames.mjs with `npm run capture:previews`, the same driver the visual regression frames use. They are documentation: no gate compares them, so they keep the installed version's label, and they are taken again when a release changes what they show. Captured from @prismata/core 3.2.2 on 4 December 2026.",
   "versionLabel": "installed",
   "defaults": {
     "viewport": { "width": 1280, "height": 900 },

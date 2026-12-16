@@ -64,3 +64,7 @@ SwiftUI column covers iOS, macOS and tvOS).
   status, and the catalogue page shows both together.
 - **B:** Add both columns to `parity.json`, one per library, resolved from the registers.
 - **Z:** In your own words.
+
+## Answers (Meridian, 16 December 2026)
+
+> 1A, 2A: use /hallmark:hallmark /taste-skill:design-taste-frontend /anti-ui-slop after your research when designing the site to make sure the site is beautiful, innovative, and unique, 3A, 4A with link buttons to the other component library's docs sites (and a coming soon button for those that don't have a link yet), 5B as much of the hero chip fix will be addressed naturally when we have a separate agent update Prismata React, 6A, 7A

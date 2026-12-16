@@ -188,41 +188,103 @@ function stoneLabel(parent, p, m, str, x, y) {
   return h
 }
 
+// The record's rest levels, from sunk in to floating (neumorphicMotion.ruled.restLevel, plus
+// dipped below the page), and the plain words the site uses for each.
+const LEVELS = Array.of('dipped', 'flat', 'content', 'panel', 'float')
+const LEVEL_WORD = { 'dipped': 'Sinks in', 'flat': 'Flat', 'content': 'Raised', 'panel': 'Panel', 'float': 'Floats' } // quoted: CocoaScript reads `float` as reserved
+
+// A depth meter: five steps, filled up to the level (card option 2). A meter, not decoration: it
+// is the reading of each part's depth.
+function depthMeter(parent, p, m, x, y, level) {
+  const g = new Group({ name: `Depth / ${level}`, parent })
+  const n = LEVELS.indexOf(level)
+  LEVELS.forEach((L, i) => {
+    const h = 6 + i * 4, bx = x + i * 9 // layout: five rising steps, 6pt wide, 3pt apart
+    new ShapePath({ name: `Step ${L}`, parent: g, frame: new Rectangle(bx, y + 22 - h, 6, h), style: { fills: Array.of(B.solid(B.colourRef(p, m, i <= n ? 'text' : 'edge'))), borders: [] } })
+  })
+  return 44 // layout: the meter's width
+}
+
 // The signature: one Frost card whose depth says what each part is for (R-32: elevation carries
-// priority). Raised Haze is read, a dipped well in a Resin shell takes input (9A, R-50), Resin
-// buttons act, convex on hover and concave when pressed. One column, so it keeps its shape from
-// a desktop hero down to a phone. Returns its height.
-function exampleCard(parent, p, m, x, y, w) {
+// priority). You read on raised Haze, type into a dipped well inside a Resin shell (9A, R-50),
+// and act on Resin buttons, convex on hover and concave when pressed. One column, so it keeps its
+// shape from a desktop hero down to a phone.
+//   opts.labels: 'stone' (a plain-words Stone label over each layer), 'meter' (a depth meter and
+//   its word over each layer, for phones) or 'none'.
+// Returns { h, parts }: the card's height and where each part sits, for annotations.
+function exampleCard(parent, p, m, x, y, w, opts) {
+  const o = opts || {}
   const F = FL(), pad = F.nest, lg = 8, gap = 24 // layout: frame padding (nest floor), label gap, layer gap
   const g = new Group({ name: 'Signature / Depth tells you what to do', parent })
-  const iw = w - 2 * pad
+  const iw = w - 2 * pad, parts = []
   let cy = y + pad
-  // Read: raised Haze.
-  cy += stoneLabel(g, p, m, 'Read: raised Haze', x + pad, cy) + lg
-  const hd = label(g, `${B.cap(p)}, ${m}`, `${T(m)}heading`, x + pad + F.textEdge, cy + 22, { weight: 700 }) // the palette and mode the page is in
-  const bd = para(g, 'Atmosphere 100, over the Glimmer overlay.', `${T(m)}body`, x + pad + F.textEdge, cy + 56, iw - 2 * F.textEdge, { color: ink(p, m, 'muted') })
+  const tag = (purpose, level) => {
+    const str = `${LEVEL_WORD[level]}: ${purpose}` // the depth, then what it is for
+    if (o.labels === 'stone') cy += stoneLabel(g, p, m, str, x + pad, cy) + lg
+    if (o.labels === 'meter') {
+      const mw = depthMeter(g, p, m, x + pad + 4, cy, level)
+      label(g, str, `${T(m)}caption`, x + pad + 4 + mw + 8, cy + 6, { weight: 750 })
+      cy += 28 + lg
+    }
+  }
+  // Read.
+  tag('to read', 'content')
+  const hd = label(g, 'Share this palette', `${T(m)}heading`, x + pad + F.textEdge, cy + 22, { weight: 700 })
+  const bd = para(g, `${B.cap(p)}, ${m}. Anyone with the link can view it.`, `${T(m)}body`, x + pad + F.textEdge, cy + 56, iw - 2 * F.textEdge, { color: ink(p, m, 'muted') })
   const hh = bd.frame.y + bd.frame.height + 22 - cy // layout: the plate grows with its text
   const haze = B.materialPlate(g, 'Haze raised', p, m, x + pad, cy, iw, hh)
   haze.index = hd.index // under its text
+  parts.push({ key: 'read', y: cy, h: hh, level: 'content', text: 'What you read is raised' })
   cy += hh + gap
-  // Enter: a dipped Haze well in a Resin shell, at R-50's rim.
-  cy += stoneLabel(g, p, m, 'Enter: dipped Haze in Resin', x + pad, cy) + lg
+  // Type: a dipped Haze well in a Resin shell, at R-50's rim.
+  tag('to type', 'dipped')
   const rim = F.nest - SEED.spacingProposal.fieldRim.drop, well = SEED.inputGeometry.field.minH
   B.materialPlate(g, 'Resin', p, m, x + pad, cy, iw, well + 2 * rim)
   B.materialPlate(g, 'Haze dipped', p, m, x + pad + rim, cy + rim, iw - 2 * rim, well)
   const ph = label(g, 'Add a name or email', `${T(m)}body`, x + pad + rim + F.textEdge, 0, { color: ink(p, m, 'muted') }) // the value starts 24pt in (R-50)
   ph.frame = new Rectangle(ph.frame.x, cy + rim + (well - ph.frame.height) / 2, ph.frame.width, ph.frame.height) // centred in the well
+  parts.push({ key: 'shell', y: cy, h: rim, level: 'float', text: 'The field floats' })
+  parts.push({ key: 'well', y: cy + rim, h: well, level: 'dipped', text: 'Where you type sinks in' })
   cy += well + 2 * rim + gap
-  // Act: Resin buttons, convex on hover, concave when pressed.
-  cy += stoneLabel(g, p, m, 'Act: convex on hover, concave on press', x + pad, cy) + lg
+  // Press: Resin buttons, convex on hover, concave when pressed.
+  tag('to press', 'float')
   const b1 = B.button(g, p, m, 'neutral', 'hover', x + pad, cy, 'Copy link')
   B.button(g, p, m, 'primary', 'pressed', x + pad + b1.w + F.beside, cy, 'Share')
+  parts.push({ key: 'hover', y: cy, h: SEED.control.height / 2, level: 'float', text: 'A button swells on hover' })
+  parts.push({ key: 'press', y: cy + SEED.control.height / 2, h: SEED.control.height / 2, level: 'dipped', text: 'and sinks when pressed' })
   cy += SEED.control.height + pad
   const h = cy - y
   const frost = B.materialPlate(g, 'Frost', p, m, x, y, w, h) // drawn last at its measured height, sent to the back
   frost.index = 0
+  parts.unshift({ key: 'frame', y, h: 40, level: 'panel', text: 'The card is a Frost panel' })
   g.adjustToFit()
-  return h
+  return { h, parts }
+}
+
+// The card options board (16 December, "Revise the card first"): one option at one width.
+function cardOption(f, p, m, kind, phone) {
+  const Wd = phone ? PW : 840, M = phone ? PM : 48 // layout: a phone, or a desktop hero's right half
+  B.plasticGround(f, p, m, Wd, f.frame.height)
+  let y = M
+  const cw = phone ? Wd - 2 * M : 480 // layout: the card's width in the hero
+  if (kind === 'plain') {
+    y += exampleCard(f, p, m, M, y, cw, { labels: 'stone' }).h
+  } else {
+    if (phone) {
+      y += exampleCard(f, p, m, M, y, cw, { labels: 'meter' }).h
+    } else {
+      const r = exampleCard(f, p, m, M, y, cw, { labels: 'none' })
+      const ax = M + cw + 40 // layout: the annotation column
+      r.parts.forEach((pt) => {
+        const cyp = pt.y + pt.h / 2 - 11
+        line(f, p, m, M + cw + 8, cyp + 11, 24, 1) // a short leader from the card's edge
+        const mw = depthMeter(f, p, m, ax, cyp, pt.level)
+        label(f, pt.text, `${T(m)}caption`, ax + mw + 8, cyp + 3, { weight: 750 })
+      })
+      y += r.h
+    }
+  }
+  return y + M
 }
 
 // ------------------------------------------------------------ desktop
@@ -238,7 +300,7 @@ function homeA(f, p, m) {
   B.button(f, p, m, 'neutral', 'default', 96 + a.w + FL().beside, y, 'Explore the foundations')
   palettePicker(f, p, m, 104, y + 48 + 56, p) // layout: under the actions
   const cw = 560, ch = 428 // layout: the card's height at this width, as exampleCard measures it (checked in the log)
-  LOG.cardHeight = exampleCard(f, p, m, W - 96 - cw, Math.round(104 + (H - 104 - ch) / 2), cw)
+  LOG.cardHeight = exampleCard(f, p, m, W - 96 - cw, Math.round(104 + (H - 104 - ch) / 2), cw, { labels: 'stone' }).h
 }
 function pageA(f, p, m) {
   B.plasticGround(f, p, m, W, H)
@@ -288,7 +350,7 @@ function homeAPhone(f, p, m) {
   y += 48 + 32
   palettePicker(f, p, m, PM + 13, y, p, 28, 12) // layout: centred, 28pt swatches 12pt apart
   y += 28 + 40
-  return y + exampleCard(f, p, m, PM, y, PW - 2 * PM) + 40
+  return y + exampleCard(f, p, m, PM, y, PW - 2 * PM, { labels: 'stone' }).h + 40
 }
 function pageAPhone(f, p, m) {
   B.plasticGround(f, p, m, PW, f.frame.height)
@@ -373,6 +435,23 @@ function onBuild(context) {
         const f = B.frame(page, `A / ${pg[0]} / Phone / ${mode}`, W + GAP + pi * (PW + GAP), y, PW, h)
         pg[1](f, PALETTE, m)
         LOG.boards.push(`${f.name} (${h}pt)`)
+      })
+    })
+    // Card options (16 December): three refinements of the card, at a hero's width and a phone's.
+    const op = new sketch.Page({ name: 'Card options', parent: doc })
+    MODES.forEach((m, mi) => {
+      const mode = B.cap(m)
+      Array.of('plain', 'meter').forEach((k, ki) => { // the exploded card was dropped: it put Haze and Stone on Plastic (R-10)
+        Array.of(false, true).forEach((phone, pi) => {
+          const bw = phone ? PW : 840
+          const tmp = B.frame(op, 'measure', -9999, 0, bw, 3000)
+          const h = Math.ceil(cardOption(tmp, PALETTE, m, k, phone))
+          tmp.remove()
+          const x = ki * (840 + PW + 2 * GAP) + (phone ? 840 + GAP : 0) // layout: an option's desktop then phone
+          const f = B.frame(op, `Card ${ki === 0 ? 1 : 2} ${k} / ${phone ? 'Phone' : 'Desktop'} / ${mode}`, x, mi * 1400, bw, h)
+          cardOption(f, PALETTE, m, k, phone)
+          LOG.boards.push(`${f.name} (${h}pt)`)
+        })
       })
     })
     LOG.baselineWarnings = B.log().warnings

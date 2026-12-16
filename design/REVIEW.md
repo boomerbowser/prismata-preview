@@ -57,3 +57,13 @@
 ## 16 December 2026: the alpha.2 bump (in answer to "Shall I add the alpha.2 version bump to #39?")
 
 > Add the bump
+
+## 16 December 2026: copies of baseline images (said while the component pages were being built)
+
+> Is there a reason you keep making copies of Sketch baseline images? You're meant to be establishing the baseline in core, not embedding baseline into core. That'll bloat packages that are already too large
+
+- The export of 2,050 baseline state images for the component pages (answer 1A's "the baseline's
+  Sketch export where it does not") was stopped before anything was committed; the images and
+  the export tool went to the Trash.
+- How a component page shows a component that core has no web markup for yet is put back to
+  Meridian.

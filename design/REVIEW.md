@@ -17,3 +17,11 @@
 
 - No change was named, so the card is redrawn as options side by side, each a refinement of the
   same card (it was liked), with a recommendation.
+
+## 16 December 2026: the card (in answer to "Which card goes into the home page?")
+
+> Depth meter
+
+- Option 2, the depth meter, goes into the home page: the card without labels and a meter
+  column beside it on wide screens, the meters inline above each layer on a phone.
+- Read with the earlier "Revise the card first": the remaining pages of A follow.

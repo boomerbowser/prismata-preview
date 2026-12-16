@@ -50,7 +50,10 @@ assert(!ids.has(recipe.id),'Duplicate recipe '+recipe.id);ids.add(recipe.id);/* 
    one that travels a full perimeter, which at that speed reads as a spinner
    rather than as light moving over a surface. A travelling recipe declares
    itself and gets the wider bound. */
-const ceiling = recipe.loop && recipe.direction === 'normal' ? 8000 : 2000;
+/* 4.0 (R-42, R-45): the ruled page-in runs 2100ms, so the bound is the published ceiling
+   every animation answers to (motion.maxDuration), as core checks it. */
+const MAX=JSON.parse(fs.readFileSync('node_modules/@prismata/core/tokens/prismata.json','utf8')).motion.maxDuration;
+const ceiling = recipe.loop && recipe.direction === 'normal' ? 8000 : MAX;
 assert(recipe.duration>0&&recipe.duration<=ceiling,
   recipe.id+' duration '+recipe.duration+'ms exceeds the '+ceiling+'ms limit for its kind');assert(['Motion','GSAP'].includes(recipe.engine));assert(recipe.use&&recipe.reduced&&recipe.material&&recipe.signature);assert(recipe.keyframes.length>=2);for(const frame of recipe.keyframes){for(const match of (frame.transform||'').matchAll(/translate[XYZ]?\((-?[\d.]+)px/g))assert(Math.abs(Number(match[1]))<=50||recipe.travelException,recipe.id+' requires a documented large-travel exception');}}
 /* The engine versions exist in three places and all three have to agree.

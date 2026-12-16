@@ -1,0 +1,12 @@
+# Design 5 review: Meridian's words, verbatim
+
+## 16 December 2026: the directions (in answer to "Which direction should the next pass refine?")
+
+> Refine A as we've chosen that one (we don't like the overlay example and the control bar as we find it too busy). Find an example that shows the relationship between materials and Prismata's neumorphic effects well while also being adaptable to mobile phones viewing the site (responsive design should be one of Prismata's core tenants, not that it revolves around responsive design but that it considers responsive design one of the pillars of accessible software (with of course the exception of platform-only software) and integrates it in kind)
+
+- A, The prism, is chosen. B's overlay example and its control bar are set aside as too busy.
+- Next: an example that shows how the materials and the neumorphic effects relate, and that
+  adapts to phones.
+- Responsive design, as one of the pillars of accessible software, is to be one of Prismata's
+  core tenets (platform-only software excepted). For this site it applies now; carrying it into
+  core's principles is put to Meridian as a question, not assumed.

@@ -36,3 +36,14 @@
 - Next: the build plan, which waits for Meridian's go-ahead before any code changes.
 - The second question, whether responsive design goes into core's principles document as a
   Prismata tenet, was not answered and stays open.
+
+## 16 December 2026: the build plan (in answer to "Do you approve the build plan with the recommended answers?")
+
+> Approve, all A
+
+- The plan in `docs/plans/2026-12-16-build-plan.md` is approved, with every question answered A:
+  1A keep the Vue 3 static build; 2A wait for PR #39 and 4.0.0-alpha.2, building against the
+  packed tarball meanwhile; 3A pages without a board stay as tools and move as listed; 4A full
+  pages for the components the baseline draws; 5A replace the visual baselines after Stage 7's
+  review; 6A stand-ins in the site, listed in core's handoff as baseline needs; 7A responsive
+  design goes into core's principles as a tenet, in its own PR, platform-only software excepted.

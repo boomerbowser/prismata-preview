@@ -1,6 +1,6 @@
 # Build plan: the Prismata Design System website (design 5)
 
-**Status: waiting for Meridian's go-ahead.** Nothing in `src/`, `website/` or `tools/` changes until
+**Status: approved by Meridian on 16 December 2026, every question answered A ("Approve, all A", `design/REVIEW.md`).**
 then. The design was approved on 16 December 2026 ("Approve the design", `design/REVIEW.md`).
 
 What is built: direction A with the depth meter card, as drawn in `design/site-a.sketch`

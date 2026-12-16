@@ -17,7 +17,7 @@
  *
  *   node tools/verify-behaviour.mjs   (needs the built site on 4321)
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as engines from 'playwright';
@@ -56,11 +56,11 @@ ok('rail marks a heading', await p.locator('.hub-rail-list a[aria-current=locati
 await p.goto(O+'/index.html'); await p.waitForFunction(()=>document.body.__vue_app__);
 await p.locator('.palette-option[data-palette=cobalt]').click();
 ok('home re-inks', await p.evaluate(()=>JSON.parse(localStorage.getItem('prismata-design-system-v1')).palette==='cobalt' && document.querySelector('.palette-use[data-palette=cobalt]').getAttribute('aria-pressed')==='true' && document.querySelector('.palette-option[data-palette=cobalt]').tabIndex===0));
-await p.locator('.palette-option[data-palette=cobalt]').focus(); await p.keyboard.press('ArrowRight'); ok('rail arrows', await p.evaluate(()=>document.activeElement.dataset.palette==='ion' && document.activeElement.getAttribute('aria-checked')==='true'));
+await p.locator('.palette-option[data-palette=cobalt]').focus(); await p.keyboard.press('ArrowRight'); ok('rail arrows', await p.evaluate(()=>document.activeElement.dataset.palette==='graphite' && document.activeElement.getAttribute('aria-checked')==='true'));
 await p.locator('[data-play=resin]').click(); await p.waitForTimeout(100); ok('motion plate wears resin', await p.evaluate(()=>document.getElementById('motion-specimen').classList.contains('pr-resin')));
 // playground
 await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__);
-ok('playground opens in saved palette', await p.evaluate(()=>document.querySelector('.swatch[data-palette=ion]').getAttribute('aria-pressed')==='true' && document.getElementById('palette-name').textContent==='Ion'));
+ok('playground opens in saved palette', await p.evaluate(()=>document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true' && document.getElementById('palette-name').textContent==='Graphite'));
 ok('audit rendered', await p.locator('#audit-body tr').count()>3 && /:1$/.test(await p.locator('#contrast-metric').textContent()));
 ok('config names version', (await p.locator('#config-preview').textContent()).includes('"version": "'));
 await p.locator('#mode-control [data-mode=dark]').click(); ok('dark mode', await p.evaluate(()=>document.documentElement.dataset.prismataMode==='dark' && document.documentElement.dataset.mode==='dark'));
@@ -76,7 +76,9 @@ await p.locator('#width-toggle').click(); ok('narrow canvas keeps its indicator'
 await p.locator('#reset').click(); ok('reset', await p.evaluate(()=>document.getElementById('radius').value==='28' && document.querySelector('.swatch[data-palette=prism]').getAttribute('aria-pressed')==='true' && document.getElementById('radius').style.getPropertyValue('--pr-range-progress')==='100%'));
 // motion
 await p.goto(O+'/motion.html'); await p.waitForFunction(()=>document.body.__vue_app__);
-ok('recipes rendered', await p.locator('.recipe-card').count()===60 && /60 of 60/.test(await p.locator('#recipe-count').textContent()));
+/* As many as the installed library publishes (69 in 4.0). */
+const RECIPES = JSON.parse(readFileSync(new URL('../node_modules/@prismata/core/tokens/motion-recipes.json', import.meta.url), 'utf8')).recipes.length;
+ok('recipes rendered', await p.locator('.recipe-card').count()===RECIPES && new RegExp(`${RECIPES} of ${RECIPES}`).test(await p.locator('#recipe-count').textContent()));
 await p.locator('#recipe-search').fill('tooltip'); ok('recipes filter', await p.locator('.recipe-card:not([hidden])').count()<10);
 await p.locator('[data-replay=frost]').click(); ok('replay reports', await eventually(()=>/Replay Frost: (complete|shown)/.test(document.getElementById('motion-result').textContent)), await p.locator('#motion-result').textContent());
 await p.locator('#suite-tab-details').click(); ok('tabs', await p.evaluate(()=>!document.getElementById('suite-panel-details').hidden && document.getElementById('suite-panel-overview').hidden));

@@ -10,7 +10,7 @@
 export const SECTIONS = [
   ['foundations', 'Foundations', [
     ['docs/principles.html', 'Principles', 'What the system is for, and the decisions everything else follows from.'],
-    ['docs/colors.html', 'Colour', 'Six authored palettes, contextual colour and the contrast every pair clears.'],
+    ['docs/colors.html', 'Colour', 'Eight authored palettes, contextual colour and the contrast every pair clears.'],
     ['docs/tokens.html', 'Tokens', 'The DTCG source, its generated forms and every published value.'],
     ['docs/icons.html', 'Icons', 'About a thousand icons, one stroke, one grid.'],
     ['docs/accessibility.html', 'Accessibility', 'Focus, forced colours, reduced effects and what the checks do not cover.'],

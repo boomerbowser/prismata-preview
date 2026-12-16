@@ -91,7 +91,7 @@ async function play(recipe) {
             <span class="resin-callout"><a class="pr-button primary" href="docs/principles.html">Read the foundations</a><span class="pr-stone specimen-label label-resin" aria-hidden="true">Resin</span></span>
             <a class="pr-button" href="playground.html">Open the playground</a>
           </div>
-          <p class="frontis-fact">Version {{ version }}, six palettes, {{ data.components }} components.</p>
+          <p class="frontis-fact">Version {{ version }}, eight palettes, {{ data.components }} components.</p>
         </div>
       </div>
       <div class="palette-rail pr-frost" role="radiogroup" aria-labelledby="rail-title" @keydown="onRailKey">
@@ -110,7 +110,7 @@ async function play(recipe) {
   <div class="plates">
     <HomePlate
       :number="1" id="colour" title="Colour" href="docs/colors.html" link="Read Colour"
-      lede="Six authored palettes. Each one changes the brand colours and none of them changes what an error looks like."
+      lede="Eight authored palettes. Each one changes the brand colours and none of them changes what an error looks like."
     >
       <ol class="palette-list">
         <li v-for="p in palettes" :key="p.key" class="palette-row" :data-palette-row="p.key">

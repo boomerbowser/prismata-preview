@@ -1,0 +1,62 @@
+# Design 5: the Prismata Design System website (notes)
+
+**Stage: mockup** (layout, hierarchy, content, flow; light and dark). Values from the Sketch
+baseline record (`core/baseline/record/seed.json`), drawn by the baseline builder's own recipes,
+which `Site.sketchplugin` loads rather than copies. Requirements: `docs/requirements.md`.
+Study: `design/research.md`.
+
+## Design contract (every direction)
+
+- **Purpose:** persuade, then read. A visitor leaves wanting to use Prismata and knowing where
+  to start on their platform. It must read as a design system's site (Material, Fluent 2,
+  Spectrum, Ant Design, Tailwind), never a component library's (MUI, Mantine, PrimeReact).
+- **The job (Hallmark):** try. The action is "Get started", beside it "Explore the foundations".
+- **Signature:** the material itself, live. Every direction's first screen shows Prismata's
+  glass bending: a pressed surface concave, a hovered one convex, over Plastic's atmosphere.
+- **Doors, not a catalogue:** Foundations · Components · Platforms · Get started. The first
+  screen never lists components.
+- **Pictures and motion first, tables last.** Values are one click away, never the opening.
+- **Platforms as equals (4A):** every component page has an Availability block: one row per
+  library with its status and a link button to that library's own docs, or a disabled
+  "Coming soon" button where it has none yet.
+- **Licence (3A):** the footer says code is MIT and documentation, pictures and Sketch files
+  are CC BY 4.0, free to use with attribution.
+- **Hallmark floor carried into the build:** no eyebrows or tracked capitals, no invented
+  metric or logo wall, no purple-to-blue gradient, headline of seven words or fewer, about 80
+  words a screen, hero visible at 1280x800, capped centred container.
+- **Real facts only:** eight palettes, five overlays, 284 components in the catalogue, the
+  libraries in `core/libraries/parity.json`. Nothing else is claimed.
+- **Finish condition:** each board measured against the spacing floors, read in light and dark,
+  the neumorphic edge found on every board, the hero inside 1280x800.
+
+## The three directions
+
+| | A · The prism | B · Made of glass | C · The specimen |
+|---|---|---|---|
+| **First screen** | Dark-first. A large layered object of Prismata's materials (Plastic, Frost, Resin, Haze, Stone) as stacked panes, the way Fluent and Spectrum render theirs, but live: one pane is pressed in. Headline left, object right. | Light-first. The home is a working product composed of Prismata surfaces (a dock, a card, a dialog over Glimmer), and a floating Resin bar re-palettes and re-lights it live, as Ant Design's theme wall does. | Editorial. Huge type and one specimen per screen at large scale: a single button at 4x, its edge light and shade keyed with numbers, as Material's specs. Hairline grid, Tailwind's precision. |
+| **Density** | Low; one object, one idea a screen. | Medium; a real composition. | Low; one specimen a screen. |
+| **Type / colour** | Manrope display, white on Graphite's dark Plastic; colour comes from the palettes refracting in the object. | Manrope display on Harbor's light Plastic; colour from the product itself. | Manrope display, black on Ember's light Plastic; one warm signal. |
+| **Interaction that matters** | Press the object: a pane dips (concave), the palette shifts. | Change palette, overlay or atmosphere and watch the whole product follow. | Step through the states of one specimen (rest, hover convex, pressed concave, loading). |
+| **Tradeoff** | The most memorable and the closest to Fluent and Spectrum, but dark-first undersells light mode, and the object is the heaviest thing to render. | The most proof that Prismata works, but the busiest; it must stay a product scene, or it slides toward a component-library showcase. | The calmest and most "design system", but the least instant wow, and it leans on large specimens being drawn perfectly. |
+
+**Recommendation: B, Made of glass.** Its pages are made of the material they document, which none
+of the references can do (they render their material as a picture). A and C's best parts can join
+it: A's object as the Foundations > Materials opener, C's keyed specimen on every component page.
+
+## Claude's calls (override any)
+
+- **Resting palettes:** A Graphite, B Harbor, C Ember, so each direction is seen in a different
+  palette and none rests on violet (taste-skill rule; Hallmark bans purple-to-blue gradients).
+  All eight palettes are one click away in every direction; Prism stays Prismata's default.
+- **Boards:** for each direction, the home's first screen and a component page (Button) with
+  the Availability block, light and dark, at 1440x900.
+- **Library rows:** Web (Prismata React, alpha: "Open the React docs"), Rust, SwiftUI, Jetpack
+  Compose, Prismata Native (each "Coming soon"). Addresses are filled in at build.
+
+## Baseline needs (not in the record)
+
+- **Display type above 32pt.** The record's scale stops at display 32 (app UI). A site hero needs
+  64 to 96pt. Drawn here in Manrope at the record's display weight and tracking, labelled as a
+  stand-in size.
+- **A site header and footer.** No board in the baseline draws one; drawn as Frost bars (static
+  frames on Plastic, R-9, R-10), labelled stand-ins.

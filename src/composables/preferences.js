@@ -10,6 +10,7 @@
  * record is read once the page has mounted.
  */
 import { reactive, readonly } from 'vue';
+import { SITE_DEFAULTS } from '../site.js';
 
 export const STORAGE_KEY = 'prismata-design-system-v1';
 
@@ -23,7 +24,7 @@ const library = () => globalThis.Prismata;
    it is carried beside the resolver's state and checked against the core's
    own list. The first style is the default. */
 const styles = () => globalThis.PrismataCore?.preferences?.ATMOSPHERE_STYLES ?? [];
-function normalise(value) {
+function normalise(value = SITE_DEFAULTS) {
   const state = library().normalize(value);
   const style = value?.atmosphereStyle;
   if (styles().indexOf(style) > 0) state.atmosphereStyle = style;

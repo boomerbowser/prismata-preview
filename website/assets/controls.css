@@ -29,8 +29,8 @@
 :is(button:not(.swatch),a.pr-button,.pr-control)::after{inset:2px;filter:blur(2px);box-shadow:none;}
 :is(button,a.pr-button){min-height:48px;}
 :is(button,a.pr-button):hover{background:var(--pr-resin-fill);filter:none;}
-:is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true]){color:var(--pr-on-primary);}
-:is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true])::before{background:var(--pr-primary);filter:none;}
+/* 4.0: a selected button is drawn by core's selected family (prismata.css); the
+   site no longer repaints it in the primary colour. */
 :is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true]){text-decoration:none;}
 .pr-button.danger{color:var(--pr-text);border-color:var(--pr-rim);}
 .pr-button.danger::before{background:var(--pr-haze-fill);}

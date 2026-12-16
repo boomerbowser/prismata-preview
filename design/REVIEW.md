@@ -71,3 +71,12 @@
 ## 16 December 2026: core implements every component (in answer to "How should a component page show a component that core has no web markup for yet?")
 
 > Core should already have implemented all 284 components (including any more you're implying but not telling us about). Therefore, there should already be live specimens for every single component in Prismata. This is critical because while the other component libraries will have the full baseline for reference, they will look to the core implementation to understand how Prismata's component recipes translate to real components across multiple platforms. That'll already require some platform/library-specific tweaks, so if core is missing implementation schemas for a given component there will be too much iteration per-platform and components will drift. That scenario is unacceptable.
+
+## 16 December 2026: the component model (in answer to "Would you like A, or do you want to talk through B?")
+
+> A
+
+- A platform-neutral component model in the record and core's tokens, generated from the
+  baseline and checked against it; every library, the web included, renders it. The web-first
+  "element and class" schema is withdrawn. Questions in
+  core-next/baseline/questions/2026-12-16-component-implementation.md.

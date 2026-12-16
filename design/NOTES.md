@@ -78,3 +78,18 @@ it: A's object as the Foundations > Materials opener, C's keyed specimen on ever
   and the rail row were raised to it).
 - **Not yet:** the dark edge read from the file shape by shape, other pages (Foundations,
   Platforms, Get started), the footer with the licence, and tablet width.
+
+## The card, revised (16 December, "Revise the card first")
+
+Two options on the `Card options` page of `site-a.sketch` (exports/v5), each the same card with
+plain words and a real task (sharing a palette), at a hero's width (840) and a phone's (390):
+
+- **Option 1, plain words:** a Stone label over each layer: "Raised: to read", "Sinks in: to
+  type", "Floats: to press".
+- **Option 2, depth meter (recommended):** on a desktop the card has no labels; a column beside
+  it reads each part's depth on a five-step meter (sinks in, flat, raised, panel, floats: the
+  record's rest levels, `neumorphicMotion.ruled.restLevel`, with dipped below). On a phone the
+  meters move inline above each layer.
+- **Dropped, an exploded card:** lifting the Frost frame away from its content put Haze and Stone
+  over Plastic (R-10), and keeping them inside cut them under the 16pt floor.
+- Measured: no text closer than 8pt to its surface on any card board.

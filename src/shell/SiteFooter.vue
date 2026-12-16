@@ -1,35 +1,35 @@
 <script setup>
-/* The footer: every section's pages, the version of the library this site was
-   built against, and the page's own source or evidence link. */
+/* The footer (design 5, direction A): a Frost bar with the wordmark, the
+   licence (3A) and four Resin doors. Under them, the tools and the evidence
+   (3A) and the version of the library this site was built against. */
 import { usePage } from '../composables/page.js';
-import { REACT_DOCS, REPOSITORY, SECTIONS } from '../site.js';
+import { EVIDENCE, LICENCE, REPOSITORY, TOOLS } from '../site.js';
 import Wordmark from './Wordmark.vue';
 
 const { root, version, footerLink } = usePage();
 const local = (href) => (href.startsWith('http') ? href : root + href);
+const DOORS = [
+  ['platforms.html', 'Platforms'], ['get-started.html', 'Get started'],
+  [REPOSITORY, 'GitHub'], ['https://www.npmjs.com/package/@prismata/core', 'npm'],
+];
 </script>
 
 <template>
-  <footer class="site-footer hub-footer">
-    <div class="hub-footer-mast">
+  <footer class="a-footer pr-frost">
+    <div class="a-footer-mast">
       <Wordmark />
-      <p>The design system for Meridian Digital products.</p>
+      <p class="a-footer-line">The design system of Meridian Digital.</p>
+      <p class="a-footer-licence">{{ LICENCE }}</p>
     </div>
-    <div class="hub-footer-columns">
-      <div v-for="column in SECTIONS" :key="column.key" class="hub-footer-column">
-        <h2 class="hub-footer-heading">{{ column.label }}</h2>
-        <ul>
-          <li v-for="page in column.pages" :key="page.path"><a :href="root + page.path">{{ page.label }}</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="hub-footer-base">
-      <p>Built against <code>@prismata/core</code> {{ version }}. Meridian Digital, Inc.</p>
-      <ul class="hub-footer-links">
-        <li v-if="footerLink"><a :href="local(footerLink[0])">{{ footerLink[1] }}</a></li>
-        <li><a :href="REACT_DOCS">Prismata React documentation</a></li>
-        <li><a :href="REPOSITORY">Source on GitHub</a></li>
+    <nav class="a-footer-doors" aria-label="More">
+      <a v-for="[href, label] in DOORS" :key="label" class="pr-button" :href="local(href)"><span class="pr-button-face">{{ label }}</span></a>
+    </nav>
+    <div class="a-footer-base">
+      <ul>
+        <li v-for="[href, label] in [...TOOLS, ...EVIDENCE]" :key="href"><a :href="root + href">{{ label }}</a></li>
+        <li v-if="footerLink && !EVIDENCE.some(([href]) => href === footerLink[0])"><a :href="local(footerLink[0])">{{ footerLink[1] }}</a></li>
       </ul>
+      <p>Built against <code>@prismata/core</code> {{ version }}.</p>
     </div>
   </footer>
 </template>

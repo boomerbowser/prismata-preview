@@ -48,16 +48,18 @@ ok('active option', await p.evaluate(()=>document.getElementById('hub-search-inp
 await p.keyboard.press('ArrowDown'); ok('arrow moves', await p.evaluate(()=>document.querySelector('#hub-search-option-1').getAttribute('aria-selected'))==='true');
 await Promise.all([p.waitForNavigation(), p.keyboard.press('Enter')]); ok('enter navigates', !p.url().endsWith('tokens.html'), p.url());
 await p.waitForFunction(()=>document.body.__vue_app__);
-await p.locator('[data-search-open]').click(); await p.keyboard.press('Escape'); ok('escape closes, focus returns', await p.evaluate(()=>!document.querySelector('[data-search]').open && document.activeElement.hasAttribute('data-search-open')));
+await p.locator('.a-search[data-search-open]').click(); await p.keyboard.press('Escape'); ok('escape closes, focus returns', await p.evaluate(()=>!document.querySelector('[data-search]').open && document.activeElement.hasAttribute('data-search-open')));
 // rail
 await p.goto(O+'/docs/materials.html'); await p.waitForFunction(()=>document.body.__vue_app__); await p.evaluate(()=>window.scrollTo(0,3000)); await p.waitForTimeout(400);
 ok('rail marks a heading', await p.locator('.hub-rail-list a[aria-current=location]').count()===1);
 // home
 await p.goto(O+'/index.html'); await p.waitForFunction(()=>document.body.__vue_app__);
-await p.locator('.palette-option[data-palette=cobalt]').click();
-ok('home re-inks', await p.evaluate(()=>JSON.parse(localStorage.getItem('prismata-design-system-v1')).palette==='cobalt' && document.querySelector('.palette-use[data-palette=cobalt]').getAttribute('aria-pressed')==='true' && document.querySelector('.palette-option[data-palette=cobalt]').tabIndex===0));
-await p.locator('.palette-option[data-palette=cobalt]').focus(); await p.keyboard.press('ArrowRight'); ok('rail arrows', await p.evaluate(()=>document.activeElement.dataset.palette==='graphite' && document.activeElement.getAttribute('aria-checked')==='true'));
-await p.locator('[data-play=resin]').click(); await p.waitForTimeout(100); ok('motion plate wears resin', await p.evaluate(()=>document.getElementById('motion-specimen').classList.contains('pr-resin')));
+await p.locator('.a-swatch[data-palette=cobalt]').click();
+ok('home re-inks', await p.evaluate(()=>JSON.parse(localStorage.getItem('prismata-design-system-v1')).palette==='cobalt' && document.querySelector('.a-swatch[data-palette=cobalt]').getAttribute('aria-checked')==='true' && document.querySelector('.a-swatch[data-palette=cobalt]').tabIndex===0 && /^Cobalt, /.test(document.querySelector('.a-card-read p').textContent)));
+await p.locator('.a-swatch[data-palette=cobalt]').focus(); await p.keyboard.press('ArrowRight'); ok('rail arrows', await p.evaluate(()=>document.activeElement.dataset.palette==='graphite' && document.activeElement.getAttribute('aria-checked')==='true'));
+/* Retired with the old front page (design 5): 'motion plate wears resin'. The
+   depth card's held states are checked instead. */
+ok('the depth card holds its states', await p.evaluate(()=>{const [a,b]=document.querySelectorAll('.a-card-actions .pr-button');return a.dataset.prismataState==='convex' && b.dataset.prismataState==='dipped';}));
 // playground
 await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__);
 ok('playground opens in saved palette', await p.evaluate(()=>document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true' && document.getElementById('palette-name').textContent==='Graphite'));
@@ -73,7 +75,7 @@ await p.keyboard.press('Escape'); ok('dialog closes, focus returns', await event
 await p.locator('#inspect-export').click(); await p.waitForTimeout(100); ok('export inspected', (await p.locator('#dialog-content pre').textContent()).includes('--pr-primary')); await p.locator('#done-dialog').click(); await closed('spec-dialog');
 await p.locator('#demo-name').fill('Atlas'); await p.locator('#name-form button[type=submit], #name-form .pr-button').first().click(); ok('rename', (await p.locator('#product-name').textContent())==='Atlas');
 await p.locator('#width-toggle').click(); ok('narrow canvas keeps its indicator', await p.evaluate(()=>document.getElementById('stage-wrap').classList.contains('narrow') && !!document.querySelector('#width-toggle .pr-indicator')));
-await p.locator('#reset').click(); ok('reset', await p.evaluate(()=>document.getElementById('radius').value==='28' && document.querySelector('.swatch[data-palette=prism]').getAttribute('aria-pressed')==='true' && document.getElementById('radius').style.getPropertyValue('--pr-range-progress')==='100%'));
+await p.locator('#reset').click(); ok('reset', await p.evaluate(()=>document.getElementById('radius').value==='28' && document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true' && document.getElementById('radius').style.getPropertyValue('--pr-range-progress')==='100%'));
 // motion
 await p.goto(O+'/motion.html'); await p.waitForFunction(()=>document.body.__vue_app__);
 /* As many as the installed library publishes (69 in 4.0). */
@@ -107,11 +109,11 @@ await p.locator('#inspect-export').click(); ok('a generated palette exports unde
 { const [file] = await Promise.all([p.waitForEvent('download'), p.locator('#export-css').click()]); ok('the theme downloads', file.suggestedFilename()==='prismata-theme.css'); }
 for (const tier of ['full','lite','baseline']) { await p.locator(`[data-fidelity=${tier}]`).click(); await p.waitForTimeout(200); ok(`fidelity ${tier} is the canvas's alone`, await p.evaluate((t)=>(document.getElementById('stage').getAttribute('data-prismata-fidelity')||'baseline')===t && !document.documentElement.hasAttribute('data-prismata-fidelity'), tier)); }
 await p.locator('[data-fidelity=full]').click(); await p.locator('#reduced').check(); await p.waitForTimeout(200); ok('reduced transparency renders the canvas at baseline', await p.evaluate(()=>!document.getElementById('stage').hasAttribute('data-prismata-fidelity')));
-await p.goto(O+'/index.html'); await p.waitForFunction(()=>document.body.__vue_app__); ok('the front page wears a generated palette and checks none of the six', await p.evaluate(()=>document.querySelectorAll('.palette-option[aria-checked=true]').length===0 && document.documentElement.dataset.prismataAtmosphere==='horizon'));
-await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__); await p.locator('#reset').click(); ok('reset restores the library defaults', await p.evaluate(()=>!document.documentElement.hasAttribute('data-prismata-atmosphere') && document.getElementById('atmosphere-style').value==='aurora' && document.querySelector('.swatch[data-palette=prism]').getAttribute('aria-pressed')==='true'));
+await p.goto(O+'/index.html'); await p.waitForFunction(()=>document.body.__vue_app__); ok('the front page wears a generated palette and checks none of the eight', await p.evaluate(()=>document.querySelectorAll('.a-swatch[aria-checked=true]').length===0 && document.documentElement.dataset.prismataAtmosphere==='horizon'));
+await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__); await p.locator('#reset').click(); ok('reset restores the site defaults (Graphite)', await p.evaluate(()=>!document.documentElement.hasAttribute('data-prismata-atmosphere') && document.getElementById('atmosphere-style').value==='aurora' && document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true'));
 // narrow menu
 const q=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); await q.goto(O+'/docs/materials.html'); await q.waitForFunction(()=>document.body.__vue_app__);
-await q.locator('#menu-toggle').click(); ok('menu toggles', await q.evaluate(()=>document.querySelector('.site-layout').hasAttribute('data-menu-open') && document.getElementById('menu-toggle').getAttribute('aria-expanded')==='true'));
+await q.locator('#menu-toggle').click(); ok('menu toggles', await q.evaluate(()=>document.querySelector('.a-page').hasAttribute('data-menu-open') && getComputedStyle(document.getElementById('site-menu')).display!=='none' && document.getElementById('menu-toggle').getAttribute('aria-expanded')==='true'));
 // no script
 const ns=await (await b.newContext({javaScriptEnabled:false})).newPage(); await ns.goto(O+'/docs/catalogue.html'); ok('reads without script', await ns.locator('main h2').count()>5 && await ns.locator('.hub-rail-list a').count()>3);
 await b.close();

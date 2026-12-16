@@ -9,39 +9,64 @@
  */
 export const SECTIONS = [
   ['foundations', 'Foundations', [
+    ['foundations.html', 'Overview', 'What every Prismata screen is made of, on every platform.'],
     ['docs/principles.html', 'Principles', 'What the system is for, and the decisions everything else follows from.'],
-    ['docs/colors.html', 'Colour', 'Eight authored palettes, contextual colour and the contrast every pair clears.'],
+    ['docs/materials.html', 'Materials', 'Plastic, Frost, Resin, Haze and Stone, and where each may sit.'],
+    ['docs/colors.html', 'Colour', 'Eight palettes, each in light and dark, and the contrast every pair clears.'],
+    ['docs/motion.html', 'Motion', 'Every press, hover and arrival, long enough to see.'],
     ['docs/tokens.html', 'Tokens', 'The DTCG source, its generated forms and every published value.'],
     ['docs/icons.html', 'Icons', 'About a thousand icons, one stroke, one grid.'],
     ['docs/accessibility.html', 'Accessibility', 'Focus, forced colours, reduced effects and what the checks do not cover.'],
   ]],
-  ['materials', 'Materials', [
-    ['docs/materials.html', 'Materials', 'Plastic, Frost and Resin, and the three specials that sit beside them.'],
-  ]],
   ['components', 'Components', [
-    ['docs/components.html', 'Components', 'How each component wears the materials, state by state.'],
+    ['docs/components.html', 'Overview', 'How each component wears the materials, state by state.'],
+    ['components/button.html', 'Button', 'Starts an action. It rests raised, swells when you hover and dips when you press.'],
     ['docs/catalogue.html', 'Catalogue', 'Every component Prismata specifies, by category.'],
     ['docs/motion-components.html', 'Component motion', 'The motion each component plays, and when it plays it.'],
   ]],
-  ['motion', 'Motion', [
-    ['docs/motion.html', 'Motion', 'Recipes, springs and the rule that nothing moves at rest.'],
-    ['motion.html', 'Motion studies', 'Every recipe, playable, at your speed.'],
-  ]],
   ['platforms', 'Platforms', [
-    ['platforms.html', 'Platforms', 'The component libraries that implement Prismata, and where each stands.'],
+    ['platforms.html', 'Platforms', 'Which library carries Prismata where.'],
     ['docs/adoption.html', 'Adoption', 'Install, build, theme, and the bar a platform library has to clear.'],
   ]],
-  ['evidence', 'Evidence', [
-    ['verification/report.html', 'Verification', 'What was checked, how, and what the checks do not cover.'],
+  ['start', 'Get started', [
+    ['get-started.html', 'Get started', 'Pick your platform, install it and wrap your app.'],
   ]],
 ].map(([key, label, pages]) => ({
   key, label, pages: pages.map(([path, name, abstract]) => ({ path, label: name, abstract })),
 }));
 
-/* Pages that belong to no section: the front page, and the Playground, which
-   the header offers as its one action. */
+/* The tools and the evidence: reached from their topic pages and the footer,
+   not from the header (answer 3A, 16 December 2026). */
+export const TOOLS = [
+  ['playground.html', 'Playground'], ['motion.html', 'Motion studies'],
+];
+export const EVIDENCE = [
+  ['verification/report.html', 'Verification'], ['motion-contracts.html', 'Motion runtime checks'],
+];
+
+/* The libraries that carry Prismata, in the order the site shows them. The
+   status comes from the installed registry (tokens/libraries.json); what each
+   runs on and where its own documentation lives are the site's to say. */
+export const LIBRARIES = [
+  { framework: 'React', name: 'Prismata React', on: 'Web', docs: 'https://prismata-react.vercel.app' },
+  { framework: 'Rust', name: 'Prismata Rust', on: 'Windows and Linux', docs: null },
+  { framework: 'SwiftUI', name: 'Prismata SwiftUI', on: 'iOS, macOS, tvOS, visionOS', docs: null },
+  { framework: 'Jetpack Compose', name: 'Prismata Compose', on: 'Android', docs: null },
+  { framework: 'React Native', name: 'Prismata Native', on: 'React Native', docs: null },
+];
+
+/* What the site wears before the reader chooses: Graphite, following the
+   system's light or dark, as the approved boards are drawn (design 5, A).
+   Prism stays the library's own default. */
+export const SITE_DEFAULTS = { palette: 'graphite', mode: 'system' };
+
+/* The licence, as Meridian chose it (3A, 16 December 2026). */
+export const LICENCE = 'Code is MIT. Documentation, pictures and Sketch files are CC BY 4.0: free to use, with attribution.';
+
+/* Pages that belong to no section: the front page, the tools and the evidence. */
 export const UNSECTIONED = {
-  'index.html': 'Prismata', 'playground.html': 'Playground', 'motion-contracts.html': 'Motion runtime checks',
+  'index.html': 'Prismata', 'playground.html': 'Playground', 'motion.html': 'Motion studies',
+  'verification/report.html': 'Verification', 'motion-contracts.html': 'Motion runtime checks',
 };
 
 /* Where the library sits inside the site. tools/assemble-site.mjs copies the

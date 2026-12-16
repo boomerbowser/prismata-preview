@@ -80,3 +80,11 @@
   baseline and checked against it; every library, the web included, renders it. The web-first
   "element and class" schema is withdrawn. Questions in
   core-next/baseline/questions/2026-12-16-component-implementation.md.
+
+## 16 December 2026: staging and the site (questions 2 and 3 of the component-model batch)
+
+> 2A, 3B as the core site has to be updated to support and display this new implementation schema, and since the preview site is in Vue how it's built will help establish much of the work for Prismata Vue (under Prismata Web)
+
+- 2A: core's component model is its own stage: designed and approved first, then planned, then
+  built one category at a time, a PR per category.
+- 3B: the site PR is held until core implements all 284; the site renders the model.

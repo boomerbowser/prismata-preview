@@ -25,3 +25,14 @@
 - Option 2, the depth meter, goes into the home page: the card without labels and a meter
   column beside it on wide screens, the meters inline above each layer on a phone.
 - Read with the earlier "Revise the card first": the remaining pages of A follow.
+
+## 16 December 2026: every page of A (in answer to "Do you approve the design so I can write the build plan, or do you want changes first?")
+
+> Approve the design
+
+- Direction A, with the depth meter card, is approved as drawn: Home (desktop, tablet, phone),
+  the Button page, Foundations, Platforms, Get started and the footer, light and dark
+  (`design/site-a.sketch`, exports v6).
+- Next: the build plan, which waits for Meridian's go-ahead before any code changes.
+- The second question, whether responsive design goes into core's principles document as a
+  Prismata tenet, was not answered and stays open.

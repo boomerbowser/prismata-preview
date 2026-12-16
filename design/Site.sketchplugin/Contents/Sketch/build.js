@@ -115,10 +115,10 @@ function header(f, p, m, active, opts) {
 }
 
 // The palette picker: eight swatches of the palettes' primaries, each a Resin shell (interactive).
-function palettePicker(parent, p, m, x, y, current) {
+function palettePicker(parent, p, m, x, y, current, size, gap) {
   const g = new Group({ name: 'Palette picker', parent })
   Object.keys(SEED.palettes).forEach((q, i) => {
-    const s = 32, sx = x + i * (s + FL().beside) // layout: 32pt swatches, the record's 'beside' apart
+    const s = size || 32, sx = x + i * (s + (gap || FL().beside)) // layout: 32pt swatches, the record's 'beside' apart (28 and 12 on a phone)
     B.materialPlate(g, 'Resin', p, m, sx - 4, y - 4, s + 8, s + 8) // layout: the shell, 4pt round the swatch
     const sw = new ShapePath({ name: `Swatch / ${q}`, parent: g, shapeType: ShapePath.ShapeType.Oval, frame: new Rectangle(sx, y, s, s), style: { fills: Array.of(B.solid(B.colourRef(q, m, 'primary'))), borders: [] } })
     if (q === current) sw.style.borders = Array.of({ color: ink(p, m, 'text'), thickness: 2, position: 'Outside' })
@@ -139,7 +139,7 @@ function availabilityRow(parent, p, m, L, x, y, w) {
   const F = FL()
   const g = new Group({ name: `Availability / ${L.name}`, parent })
   label(g, L.name, `${T(m)}subheading`, x + F.textEdge, y + 14, { weight: 700 }) // layout
-  label(g, `${L.on} · ${L.status}`, `${T(m)}caption`, x + F.textEdge, y + 40, { color: ink(p, m, 'muted') }) // layout
+  label(g, `${L.on}. ${L.status}.`, `${T(m)}caption`, x + F.textEdge, y + 40, { color: ink(p, m, 'muted') }) // layout
   buttonAtRight(g, p, m, 'neutral', L.link ? 'default' : 'disabled', x + w - F.edge, y + 12, L.link || 'Coming soon')
   return g
 }
@@ -160,7 +160,7 @@ function docRail(f, p, m) {
   label(f, 'Components', `${T(m)}caption`, x + F.textEdge, y + F.edge + 4, { color: ink(p, m, 'muted'), weight: 700 })
   items.forEach((it, i) => {
     const iy = y + 52 + i * 44 // layout: 44pt rows
-    if (it === 'Button') B.materialPlate(f, 'Haze raised', p, m, x + 8, iy - 6, w - 16, 40) // the current page, raised Haze on its Frost frame (R-9)
+    if (it === 'Button') B.materialPlate(f, 'Haze raised', p, m, x + 8, iy - 8, w - 16, 44) // the current page, raised Haze on its Frost frame (R-9); 44pt keeps 8pt round its text
     label(f, it, `${T(m)}body`, x + F.textEdge, iy + 2, { weight: it === 'Button' ? 750 : 500, color: it === 'Button' ? ink(p, m, 'text') : ink(p, m, 'muted') })
   })
 }
@@ -174,7 +174,58 @@ function docTitle(f, p, m, x) {
   })
 }
 
-// ------------------------------------------------------------ A · The prism
+// ------------------------------------------------------------ the example (A, refined)
+
+// A Stone label inside a Frost frame (Stone on Frost as frame, R-9): names a layer's material and effect.
+function stoneLabel(parent, p, m, str, x, y) {
+  const g = new Group({ name: `Label / ${str}`, parent })
+  const t = label(g, str, `${T(m)}caption`, 0, 0, { weight: 750 })
+  const SM = SEED.spacingProposal.densities.comfortable.small // a label is a small element: its floors (R-46)
+  const h = Math.ceil(t.frame.height + 2 * SM.edge), padX = SM.textEdge
+  B.materialPlate(g, 'Stone raised', p, m, x, y, Math.round(t.frame.width + 2 * padX), h)
+  t.index = g.layers.length - 1
+  t.frame = new Rectangle(x + padX, y + (h - t.frame.height) / 2, t.frame.width, t.frame.height)
+  return h
+}
+
+// The signature: one Frost card whose depth says what each part is for (R-32: elevation carries
+// priority). Raised Haze is read, a dipped well in a Resin shell takes input (9A, R-50), Resin
+// buttons act, convex on hover and concave when pressed. One column, so it keeps its shape from
+// a desktop hero down to a phone. Returns its height.
+function exampleCard(parent, p, m, x, y, w) {
+  const F = FL(), pad = F.nest, lg = 8, gap = 24 // layout: frame padding (nest floor), label gap, layer gap
+  const g = new Group({ name: 'Signature / Depth tells you what to do', parent })
+  const iw = w - 2 * pad
+  let cy = y + pad
+  // Read: raised Haze.
+  cy += stoneLabel(g, p, m, 'Read: raised Haze', x + pad, cy) + lg
+  const hd = label(g, `${B.cap(p)}, ${m}`, `${T(m)}heading`, x + pad + F.textEdge, cy + 22, { weight: 700 }) // the palette and mode the page is in
+  const bd = para(g, 'Atmosphere 100, over the Glimmer overlay.', `${T(m)}body`, x + pad + F.textEdge, cy + 56, iw - 2 * F.textEdge, { color: ink(p, m, 'muted') })
+  const hh = bd.frame.y + bd.frame.height + 22 - cy // layout: the plate grows with its text
+  const haze = B.materialPlate(g, 'Haze raised', p, m, x + pad, cy, iw, hh)
+  haze.index = hd.index // under its text
+  cy += hh + gap
+  // Enter: a dipped Haze well in a Resin shell, at R-50's rim.
+  cy += stoneLabel(g, p, m, 'Enter: dipped Haze in Resin', x + pad, cy) + lg
+  const rim = F.nest - SEED.spacingProposal.fieldRim.drop, well = SEED.inputGeometry.field.minH
+  B.materialPlate(g, 'Resin', p, m, x + pad, cy, iw, well + 2 * rim)
+  B.materialPlate(g, 'Haze dipped', p, m, x + pad + rim, cy + rim, iw - 2 * rim, well)
+  const ph = label(g, 'Add a name or email', `${T(m)}body`, x + pad + rim + F.textEdge, 0, { color: ink(p, m, 'muted') }) // the value starts 24pt in (R-50)
+  ph.frame = new Rectangle(ph.frame.x, cy + rim + (well - ph.frame.height) / 2, ph.frame.width, ph.frame.height) // centred in the well
+  cy += well + 2 * rim + gap
+  // Act: Resin buttons, convex on hover, concave when pressed.
+  cy += stoneLabel(g, p, m, 'Act: convex on hover, concave on press', x + pad, cy) + lg
+  const b1 = B.button(g, p, m, 'neutral', 'hover', x + pad, cy, 'Copy link')
+  B.button(g, p, m, 'primary', 'pressed', x + pad + b1.w + F.beside, cy, 'Share')
+  cy += SEED.control.height + pad
+  const h = cy - y
+  const frost = B.materialPlate(g, 'Frost', p, m, x, y, w, h) // drawn last at its measured height, sent to the back
+  frost.index = 0
+  g.adjustToFit()
+  return h
+}
+
+// ------------------------------------------------------------ desktop
 
 function homeA(f, p, m) {
   B.plasticGround(f, p, m, W, H)
@@ -186,21 +237,8 @@ function homeA(f, p, m) {
   const a = B.button(f, p, m, 'primary', 'default', 96, y, 'Get started')
   B.button(f, p, m, 'neutral', 'default', 96 + a.w + FL().beside, y, 'Explore the foundations')
   palettePicker(f, p, m, 104, y + 48 + 56, p) // layout: under the actions
-  // The object: Prismata's materials stacked as panes, live (the signature).
-  const o = new Group({ name: 'Signature / The materials, stacked', parent: f })
-  B.materialPlate(o, 'Plastic', p, m, 736, 132, 608, 640) // layout: the back pane
-  B.materialPlate(o, 'Frost', p, m, 784, 188, 520, 404) // layout
-  B.materialPlate(o, 'Haze raised', p, m, 784 + 16, 188 + 72, 520 - 32, 120) // reading content on its Frost frame
-  label(o, 'Frost frames what you read.', `${T(m)}heading`, 784 + 40, 188 + 108, { weight: 700 })
-  label(o, 'Haze holds it.', `${T(m)}body`, 784 + 40, 188 + 142, { color: ink(p, m, 'muted') })
-  B.materialPlate(o, 'Stone raised', p, m, 784 + 16, 188 + 16, 88, 36) // a board label: Stone inside the Frost frame (R-23)
-  label(o, 'Frost', `${T(m)}caption`, 784 + 38, 188 + 24, { weight: 750 })
-  B.materialPlate(o, 'Resin', p, m, 912, 480, 392, 232) // layout: the control plane, over the Frost
-  const pr = B.button(o, p, m, 'primary', 'pressed', 912 + 32, 480 + 48, 'Pressed')
-  B.button(o, p, m, 'neutral', 'hover', 912 + 32 + pr.w + FL().beside, 480 + 48, 'Hovered')
-  label(o, 'Concave when pressed, convex on hover.', `${T(m)}body`, 912 + 32, 480 + 128, { color: ink(p, m, 'muted') })
-  B.materialPlate(o, 'Stone raised', p, m, 912 + 32, 480 + 168, 88, 36)
-  label(o, 'Resin', `${T(m)}caption`, 912 + 52, 480 + 176, { weight: 750 })
+  const cw = 560, ch = 428 // layout: the card's height at this width, as exampleCard measures it (checked in the log)
+  LOG.cardHeight = exampleCard(f, p, m, W - 96 - cw, Math.round(104 + (H - 104 - ch) / 2), cw)
 }
 function pageA(f, p, m) {
   B.plasticGround(f, p, m, W, H)
@@ -208,7 +246,6 @@ function pageA(f, p, m) {
   docRail(f, p, m)
   const x = 304 // layout: the content column
   docTitle(f, p, m, x)
-  // Specimen: the three resting states on a Frost stage.
   B.materialPlate(f, 'Frost', p, m, x, 324, 1112, 176) // layout
   let sx = x + 72
   Array.of(['default', 'At rest'], ['hover', 'Hovered: convex'], ['pressed', 'Pressed: concave']).forEach((s) => {
@@ -216,7 +253,6 @@ function pageA(f, p, m) {
     label(f, s[1], `${T(m)}caption`, sx, 324 + 116, { color: ink(p, m, 'muted') })
     sx += 344 // layout: three columns
   })
-  // Availability (4A): five libraries, two columns of rows.
   label(f, 'Availability', `${T(m)}title`, x, 524, { weight: 700 })
   B.materialPlate(f, 'Frost', p, m, x, 572, 1112, 16 + 3 * 80 + 8) // layout: three 72pt rows, 8pt apart
   const cw = (1112 - 48) / 2 // layout: two columns, 16pt apart
@@ -227,154 +263,82 @@ function pageA(f, p, m) {
   })
 }
 
-// ------------------------------------------------------------ B · Made of glass
+// ------------------------------------------------------------ phone
 
-function homeB(f, p, m) {
-  B.plasticGround(f, p, m, W, H)
-  header(f, p, m, null)
-  display(f, 'A design system made of glass.', p, m, 96, 176, 560, 72)
-  para(f, 'Every page here is built from the material it documents.', `${T(m)}subheading`, 96, 376, 500, { color: ink(p, m, 'muted') })
-  const a = B.button(f, p, m, 'primary', 'default', 96, 440, 'Get started')
-  B.button(f, p, m, 'neutral', 'default', 96 + a.w + FL().beside, 440, 'Explore the foundations')
-  // The product, live (the signature): a working screen of Prismata surfaces, a dialog over Glimmer.
-  const o = new Group({ name: 'Signature / A product, made of Prismata', parent: f })
-  const px = 680, py = 120, pw = 664, ph = 560 // layout: the product's ground
-  B.materialPlate(o, 'Plastic', p, m, px, py, pw, ph)
-  B.materialPlate(o, 'Frost', p, m, px + 16, py + 16, 220, ph - 32) // layout: the product's own side panel
-  Array.of('Reports', 'Drafts', 'Shared', 'Archive').forEach((t, i) => {
-    if (i === 0) B.materialPlate(o, 'Haze raised', p, m, px + 24, py + 40 + i * 44 - 6, 204, 40)
-    label(o, t, `${T(m)}body`, px + 40, py + 42 + i * 44, { weight: i === 0 ? 750 : 500, color: i === 0 ? ink(p, m, 'text') : ink(p, m, 'muted') })
-  })
-  B.materialPlate(o, 'Frost', p, m, px + 252, py + 16, pw - 268, ph - 32) // layout: the reading frame
-  Array.of(0, 1, 2).forEach((i) => B.materialPlate(o, 'Haze raised', p, m, px + 268, py + 32 + i * 112, pw - 300, 96)) // layout: three cards
-  label(o, 'Quarterly report', `${T(m)}heading`, px + 292, py + 56, { weight: 700 })
-  // The overlay and the dialog, over the product's lower right.
-  overlayOver(o, p, m, px, py, pw, ph)
-  const dx = px + (pw - 344) / 2, dy = py + (ph - 220) / 2, dw = 344, dh = 220, pad = 16 // layout: the dialog; 16pt is the Resin frame's padding
-  B.dialogPlate(o, p, m, dx, dy, dw, dh)
-  B.materialPlate(o, 'Haze', p, m, dx + pad, dy + pad, dw - 2 * pad, 116) // the reading surface inside the Resin frame
-  label(o, 'Publish this report?', `${T(m)}heading`, dx + pad + 20, dy + pad + 20, { weight: 700 })
-  para(o, 'Everyone in your team will see it.', `${T(m)}body`, dx + pad + 20, dy + pad + 56, dw - 2 * pad - 40, { color: ink(p, m, 'muted') })
-  const pb = B.button(o, p, m, 'primary', 'hover', dx + dw - pad - 112, dy + dh - pad - 48, 'Publish')
-  B.button(o, p, m, 'neutral', 'default', dx + dw - pad - 112 - 16 - 104, dy + dh - pad - 48, 'Cancel')
-  // The theme bar: re-palette, re-overlay and re-light the product (Resin: interactive).
-  const tx = 96, ty = 728, tw = W - 192, th = 124 // layout
-  B.materialPlate(f, 'Resin', p, m, tx, ty, tw, th)
-  label(f, 'Palette', `${T(m)}caption`, tx + 32, ty + 24, { weight: 750 })
-  palettePicker(f, p, m, tx + 36, ty + 60, p)
-  label(f, 'Overlay', `${T(m)}caption`, tx + 420, ty + 24, { weight: 750 })
-  let ox = tx + 420
-  Array.of('Glimmer', 'Reverie', 'Oasis', 'Aura', 'Sky').forEach((n, i) => {
-    const b = B.button(f, p, m, 'quiet', i === 0 ? 'pressed' : 'default', ox, ty + 52, n) // the chosen overlay, dipped
-    ox += b.w + 8 // layout: a set of five
-  })
-  const ax = ox + 40, aw = tx + tw - 40 - ax // layout: the track takes what the overlays leave
-  label(f, 'Atmosphere', `${T(m)}caption`, ax, ty + 24, { weight: 750 })
-  B.materialPlate(f, 'Haze dipped', p, m, ax, ty + 68, aw, 16) // the track: a dipped well (9A)
-  B.materialPlate(f, 'Resin', p, m, ax + aw - 32, ty + 60, 32, 32) // the thumb at 100 (R-52 3A)
+const PW = 390, PH = 844, PM = 16 // layout: a phone's width, its first screen, the page margin
+
+// Stand-in: the site header on a phone, a Frost bar with the wordmark and a menu button.
+function phoneHeader(f, p, m) {
+  const g = new Group({ name: 'Stand-in / Site header (phone)', parent: f })
+  B.materialPlate(g, 'Frost', p, m, 12, 12, PW - 24, 64) // layout
+  label(g, 'Prismata', `${T(m)}heading`, 12 + FL().textEdge, 12 + 19, { weight: 800 })
+  buttonAtRight(g, p, m, 'quiet', 'default', PW - 12 - 8, 12 + 8, 'Menu')
+  return 12 + 64
 }
-function pageB(f, p, m) {
-  B.plasticGround(f, p, m, W, H)
-  header(f, p, m, 'Components')
-  docRail(f, p, m)
-  const x = 304
-  docTitle(f, p, m, x)
-  // Specimen in context: the button where it lives, with its controls beside it.
-  B.materialPlate(f, 'Plastic', p, m, x, 324, 760, 252) // layout: the scene
-  overlayOver(f, p, m, x, 324, 760, 252)
-  const dx = x + 180, dy = 324 + 30, dw = 400, dh = 192, pad = 16 // layout
-  B.dialogPlate(f, p, m, dx, dy, dw, dh)
-  B.materialPlate(f, 'Haze', p, m, dx + pad, dy + pad, dw - 2 * pad, 96)
-  label(f, 'Publish this report?', `${T(m)}heading`, dx + pad + 20, dy + pad + 20, { weight: 700 })
-  B.button(f, p, m, 'neutral', 'default', dx + dw - pad - 232, dy + dh - pad - 48, 'Cancel')
-  B.button(f, p, m, 'primary', 'pressed', dx + dw - pad - 112, dy + dh - pad - 48, 'Publish')
-  B.materialPlate(f, 'Frost', p, m, x + 776, 324, 336, 252) // layout: the controls
-  label(f, 'State', `${T(m)}caption`, x + 776 + 24, 324 + 20, { weight: 750 })
-  Array.of('Rest', 'Hover', 'Pressed', 'Loading').forEach((s, i) => {
-    B.button(f, p, m, 'quiet', s === 'Pressed' ? 'pressed' : 'default', x + 776 + 16 + (i % 2) * 152, 324 + 48 + Math.floor(i / 2) * 60, s) // layout: two by two
+function homeAPhone(f, p, m) {
+  B.plasticGround(f, p, m, PW, f.frame.height)
+  let y = phoneHeader(f, p, m) + 40 // layout
+  const hd = display(f, 'Glass that answers your touch.', p, m, PM, y, PW - 2 * PM, 48)
+  y = hd.frame.y + hd.frame.height + 16
+  const sub = para(f, 'One design system, drawn in Sketch, built for every platform.', `${T(m)}subheading`, PM, y, PW - 2 * PM, { color: ink(p, m, 'muted') })
+  y = sub.frame.y + sub.frame.height + 24
+  B.button(f, p, m, 'primary', 'default', PM, y, 'Get started', null, { w: PW - 2 * PM }) // full width on a phone
+  y += 48 + FL().gap
+  B.button(f, p, m, 'neutral', 'default', PM, y, 'Explore the foundations', null, { w: PW - 2 * PM })
+  y += 48 + 32
+  palettePicker(f, p, m, PM + 13, y, p, 28, 12) // layout: centred, 28pt swatches 12pt apart
+  y += 28 + 40
+  return y + exampleCard(f, p, m, PM, y, PW - 2 * PM) + 40
+}
+function pageAPhone(f, p, m) {
+  B.plasticGround(f, p, m, PW, f.frame.height)
+  const F = FL(), iw = PW - 2 * PM
+  let y = phoneHeader(f, p, m) + 32
+  label(f, 'Components', `${T(m)}caption`, PM, y, { color: ink(p, m, 'muted'), weight: 700 })
+  y += 28
+  const hd = display(f, 'Button', p, m, PM, y, iw, 44)
+  y = hd.frame.y + hd.frame.height + 12
+  const d = para(f, 'Starts an action. It rests raised, swells when you hover and dips when you press.', `${T(m)}body`, PM, y, iw, { color: ink(p, m, 'muted') })
+  y = d.frame.y + d.frame.height + 24
+  let tx = PM
+  Array.of('Overview', 'Anatomy', 'States').forEach((t, i) => { // the tabs scroll sideways; three fit
+    const b = B.button(f, p, m, 'quiet', i === 0 ? 'pressed' : 'default', tx, y, t)
+    tx += b.w + FL().beside // the third runs past the screen's edge: the strip scrolls sideways
   })
-  label(f, 'Variant', `${T(m)}caption`, x + 776 + 24, 324 + 176, { weight: 750 })
-  label(f, 'Primary', `${T(m)}body`, x + 776 + 24, 324 + 200, { weight: 600 })
-  // Availability (4A): one Frost card per library.
-  label(f, 'Availability', `${T(m)}title`, x, 604, { weight: 700 })
-  const cw = (1112 - 4 * 16) / 5 // layout: five cards, 16pt apart
+  y += 48 + 24
+  // The states, one a row.
+  const sh = 3 * 72 + 2 * F.nest // layout: three 72pt rows inside the frame's padding
+  B.materialPlate(f, 'Frost', p, m, PM, y, iw, sh)
+  Array.of(['default', 'At rest'], ['hover', 'Hovered: convex'], ['pressed', 'Pressed: concave']).forEach((s, i) => {
+    const ry = y + F.nest + i * 72
+    B.button(f, p, m, 'primary', s[0], PM + F.textEdge, ry + 12, 'Publish')
+    label(f, s[1], `${T(m)}caption`, PM + F.textEdge + 140, ry + 28, { color: ink(p, m, 'muted') })
+  })
+  y += sh + 32
+  label(f, 'Availability', `${T(m)}title`, PM, y, { weight: 700 })
+  y += 44
+  const rh = 136, rows = LIBS.length // layout: a row stacks its name, its line and a full-width button
+  B.materialPlate(f, 'Frost', p, m, PM, y, iw, F.nest * 2 + rows * rh + (rows - 1) * 8)
   LIBS.forEach((L, i) => {
-    const cx = x + i * (cw + 16), cy = 652
-    B.materialPlate(f, 'Frost', p, m, cx, cy, cw, 220)
-    B.materialPlate(f, 'Haze raised', p, m, cx + 8, cy + 8, cw - 16, 112)
-    para(f, L.name, `${T(m)}subheading`, cx + 28, cy + 28, cw - 56, { weight: 700 })
-    para(f, `${L.on}. ${L.status}.`, `${T(m)}caption`, cx + 28, cy + 56, cw - 56, { color: ink(p, m, 'muted') })
-    B.button(f, p, m, 'neutral', L.link ? 'default' : 'disabled', cx + 16, cy + 220 - 16 - 48, L.link ? 'Open the docs' : 'Coming soon', null, { w: cw - 32 })
+    const ry = y + F.nest + i * (rh + 8), rx = PM + 8, rw = iw - 16
+    B.materialPlate(f, 'Haze raised', p, m, rx, ry, rw, rh)
+    label(f, L.name, `${T(m)}subheading`, rx + F.textEdge, ry + 16, { weight: 700 })
+    label(f, `${L.on}. ${L.status}.`, `${T(m)}caption`, rx + F.textEdge, ry + 42, { color: ink(p, m, 'muted') })
+    B.button(f, p, m, 'neutral', L.link ? 'default' : 'disabled', rx + 16, ry + rh - 16 - 48, L.link || 'Coming soon', null, { w: rw - 32 })
   })
-}
-
-// ------------------------------------------------------------ C · The specimen
-
-function homeC(f, p, m) {
-  B.plasticGround(f, p, m, W, H)
-  header(f, p, m, null, { bare: true })
-  display(f, 'Every surface bends to your touch.', p, m, 96, 152, 880, 96)
-  para(f, 'Light on one edge, shade on the other, in eight palettes.', `${T(m)}subheading`, 96, 420, 480, { color: ink(p, m, 'muted') })
-  const a = B.button(f, p, m, 'primary', 'default', 96, 484, 'Get started')
-  B.button(f, p, m, 'neutral', 'default', 96 + a.w + FL().beside, 484, 'Explore the foundations')
-  line(f, p, m, 96, 600, W - 192, 1) // layout: the editorial grid's rule
-  // The specimen (the signature): the button's shell at four times its size, keyed.
-  const o = new Group({ name: 'Signature / The button at 4x (stand-in scale)', parent: f })
-  const sx = 704, sy = 636, sw = 560, sh = 192 // layout: 4x of a 48pt control
-  // The record's own primary button, scaled with its styles (shadows, rim, light) by Sketch.
-  const b = B.button(o, p, m, 'primary', 'hover', 0, 0, 'Publish')
-  let scaled = false
-  try { b.group.sketchObject.multiplyBy(4); scaled = true } catch (e) { LOG.warnings.push(`multiplyBy: ${e}`) }
-  const bf = b.group.frame
-  b.group.frame = new Rectangle(sx + (sw - bf.width) / 2, sy + (sh - bf.height) / 2, bf.width, bf.height)
-  LOG.specimenScaled = scaled
-  const K = b.group.frame // the keys sit round the button as drawn (layout)
-  Array.of(['1', 'Lit edge', K.x + 48, K.y - 28], ['2', 'Face', K.x + K.width / 2 - 24, K.y - 28], ['3', 'Shade', K.x + K.width - 140, K.y + K.height + 8], ['4', 'Rim', K.x + K.width + 16, K.y + K.height / 2 - 10]).forEach((k) => {
-    label(o, `${k[0]}  ${k[1]}`, `${T(m)}caption`, k[2], k[3], { weight: 750 })
-  })
-  para(f, 'Look closer: the lit edge, the face, the shade and the rim, on one button.', `${T(m)}body`, 96, 640, 440, { color: ink(p, m, 'muted') })
-}
-function pageC(f, p, m) {
-  B.plasticGround(f, p, m, W, H)
-  header(f, p, m, 'Components', { bare: true })
-  const x = 96 // layout: the editorial column, no rail
-  const hd = display(f, 'Button', p, m, x, 116, 600, 64)
-  para(f, 'Starts an action. It rests raised, swells when you hover and dips when you press.', `${T(m)}subheading`, x, hd.frame.y + hd.frame.height + 12, 1000, { color: ink(p, m, 'muted') })
-  line(f, p, m, x, 252, W - 192, 1)
-  let sx = x
-  const cw = (W - 192 - 3 * 16) / 4 // layout: four cells, 16pt apart
-  Array.of(['default', 'At rest'], ['hover', 'Hover: convex'], ['pressed', 'Pressed: concave'], ['loading', 'Loading: held']).forEach((s, i) => {
-    B.materialPlate(f, 'Frost', p, m, sx, 268, cw, 168) // layout: a cell per state
-    const b = B.button(f, p, m, 'primary', s[0], sx + (cw - 120) / 2, 268 + 40, 'Publish')
-    label(f, `${i + 1}  ${s[1]}`, `${T(m)}caption`, sx + 24, 268 + 128, { weight: 750 })
-    sx += cw + 16
-  })
-  line(f, p, m, x, 460, W - 192, 1)
-  label(f, 'Availability', `${T(m)}title`, x, 480, { weight: 700 })
-  LIBS.forEach((L, i) => {
-    const ry = 528 + i * 68 // layout: 68pt table rows, the button centred in each
-    label(f, L.name, `${T(m)}body`, x, ry + 22, { weight: 700 })
-    label(f, L.on, `${T(m)}body`, x + 320, ry + 22, { color: ink(p, m, 'muted') })
-    label(f, L.status, `${T(m)}body`, x + 680, ry + 22, { color: ink(p, m, 'muted') })
-    buttonAtRight(f, p, m, 'neutral', L.link ? 'default' : 'disabled', W - 96, ry + 10, L.link || 'Coming soon')
-    line(f, p, m, x, ry + 67, W - 192, 1)
-  })
+  return y + F.nest * 2 + rows * (rh + 8) + 32
 }
 
 // ------------------------------------------------------------ build
 
-const DIRS = Array.of(
-  { key: 'A The prism', palette: 'graphite', home: homeA, page: pageA },
-  { key: 'B Made of glass', palette: 'harbor', home: homeB, page: pageB },
-  { key: 'C The specimen', palette: 'ember', home: homeC, page: pageC },
-)
+const PALETTE = 'graphite' // Claude's call for A (NOTES.md)
 
 // biome-ignore lint/correctness/noUnusedVariables: Sketch calls this handler by name (manifest.json)
 function onBuild(context) {
   const ROOT = designRoot(context)
-  const OUT = `${ROOT}/site-directions.sketch`
+  const OUT = `${ROOT}/site-a.sketch`
   const LOGP = `${ROOT}/build-log.json`
-  LOG = { at: new Date().toISOString(), ok: false, stage: 'mockup', boards: [], warnings: [] }
+  LOG = { at: new Date().toISOString(), ok: false, stage: 'mockup', direction: 'A', boards: [], warnings: [] }
   try {
     B = loadBaseline()
     SEED = JSON.parse(readFile(`${BASE}/record/seed.json`))
@@ -391,17 +355,24 @@ function onBuild(context) {
     B.buildTextStyles(doc)
     B.buildLayerStyles(doc)
     const page = doc.selectedPage
-    page.name = 'Directions'
-    DIRS.forEach((D, di) => {
-      const x = di * (W + GAP) // layout: a column per direction
-      Array.of(['Home', D.home], ['Button', D.page]).forEach((pg, pi) => {
-        MODES.forEach((m, mi) => {
-          const y = (pi * 2 + mi) * (H + GAP) // layout: home light, home dark, page light, page dark
-          const name = `${D.key} / ${pg[0]} / ${B.cap(m)}`
-          const f = B.frame(page, name, x, y, W, H)
-          pg[1](f, D.palette, m)
-          LOG.boards.push(name)
-        })
+    page.name = 'A The prism'
+    MODES.forEach((m, mi) => {
+      const y = mi * (2 * H + 2 * GAP + 2000) // layout: light above dark
+      const mode = B.cap(m)
+      Array.of(['Home', homeA], ['Button', pageA]).forEach((pg, pi) => {
+        const f = B.frame(page, `A / ${pg[0]} / Desktop / ${mode}`, 0, y + pi * (H + GAP), W, H)
+        pg[1](f, PALETTE, m)
+        LOG.boards.push(f.name)
+      })
+      // Phones: drawn once on a throwaway board to measure, then again at their exact height.
+      // The first 844pt is the first screen.
+      Array.of(['Home', homeAPhone], ['Button', pageAPhone]).forEach((pg, pi) => {
+        const tmp = B.frame(page, 'measure', -9999, 0, PW, 3000)
+        const h = Math.max(PH, Math.ceil(pg[1](tmp, PALETTE, m)))
+        tmp.remove()
+        const f = B.frame(page, `A / ${pg[0]} / Phone / ${mode}`, W + GAP + pi * (PW + GAP), y, PW, h)
+        pg[1](f, PALETTE, m)
+        LOG.boards.push(`${f.name} (${h}pt)`)
       })
     })
     LOG.baselineWarnings = B.log().warnings

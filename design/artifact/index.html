@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prismata site: three directions</title>
-<meta name="claude:search" content="A companion page for the redesign of the Prismata Design System website: three design directions drawn in Sketch, each shown as its home page and a component page, in light and dark. The reader compares the directions, reads the recommendation and picks one. It is a review sheet of exported mock-ups with notes.">
+<title>Prismata site: direction A</title>
+<meta name="claude:search" content="A companion page for the redesign of the Prismata Design System website: the chosen direction, A, refined in Sketch and shown at desktop and phone sizes in light and dark, followed by the three directions it was chosen from. A review sheet of exported mock-ups with notes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;750;800&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +23,7 @@ p{max-width:70ch;margin:0 0 12px}
 .rec strong{color:var(--accent)}
 section{margin:56px 0;padding-top:24px;border-top:1px solid var(--line)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.pair.phones{grid-template-columns:repeat(2,minmax(0,320px))}
 figure{margin:0}
 img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
 figcaption{font-size:13px;color:var(--muted);margin-top:6px}
@@ -33,19 +34,40 @@ th{font-weight:750}
 ul{padding-left:20px;max-width:75ch}
 li{margin:4px 0}
 .scroll{overflow-x:auto}
-@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}}
+@media(max-width:720px){.pair,.pair.phones{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}}
 </style>
 </head>
 <body>
 <main>
-<h1>The Prismata site: three directions</h1>
-<p class="lead">Design 5, mockup stage. Each direction shows the home page's first screen and a component page (Button) with its Availability block, in light and dark, at 1440 by 900. Drawn in Sketch from the baseline record; these are its exports.</p>
+<h1>The Prismata site: direction A, refined</h1>
+<p class="lead">Design 5, mockup stage. You chose A, The prism (16 December). Its hero object is now one card whose depth says what each part is for, drawn at desktop (1440) and phone (390) width, in light and dark. Drawn in Sketch from the baseline record; these are its exports at 2x.</p>
 
 <div class="rec">
-<p><strong>Recommendation: B, Made of glass.</strong> Its pages are made of the material they document: the home is a working product of Prismata surfaces that you re-palette, re-overlay and re-light from a bar beneath it. Material, Fluent and Spectrum render their material as a picture; Prismata can render it live. A's stacked-materials object would open Foundations &gt; Materials, and C's keyed 4x specimen would open every component's Anatomy tab.</p>
-<p class="meta">Pick one (or say what to take from each). The next pass refines the one you pick across the remaining pages: Foundations, Platforms, Get started, the footer with the licence, and phone sizes.</p>
+<p><strong>The example: depth tells you what to do.</strong> One Frost card. You read on raised Haze; you type into a dipped Haze well inside a Resin shell; you act on Resin buttons, which swell (convex) on hover and dip (concave) when pressed. A small Stone label on each layer names its material and its effect. It is one column, so the same card is the desktop hero's object and sits under the headline on a phone.</p>
+<p class="meta">Responsive throughout: on a phone the header becomes the wordmark and a Menu button, the actions go full width, the component tabs scroll sideways and each library in Availability stacks its name, its line and a full-width button. Every text was measured: none sits closer than 8pt to its surface's edge.</p>
 </div>
 
+<section id="a2-home">
+<h2>Home</h2>
+<div class="pair"><figure><img src="img/a2-homedesktoplight.png" alt="Home, desktop, light"><figcaption>Desktop, light</figcaption></figure><figure><img src="img/a2-homedesktopdark.png" alt="Home, desktop, dark"><figcaption>Desktop, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/a2-homephonelight.png" alt="Home, phone, light"><figcaption>Phone, light (the first 844pt is the first screen)</figcaption></figure><figure><img src="img/a2-homephonedark.png" alt="Home, phone, dark"><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<section id="a2-button">
+<h2>Button page</h2>
+<div class="pair"><figure><img src="img/a2-buttondesktoplight.png" alt="Button page, desktop, light"><figcaption>Desktop, light</figcaption></figure><figure><img src="img/a2-buttondesktopdark.png" alt="Button page, desktop, dark"><figcaption>Desktop, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/a2-buttonphonelight.png" alt="Button page, phone, light"><figcaption>Phone, light</figcaption></figure><figure><img src="img/a2-buttonphonedark.png" alt="Button page, phone, dark"><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<section id="next">
+<h2>Next, on your word</h2>
+<ul>
+<li>The other pages in A: Foundations (Materials, Colour, Type, Motion, Elevation, Spacing, Atmosphere, Overlays), Platforms, Get started, and the footer with the licence (MIT code, CC BY 4.0 documentation, pictures and Sketch files).</li>
+<li>Tablet width (768) beside desktop and phone, and the dark edge read from the file shape by shape.</li>
+</ul>
+</section>
+
+<h2 style="margin-top:72px">Earlier: the three directions (16 December)</h2>
 <section id="a">
 <h2>A · The prism</h2>
 <p>Dark-first, low density. Prismata's materials stacked as one object, the way Fluent and Spectrum render theirs, but live: one pane pressed in, one swelling on hover. Shown in Graphite.</p>

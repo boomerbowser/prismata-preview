@@ -47,3 +47,13 @@
   pages for the components the baseline draws; 5A replace the visual baselines after Stage 7's
   review; 6A stand-ins in the site, listed in core's handoff as baseline needs; 7A responsive
   design goes into core's principles as a tenet, in its own PR, platform-only software excepted.
+
+## 16 December 2026: the build questions (in answer to `docs/questions/2026-12-16-build-questions.md`)
+
+> For the questions, all recommended
+
+- 1A, 2A, 3A, 4A, 5A, as listed in the questions file.
+
+## 16 December 2026: the alpha.2 bump (in answer to "Shall I add the alpha.2 version bump to #39?")
+
+> Add the bump

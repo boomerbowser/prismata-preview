@@ -28,3 +28,14 @@ Put to Meridian at the build's stop. Answer as `1A 2B 3Z: …`; a skipped questi
    pages are the old design, and the Playground has narrow-screen defects that were there before.
    A (recommended): redesign both in Sketch after design 6. B: fix only the narrow-screen defects now.
    Z: in your own words.
+
+## Answers, 16 December 2026
+
+> For the questions, all recommended
+
+- 1A: every component page from the Button template, generated from the catalogue; a live
+  specimen where core publishes the markup, the baseline's Sketch export where it does not.
+- 2A: a small core PR setting Prismata Rust to in development in `tokens/libraries.json`.
+- 3A: the parts no board draws are drawn in Sketch as design 5b and reviewed with the preview.
+- 4A: the card's buttons keep their held states at rest.
+- 5A: the Playground and the Motion studies are redesigned in Sketch after design 6.

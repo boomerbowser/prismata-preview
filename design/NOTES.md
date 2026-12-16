@@ -93,3 +93,19 @@ plain words and a real task (sharing a palette), at a hero's width (840) and a p
 - **Dropped, an exploded card:** lifting the Frost frame away from its content put Haze and Stone
   over Plastic (R-10), and keeping them inside cut them under the 16pt floor.
 - Measured: no text closer than 8pt to its surface on any card board.
+
+## Every page of A (16 December, after "Depth meter")
+
+On `site-a.sketch` (exports/v6, 2x): the home page with the depth meter card at desktop, tablet
+(768) and phone, and on the page `A other pages` Foundations, Platforms, Get started and the
+footer at desktop and phone, light and dark.
+
+- **Foundations:** eight topics, each a Frost tile with a live specimen (each pair allowed on Frost
+  as a frame). Four a row on a desktop, one a row on a phone.
+- **Platforms:** a card per library (what it runs on, its name, its status, its docs link or a
+  disabled Coming soon).
+- **Get started:** three steps (pick a platform, install, wrap the app), the code on raised Haze
+  with a Copy button, then three doors on Resin (links are interactive, R-9).
+- **Footer:** the licence line (3A).
+- Measured: on all 34 boards no text is closer than 8pt to its surface's edge.
+- **Baseline needs added:** a code face (code is set in Manrope here), and the footer.

@@ -115,10 +115,11 @@ function header(f, p, m, active, opts) {
 }
 
 // The palette picker: eight swatches of the palettes' primaries, each a Resin shell (interactive).
-function palettePicker(parent, p, m, x, y, current, size, gap) {
+function palettePicker(parent, p, m, x0, y0, current, size, gap, perRow) {
   const g = new Group({ name: 'Palette picker', parent })
   Object.keys(SEED.palettes).forEach((q, i) => {
-    const s = size || 32, sx = x + i * (s + (gap || FL().beside)) // layout: 32pt swatches, the record's 'beside' apart (28 and 12 on a phone)
+    const n = perRow || 8, s = size || 32, gp = gap || FL().beside
+    const sx = x0 + (i % n) * (s + gp), y = y0 + Math.floor(i / n) * (s + gp + 8), x = sx // layout: 32pt swatches, the record's 'beside' apart (28 and 12 on a phone); rows when narrow
     B.materialPlate(g, 'Resin', p, m, sx - 4, y - 4, s + 8, s + 8) // layout: the shell, 4pt round the swatch
     const sw = new ShapePath({ name: `Swatch / ${q}`, parent: g, shapeType: ShapePath.ShapeType.Oval, frame: new Rectangle(sx, y, s, s), style: { fills: Array.of(B.solid(B.colourRef(q, m, 'primary'))), borders: [] } })
     if (q === current) sw.style.borders = Array.of({ color: ink(p, m, 'text'), thickness: 2, position: 'Outside' })
@@ -261,6 +262,26 @@ function exampleCard(parent, p, m, x, y, w, opts) {
   return { h, parts }
 }
 
+// The chosen card (Meridian, 16 December: "Depth meter"): no labels on the card, a meter column
+// beside it reading each part's depth. Returns { h, w }. Measured first on a throwaway group.
+function meterCardHeight(parent, p, m, cw) {
+  const tmp = new Group({ name: 'measure', parent })
+  const h = exampleCard(tmp, p, m, 0, 0, cw, { labels: 'none' }).h
+  tmp.remove()
+  return h
+}
+function meterCard(parent, p, m, x, y, cw) {
+  const r = exampleCard(parent, p, m, x, y, cw, { labels: 'none' })
+  const ax = x + cw + 40 // layout: the meter column
+  r.parts.forEach((pt) => {
+    const cyp = pt.y + pt.h / 2 - 11
+    line(parent, p, m, x + cw + 8, cyp + 11, 24, 1) // a short leader from the card's edge
+    const mw = depthMeter(parent, p, m, ax, cyp, pt.level)
+    label(parent, pt.text, `${T(m)}caption`, ax + mw + 8, cyp + 3, { weight: 750 })
+  })
+  return { h: r.h, w: cw + 40 + 44 + 8 + 180 } // layout: the column's widest line is about 180pt
+}
+
 // The card options board (16 December, "Revise the card first"): one option at one width.
 function cardOption(f, p, m, kind, phone) {
   const Wd = phone ? PW : 840, M = phone ? PM : 48 // layout: a phone, or a desktop hero's right half
@@ -299,8 +320,8 @@ function homeA(f, p, m) {
   const a = B.button(f, p, m, 'primary', 'default', 96, y, 'Get started')
   B.button(f, p, m, 'neutral', 'default', 96 + a.w + FL().beside, y, 'Explore the foundations')
   palettePicker(f, p, m, 104, y + 48 + 56, p) // layout: under the actions
-  const cw = 560, ch = 428 // layout: the card's height at this width, as exampleCard measures it (checked in the log)
-  LOG.cardHeight = exampleCard(f, p, m, W - 96 - cw, Math.round(104 + (H - 104 - ch) / 2), cw, { labels: 'stone' }).h
+  const cw = 368, ch = meterCardHeight(f, p, m, cw) // layout: the card and its meter column share the right half
+  LOG.cardHeight = meterCard(f, p, m, 704, Math.round(104 + (H - 104 - ch) / 2), cw).h
 }
 function pageA(f, p, m) {
   B.plasticGround(f, p, m, W, H)
@@ -350,7 +371,7 @@ function homeAPhone(f, p, m) {
   y += 48 + 32
   palettePicker(f, p, m, PM + 13, y, p, 28, 12) // layout: centred, 28pt swatches 12pt apart
   y += 28 + 40
-  return y + exampleCard(f, p, m, PM, y, PW - 2 * PM, { labels: 'stone' }).h + 40
+  return y + exampleCard(f, p, m, PM, y, PW - 2 * PM, { labels: 'meter' }).h + 40 // on a phone the meters sit inline
 }
 function pageAPhone(f, p, m) {
   B.plasticGround(f, p, m, PW, f.frame.height)
@@ -389,6 +410,224 @@ function pageAPhone(f, p, m) {
     B.button(f, p, m, 'neutral', L.link ? 'default' : 'disabled', rx + 16, ry + rh - 16 - 48, L.link || 'Coming soon', null, { w: rw - 32 })
   })
   return y + F.nest * 2 + rows * (rh + 8) + 32
+}
+
+// ------------------------------------------------------------ tablet
+
+const TW = 768, TH = 1024 // layout: a tablet held upright
+function homeATablet(f, p, m) {
+  B.plasticGround(f, p, m, TW, TH)
+  const g = new Group({ name: 'Stand-in / Site header (tablet)', parent: f })
+  B.materialPlate(g, 'Frost', p, m, 16, 16, TW - 32, 72) // layout
+  label(g, 'Prismata', `${T(m)}heading`, 16 + FL().textEdge, 16 + 23, { weight: 800 })
+  buttonAtRight(g, p, m, 'quiet', 'default', TW - 16 - FL().edge, 16 + 12, 'Menu')
+  const x = 48 // layout: the tablet's margin
+  const hd = display(f, 'Glass that answers your touch.', p, m, x, 136, TW - 2 * x, 64)
+  let y = hd.frame.y + hd.frame.height + 20
+  const sub = para(f, 'One design system, drawn in Sketch, built for every platform.', `${T(m)}subheading`, x, y, 520, { color: ink(p, m, 'muted') })
+  y = sub.frame.y + sub.frame.height + 28
+  const a = B.button(f, p, m, 'primary', 'default', x, y, 'Get started')
+  B.button(f, p, m, 'neutral', 'default', x + a.w + FL().beside, y, 'Explore the foundations')
+  y += 48 + 48
+  meterCard(f, p, m, x, y, 360) // the card and its meters fit side by side from this width up
+}
+
+// ------------------------------------------------------------ the other pages (16 December)
+
+const TOPICS = Array.of(
+  { name: 'Materials', line: 'Plastic, Frost, Resin, Haze and Stone, and where each may sit.' },
+  { name: 'Colour', line: 'Eight palettes, each in light and dark.' },
+  { name: 'Type', line: 'Manrope, in six steps from caption to display.' },
+  { name: 'Elevation', line: 'How far each part lifts out or sinks in.' },
+  { name: 'Motion', line: 'Every press, hover and arrival, long enough to see.' },
+  { name: 'Spacing', line: 'The room every element keeps.' },
+  { name: 'Atmosphere', line: 'How much of the palette colours the page.' },
+  { name: 'Overlays', line: 'Glimmer, Reverie, Oasis, Aura and Sky.' },
+)
+
+// A small live specimen of each foundation, inside its Frost tile (each pair is allowed on Frost
+// as a frame: Haze raised and dipped, Stone, Resin).
+function specimen(parent, p, m, topic, x, y, w) {
+  const F = FL()
+  if (topic === 'Materials') {
+    B.materialPlate(parent, 'Haze raised', p, m, x, y, w - 120, 72)
+    label(parent, 'Haze', `${T(m)}caption`, x + 16, y + 26, { weight: 750 })
+    B.button(parent, p, m, 'neutral', 'default', x + w - 104, y + 12, 'Resin')
+    stoneLabel(parent, p, m, 'Stone', x, y + 88)
+  } else if (topic === 'Colour') {
+    palettePicker(parent, p, m, x + 4, y + 12, p, 28, 12, w < 320 ? 4 : 8) // two rows of four in a narrow tile
+  } else if (topic === 'Type') {
+    display(parent, 'Aa', p, m, x, y - 8, 120, 72)
+    label(parent, 'Manrope', `${T(m)}subheading`, x + 120, y + 30, { weight: 700 })
+  } else if (topic === 'Elevation') {
+    Array.of('float', 'content', 'dipped').forEach((L, i) => {
+      const mw = depthMeter(parent, p, m, x, y + i * 36, L)
+      label(parent, LEVEL_WORD[L], `${T(m)}caption`, x + mw + 8, y + i * 36 + 3, { weight: 750 })
+    })
+  } else if (topic === 'Motion') {
+    const b = B.button(parent, p, m, 'primary', 'hover', x, y + 12, 'Hover')
+    B.button(parent, p, m, 'primary', 'pressed', x + b.w + F.beside, y + 12, 'Press')
+  } else if (topic === 'Spacing') {
+    const bw = (w - F.beside) / 2
+    B.materialPlate(parent, 'Haze raised', p, m, x, y, bw, 72)
+    B.materialPlate(parent, 'Haze raised', p, m, x + bw + F.beside, y, bw, 72)
+    label(parent, `${F.beside}pt between`, `${T(m)}caption`, x, y + 88, { weight: 750, color: ink(p, m, 'muted') })
+  } else if (topic === 'Atmosphere') {
+    B.materialPlate(parent, 'Haze dipped', p, m, x, y + 36, w - 48, 16) // the track: a dipped well (9A)
+    B.materialPlate(parent, 'Resin', p, m, x + w - 48 - 32, y + 28, 32, 32) // the thumb at 100 (R-52 3A)
+    label(parent, '100', `${T(m)}subheading`, x + w - 36, y + 32, { weight: 700 })
+  } else if (topic === 'Overlays') {
+    let lx = x, ly = y
+    Array.of('Glimmer', 'Reverie', 'Oasis', 'Aura', 'Sky').forEach((n) => {
+      const g = new Group({ name: 'measure', parent })
+      const t = label(g, n, `${T(m)}caption`, 0, 0, { weight: 750 })
+      const lw = t.frame.width + 32
+      g.remove()
+      if (lx + lw > x + w) { lx = x; ly += 36 }
+      stoneLabel(parent, p, m, n, lx, ly)
+      lx += lw + 8
+    })
+  }
+}
+function topicTile(parent, p, m, T0, x, y, w, h) {
+  const F = FL()
+  B.materialPlate(parent, 'Frost', p, m, x, y, w, h)
+  specimen(parent, p, m, T0.name, x + F.textEdge, y + F.textEdge, w - 2 * F.textEdge)
+  label(parent, T0.name, `${T(m)}heading`, x + F.textEdge, y + h - 100, { weight: 700 })
+  para(parent, T0.line, `${T(m)}body`, x + F.textEdge, y + h - 68, w - 2 * F.textEdge, { color: ink(p, m, 'muted') })
+}
+function pageTitle(f, p, m, x, y, w, title, lead, size) {
+  const hd = display(f, title, p, m, x, y, w, size)
+  const ld = para(f, lead, `${T(m)}subheading`, x, hd.frame.y + hd.frame.height + 12, Math.min(w, 760), { color: ink(p, m, 'muted') })
+  return ld.frame.y + ld.frame.height
+}
+
+function foundationsA(f, p, m) {
+  B.plasticGround(f, p, m, W, H)
+  header(f, p, m, 'Foundations')
+  let y = pageTitle(f, p, m, 96, 120, 1000, 'Foundations', 'What every Prismata screen is made of, on every platform.', 56) + 32
+  const tw = (W - 192 - 3 * 16) / 4, th = 300 // layout: four tiles a row, 16pt apart
+  TOPICS.forEach((T0, i) => topicTile(f, p, m, T0, 96 + (i % 4) * (tw + 16), y + Math.floor(i / 4) * (th + 16), tw, th))
+}
+function foundationsAPhone(f, p, m) {
+  B.plasticGround(f, p, m, PW, f.frame.height)
+  let y = phoneHeader(f, p, m) + 32
+  y = pageTitle(f, p, m, PM, y, PW - 2 * PM, 'Foundations', 'What every Prismata screen is made of, on every platform.', 44) + 24
+  TOPICS.forEach((T0) => { topicTile(f, p, m, T0, PM, y, PW - 2 * PM, 280); y += 280 + 16 })
+  return y + 24
+}
+
+function platformCard(parent, p, m, L, x, y, w, h, full) {
+  const F = FL()
+  B.materialPlate(parent, 'Frost', p, m, x, y, w, h)
+  B.materialPlate(parent, 'Haze raised', p, m, x + 8, y + 8, w - 16, h - 16 - 48 - F.nest - 8) // the reading plate
+  label(parent, L.on, `${T(m)}title`, x + F.textEdge + 8, y + 32, { weight: 700 })
+  label(parent, L.name, `${T(m)}subheading`, x + F.textEdge + 8, y + 76, { weight: 600 })
+  label(parent, L.status, `${T(m)}body`, x + F.textEdge + 8, y + 104, { color: ink(p, m, 'muted') })
+  B.button(parent, p, m, 'neutral', L.link ? 'default' : 'disabled', x + F.nest, y + h - F.nest - 48, L.link || 'Coming soon', null, full ? { w: w - 2 * F.nest } : null)
+}
+function platformsA(f, p, m) {
+  B.plasticGround(f, p, m, W, H)
+  header(f, p, m, 'Platforms')
+  const y = pageTitle(f, p, m, 96, 120, 1000, 'Platforms', 'One design, drawn once in Sketch, built natively on each platform.', 56) + 40
+  const cw = (W - 192 - 2 * 16) / 3, ch = 248 // layout: three cards a row, 16pt apart
+  LIBS.forEach((L, i) => platformCard(f, p, m, L, 96 + (i % 3) * (cw + 16), y + Math.floor(i / 3) * (ch + 16), cw, ch, false))
+}
+function platformsAPhone(f, p, m) {
+  B.plasticGround(f, p, m, PW, f.frame.height)
+  let y = phoneHeader(f, p, m) + 32
+  y = pageTitle(f, p, m, PM, y, PW - 2 * PM, 'Platforms', 'One design, drawn once in Sketch, built natively on each platform.', 44) + 24
+  LIBS.forEach((L) => { platformCard(f, p, m, L, PM, y, PW - 2 * PM, 248, true); y += 248 + 16 })
+  return y + 24
+}
+
+const STEPS = Array.of(
+  { title: 'Pick your platform', line: 'Each library carries the same design. Prismata React is out now, as an alpha.' },
+  { title: 'Install it', line: 'The core package holds the record; the library draws it.', code: 'npm install @prismata/core@next @prismata/react@alpha' },
+  { title: 'Wrap your app', line: 'The provider sets the palette, the mode and the overlay for everything inside it.', code: '<PrismataProvider palette="graphite" mode="dark">' },
+)
+// A step: its title and line, and its code on raised Haze in a Frost frame, with a Copy button
+// (Resin on Frost). The code is set in Manrope: the record has no code face (a baseline need).
+function step(parent, p, m, S, x, y, w) {
+  const F = FL()
+  const t = label(parent, S.title, `${T(m)}title`, x, y, { weight: 700 })
+  const l = para(parent, S.line, `${T(m)}body`, x, y + 40, w, { color: ink(p, m, 'muted') })
+  let yy = l.frame.y + l.frame.height + 16
+  if (S.title === 'Pick your platform') {
+    let bx = x
+    LIBS.forEach((L, i) => {
+      const b = B.button(parent, p, m, 'quiet', i === 0 ? 'pressed' : 'disabled', bx, yy, L.name.replace('Prismata ', ''))
+      bx += b.w + 8
+      if (bx > x + w - 140 && i < LIBS.length - 1) { bx = x; yy += 56 }
+    })
+    return yy + 48
+  }
+  const code = para(parent, S.code, `${T(m)}body`, x + 8 + F.textEdge, yy + 8 + F.nest, w - 16 - 2 * F.textEdge, { weight: 600, name: 'Code (Manrope stand-in)' })
+  const plateH = code.frame.height + 2 * F.nest // layout: the code, 16pt above and below
+  const ch = 8 + plateH + F.nest + 48 + F.nest // the plate, then its Copy button on the Frost
+  const fr = B.materialPlate(parent, 'Frost', p, m, x, yy, w, ch)
+  const hz = B.materialPlate(parent, 'Haze raised', p, m, x + 8, yy + 8, w - 16, plateH)
+  fr.index = code.index; hz.index = code.index // both under the code
+  B.button(parent, p, m, 'neutral', 'default', x + F.nest, yy + ch - F.nest - 48, 'Copy')
+  return yy + ch
+}
+function startA(f, p, m) {
+  B.plasticGround(f, p, m, W, H)
+  header(f, p, m, 'Get started')
+  const top = pageTitle(f, p, m, 96, 120, 600, 'Get started', 'Three steps, on the web today.', 56) + 40
+  const cw = (W - 192 - 2 * 32) / 3 // layout: three steps side by side, 32pt apart
+  let bottom = 0
+  STEPS.forEach((S, i) => { bottom = Math.max(bottom, step(f, p, m, S, 96 + i * (cw + 32), top, cw)) })
+  nextRow(f, p, m, 96, bottom + 64, W - 192, false)
+}
+// What comes after the three steps: three doors, on a Frost band. Each is a link, so each is
+// Resin (interactive, R-9), with its words on the Resin.
+function nextRow(f, p, m, x, y, w, phone) {
+  const F = FL()
+  const items = Array.of(['Read the foundations', 'Materials, colour, type, depth and motion.'], ['Browse the components', 'Every component, its states and where it runs.'], ['See the platforms', 'Which library carries Prismata where.'])
+  const ih = phone ? 128 : 120, h = phone ? items.length * (ih + 8) + 2 * F.nest - 8 : ih + 2 * F.nest // layout
+  B.materialPlate(f, 'Frost', p, m, x, y, w, h)
+  const iw = phone ? w - 2 * F.nest : (w - 2 * F.nest - 2 * 8) / 3
+  items.forEach((it, i) => {
+    const ix = phone ? x + F.nest : x + F.nest + i * (iw + 8), iy = phone ? y + F.nest + i * (ih + 8) : y + F.nest
+    B.materialPlate(f, 'Resin', p, m, ix, iy, iw, ih)
+    label(f, it[0], `${T(m)}heading`, ix + F.textEdge, iy + 22, { weight: 700 })
+    para(f, it[1], `${T(m)}body`, ix + F.textEdge, iy + 56, iw - 2 * F.textEdge, { color: ink(p, m, 'muted') })
+  })
+  return y + h
+}
+function startAPhone(f, p, m) {
+  B.plasticGround(f, p, m, PW, f.frame.height)
+  let y = phoneHeader(f, p, m) + 32
+  y = pageTitle(f, p, m, PM, y, PW - 2 * PM, 'Get started', 'Three steps, on the web today.', 44) + 32
+  STEPS.forEach((S) => { y = step(f, p, m, S, PM, y, PW - 2 * PM) + 40 })
+  return nextRow(f, p, m, PM, y, PW - 2 * PM, true) + 32
+}
+
+// The footer: a Frost bar on Plastic, with the licence (3A).
+const LICENCE = 'Code is MIT. Documentation, pictures and Sketch files are CC BY 4.0: free to use, with attribution.'
+function footerA(f, p, m, phone) {
+  const Wd = phone ? PW : W, F = FL()
+  B.plasticGround(f, p, m, Wd, f.frame.height)
+  const x = phone ? 12 : 24, y = phone ? 12 : 24, w = Wd - 2 * x // layout
+  const tx = x + F.textEdge, tw = w - 2 * F.textEdge
+  if (!phone) {
+    B.materialPlate(f, 'Frost', p, m, x, y, w, 152)
+    label(f, 'Prismata', `${T(m)}heading`, tx, y + 28, { weight: 800 })
+    para(f, 'The design system of Meridian Digital.', `${T(m)}body`, tx, y + 62, 520, { color: ink(p, m, 'muted') })
+    para(f, LICENCE, `${T(m)}caption`, tx, y + 104, 720, { color: ink(p, m, 'muted') })
+    let lx = x + w - F.edge
+    Array.of('npm', 'GitHub', 'Get started', 'Platforms').forEach((n) => { const b = buttonAtRight(f, p, m, 'quiet', 'default', lx, y + 24, n); lx -= b.w + 8 })
+    return y + 152 + y
+  }
+  let yy = y + F.textEdge
+  label(f, 'Prismata', `${T(m)}heading`, tx, yy, { weight: 800 }); yy += 34
+  const a = para(f, 'The design system of Meridian Digital.', `${T(m)}body`, tx, yy, tw, { color: ink(p, m, 'muted') }); yy = a.frame.y + a.frame.height + 16
+  Array.of('Get started', 'Platforms', 'GitHub', 'npm').forEach((n) => { B.button(f, p, m, 'quiet', 'default', tx - 8, yy, n); yy += 52 })
+  const b = para(f, LICENCE, `${T(m)}caption`, tx, yy + 8, tw, { color: ink(p, m, 'muted') }); yy = b.frame.y + b.frame.height + F.textEdge
+  const fr = B.materialPlate(f, 'Frost', p, m, x, y, w, yy - y)
+  fr.index = 1 // over the ground, under the footer's content
+  return yy + y
 }
 
 // ------------------------------------------------------------ build
@@ -436,6 +675,33 @@ function onBuild(context) {
         pg[1](f, PALETTE, m)
         LOG.boards.push(`${f.name} (${h}pt)`)
       })
+    })
+    MODES.forEach((m, mi) => {
+      const f = B.frame(page, `A / Home / Tablet / ${B.cap(m)}`, W + GAP + 2 * (PW + GAP), mi * (2 * H + 2 * GAP + 2000), TW, TH)
+      homeATablet(f, PALETTE, m)
+      LOG.boards.push(f.name)
+    })
+    // The other pages (16 December): Foundations, Platforms, Get started, and the footer.
+    const pp = new sketch.Page({ name: 'A other pages', parent: doc })
+    const measured = (pg, name, x, y, fn, width, minH) => {
+      const tmp = B.frame(pp, 'measure', -9999, 0, width, 4000)
+      const h = Math.max(minH || 0, Math.ceil(fn(tmp))) // a page is at least a phone's first screen; a footer is its own height
+      tmp.remove()
+      const f = B.frame(pp, name, x, y, width, h)
+      fn(f)
+      LOG.boards.push(`${name} (${h}pt)`)
+    }
+    MODES.forEach((m, mi) => {
+      const mode = B.cap(m), y0 = mi * 5200 // layout: light above dark
+      Array.of(['Foundations', foundationsA, foundationsAPhone], ['Platforms', platformsA, platformsAPhone], ['Get started', startA, startAPhone]).forEach((pg, pi) => {
+        const x = pi * (W + PW + 2 * GAP)
+        const f = B.frame(pp, `A / ${pg[0]} / Desktop / ${mode}`, x, y0, W, H)
+        pg[1](f, PALETTE, m)
+        LOG.boards.push(f.name)
+        measured(pp, `A / ${pg[0]} / Phone / ${mode}`, x + W + GAP, y0, (fr) => pg[2](fr, PALETTE, m), PW, PH)
+      })
+      measured(pp, `A / Footer / Desktop / ${mode}`, 0, y0 + 2600, (fr) => footerA(fr, PALETTE, m, false), W)
+      measured(pp, `A / Footer / Phone / ${mode}`, W + GAP, y0 + 2600, (fr) => footerA(fr, PALETTE, m, true), PW)
     })
     // Card options (16 December): three refinements of the card, at a hero's width and a phone's.
     const op = new sketch.Page({ name: 'Card options', parent: doc })

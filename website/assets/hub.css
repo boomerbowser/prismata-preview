@@ -195,9 +195,20 @@ body { margin: 0; color: var(--pr-text); }
 .a-doc-line { margin: 16px 0 0; font-size: 17px; line-height: 1.45; color: var(--pr-muted); }
 .a-tabs { display: flex; gap: 16px; margin: 24px 0; overflow-x: auto; padding: 4px; }
 .a-tabs .pr-button { flex: none; }
-.a-states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 48px 72px; }
+/* Specimens wrap by their own width: a button fits three to a row, a group as wide as its plane. */
+.a-states { display: flex; flex-wrap: wrap; row-gap: 40px; column-gap: 32px; padding: 48px 72px; }
+.a-states > .a-state { flex: 1 1 208px; min-inline-size: max-content; }
 .a-state { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .a-state figcaption { font-size: 13px; line-height: 1.45; color: var(--pr-muted); }
+/* Model specimens (src/model/): a glyph at core's icon size, a column for the speed dial,
+   a note where a state shows nothing. Layout only; every material is core's. */
+.a-model-glyph { display: inline-flex; inline-size: 24px; block-size: 24px; }
+.a-model-glyph svg, svg.a-model-glyph { inline-size: 24px; block-size: 24px; }
+.a-model-icon { display: inline-flex; }
+.a-states .pr-button-face { white-space: nowrap; }
+.a-model-column { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.a-model-text { display: inline-flex; align-items: center; padding-inline: 16px; color: var(--pr-text); font-weight: 600; white-space: nowrap; }
+.a-model-hidden { margin: 0; min-block-size: 48px; display: flex; align-items: center; color: var(--pr-muted); }
 .a-section-title { margin: 24px 0 16px; font-size: 24px; }
 .a-availability { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(3, auto); gap: 8px 16px; }
 .a-availability-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 12px 16px 12px 24px; box-sizing: border-box; }
@@ -339,8 +350,9 @@ body { margin: 0; color: var(--pr-text); }
   .a-topics, .a-platforms, .a-steps, .a-next { grid-template-columns: minmax(0, 1fr); }
   .a-topic { min-height: 280px; }
   .a-platform .pr-button, .a-code .pr-button { align-self: stretch; margin-inline: 8px; }
-  .a-states { grid-template-columns: minmax(0, 1fr); padding: 16px 24px; gap: 8px; }
-  .a-state { flex-direction: row; align-items: center; gap: 32px; min-height: 72px; }
+  .a-states { padding: 16px 24px; gap: 8px; }
+  .a-states > .a-state { flex-basis: 100%; min-inline-size: 0; }
+  .a-state { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 32px; row-gap: 12px; min-height: 72px; }
   .a-availability { padding: 16px 8px; }
   .a-availability-row { flex-direction: column; align-items: stretch; padding: 16px 16px 16px 24px; }
   .a-availability-row .pr-button { width: 100%; }

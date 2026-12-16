@@ -82,7 +82,9 @@ export const DESCRIPTION = 'Prismata, the design system for Meridian Digital pro
 export const rootOf = (path) => '../'.repeat(path.split('/').length - 1);
 
 export function sectionOf(path) {
-  return SECTIONS.find((section) => section.pages.some((page) => page.path === path)) || null;
+  const listed = SECTIONS.find((section) => section.pages.some((page) => page.path === path));
+  // every component page is in Components, listed in the rail or not (the model's pages, 3B)
+  return listed || (path.startsWith('components/') ? SECTIONS.find((section) => section.key === 'components') : null);
 }
 
 /** Every sectioned page in reading order, for previous and next. */

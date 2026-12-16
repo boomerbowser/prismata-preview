@@ -272,22 +272,32 @@ await write({
   },
 });
 
-/* The component pages. The approved board draws Button; which other
-   components get a page is put to Meridian (the 284 in the record). */
+/* The component pages: one for every component core's component model covers (3B; 5A,
+   Meridian, 16 December 2026), its specimens rendered from the model in every state. The
+   approved board drew Button; the other pages are that board with their own component. */
 {
   const catalogue = json('node_modules/@prismata/core/tokens/catalogue.json');
   const byId = Object.fromEntries(catalogue.categories.flatMap((category) => category.components).map((c) => [c.id, c]));
-  for (const [id, line] of [['button', 'Starts an action. It rests raised, swells when you hover and dips when you press.']]) {
-    const component = byId[id];
-    if (!component) throw new Error(`${id} is not in the installed catalogue`);
-    await write({
-      title: component.name,
-      entry: 'src/entry-doc.js',
-      page: {
-        path: `components/${id}.html`, kind: 'component', layout: 'doc', skip: `Skip to ${component.name}`, version: VERSION,
-        footerLink: ['docs/catalogue.html', 'The catalogue'], data: { component, line, libraries },
-      },
-    });
+  const MODEL = 'node_modules/@prismata/core/tokens/components';
+  const index = json(MODEL, 'index.json');
+  const patterns = json(MODEL, 'patterns.json').patterns;
+  /* core's icons the specimens draw (src/model/web-map.mjs, GLYPHS), inlined so they take the ink */
+  const icons = Object.fromEntries(['plus', 'x', 'copy'].map((n) => [n, readFileSync(at('node_modules/@prismata/core/assets/icons', `${n}.svg`), 'utf8').replace('<svg ', '<svg aria-hidden="true" focusable="false" ')]));
+  const LINES = { button: 'Starts an action. It rests raised, swells when you hover and dips when you press.' };
+  for (const category of index.categories) {
+    for (const model of json(MODEL, category.file).components) {
+      const component = byId[model.id];
+      if (!component) throw new Error(`${model.id} is not in the installed catalogue`);
+      await write({
+        title: component.name,
+        entry: 'src/entry-doc.js',
+        page: {
+          path: `components/${model.id}.html`, kind: 'component', layout: 'doc', skip: `Skip to ${component.name}`, version: VERSION,
+          footerLink: ['docs/catalogue.html', 'The catalogue'],
+          data: { component, line: LINES[model.id] || component.summary || component.anatomy, libraries, model, patterns, icons, base: '../' },
+        },
+      });
+    }
   }
 }
 

@@ -5,16 +5,20 @@
    Availability (4A): one raised Haze row per library on Frost, with a link
    to its documentation or a disabled "Coming soon".
 
-   The board draws the Overview tab. The other three tabs read the installed
-   catalogue's entry for the component (anatomy, states and semantics), so
-   they say only what Prismata publishes. */
+   The board draws the Overview tab. Its specimens are live and rendered from
+   the component model core publishes (5A, Meridian, 16 December 2026): every
+   state of the record's state map, each held as its family draws it. The other
+   three tabs read the installed catalogue's entry for the component (anatomy,
+   states and semantics), so they say only what Prismata publishes. */
 import { ref } from 'vue';
 import { usePage } from '../composables/page.js';
+import ModelSpecimen from '../model/ModelSpecimen.vue';
 
 const { data } = usePage();
-const { component, libraries } = data;
+const { component, libraries, model, patterns, icons, base } = data;
 const TABS = [['overview', 'Overview'], ['anatomy', 'Anatomy'], ['states', 'States'], ['accessibility', 'Accessibility']];
-const SPECIMENS = [['rest', 'At rest'], ['convex', 'Hovered: convex'], ['dipped', 'Pressed: concave']];
+const FAMILY = { rest: 'at rest', convex: 'convex', dipped: 'dipped', focus: 'focus ring', quiet: 'quiet', held: 'held', signal: 'signal', content: 'content', lift: 'lifted', raised: 'raised' };
+const STATES = Object.entries(model.states).map(([state, s]) => [state, `${state[0].toUpperCase() + state.slice(1)}: ${FAMILY[s.family] || s.family}`]);
 const open = ref('overview');
 
 /* Tabs: arrows move between them, Home and End go to the ends. */
@@ -44,9 +48,9 @@ function onTabKey(event) {
   </div>
 
   <section id="panel-overview" class="a-tab-panel" role="tabpanel" aria-labelledby="tab-overview" :hidden="open !== 'overview'">
-    <div class="a-states pr-frost" aria-label="The button in its states" role="group">
-      <figure v-for="[state, caption] in SPECIMENS" :key="state" class="a-state">
-        <button class="pr-button primary" type="button" tabindex="-1" aria-hidden="true" :data-prismata-state="state === 'rest' ? undefined : state" inert><span class="pr-button-face">Publish</span></button>
+    <div class="a-states pr-frost" :aria-label="`The ${component.name.toLowerCase()} in its states`" role="group">
+      <figure v-for="[state, caption] in STATES" :key="state" class="a-state" :data-model-state="state">
+        <ModelSpecimen :component="model" :patterns="patterns" :state="state" :icons="icons" :base="base" />
         <figcaption>{{ caption }}</figcaption>
       </figure>
     </div>

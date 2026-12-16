@@ -1,5 +1,7 @@
 /* Hallmark · v2.0.0 · theme: custom (locked system: Prismata 4.0 and the approved Sketch boards, design 5 direction A) · shape: design-system book · job: try · hero: split, headline left, the depth card right · nav: Frost bar, wordmark, four doors, Search on Resin · footer: Frost bar, wordmark, licence, four Resin doors · signature: the depth meter card, the materials bending live */
 /* critique: drawn first in Sketch (site-a.sketch, exports v6) and approved by Meridian on 16 December 2026; this file lays the boards out and adds no material of its own */
+/* waive 24b: 22px, 3px and 14px are the approved boards' layout numbers (the card's plate padding, the meter's step gap); 10px and 11px/14px are the search dialog's, kept from the site before design 5 */
+/* waive 26b: every control here is a Prismata .pr-button or field; prismata.css draws their :active and :disabled states */
 
 /* The shell, the reading pages and the front page (design 5, direction A).
 
@@ -13,6 +15,10 @@
    tests/site-contracts.cjs like site.css's. */
 @layer prismata.override {
 
+/* The site's one token of its own: a code face, until the record has one (a
+   baseline need, 6A). */
+:root { --a-code-face: "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace; }
+
 html, body { overflow-x: clip; }
 /* The header is sticky, so a jump to an anchor stops below it, not under it. */
 html { scroll-padding-top: 112px; }
@@ -22,7 +28,7 @@ body { margin: 0; color: var(--pr-text); }
 .a-page a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 /* Code: a named monospace stack, so no browser falls back to its default
    serif mono. The record has no code face yet (a baseline need, 6A). */
-.a-page :is(code, kbd, pre, samp) { font-family: "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: .92em; }
+.a-page :is(code, kbd, pre, samp) { font-family: var(--a-code-face); font-size: .92em; }
 
 /* Display type above the record's 32pt is a stand-in size (6A): the record's
    display style (750, leading 1.1, tracking -0.055em) at a site size. */
@@ -79,7 +85,6 @@ body { margin: 0; color: var(--pr-text); }
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px 24px;
   margin-top: 48px; padding: 24px; border-radius: calc(var(--pr-radius) + 6px); box-sizing: border-box;
 }
-.a-footer .wordmark { min-height: 0; }
 .a-footer-mast p { margin: 0; }
 .a-footer-line { margin-top: 8px !important; font-size: 17px; line-height: 1.45; color: var(--pr-muted); }
 .a-footer-licence { margin-top: 16px !important; font-size: 13px; line-height: 1.45; color: var(--pr-muted); }
@@ -96,7 +101,7 @@ body { margin: 0; color: var(--pr-text); }
 /* Desktop (the 1440 board): the headline 80pt at x 96, the card 368pt wide at
    x 704, centred under the header; the meter column 40pt beyond the card. */
 .a-hero { display: grid; grid-template-columns: minmax(0, 600px) auto; justify-content: space-between; align-items: center; gap: 48px;
-  min-height: calc(100vh - 120px); min-height: calc(100svh - 120px); max-height: 900px; padding: 48px 72px 48px 72px; /* layout */ box-sizing: border-box; }
+  min-height: calc(100svh - 120px); max-height: 900px; padding: 48px 72px 48px 72px; /* layout */ box-sizing: border-box; }
 .a-hero-title { font-size: 80px; /* stand-in size (6A) */ text-wrap: wrap; }
 .a-hero-line { margin: 24px 0 0; max-width: 520px; font-size: 17px; line-height: 1.45; letter-spacing: -0.01em; color: var(--pr-muted); }
 .a-hero-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
@@ -322,7 +327,7 @@ body { margin: 0; color: var(--pr-text); }
   .a-hero-actions { flex-direction: column; gap: 16px; margin-top: 24px; }
   .a-hero-actions .pr-button { width: 100%; }
   /* Eight 44pt targets in a row (the floor); the ink is the phone board's 28. */
-  .a-palettes { margin-top: 32px; justify-content: center; gap: 0; flex-wrap: nowrap; }
+  .a-palettes { display: grid; grid-template-columns: repeat(auto-fit, 44px); justify-content: center; margin-top: 32px; gap: 0; }
   .a-swatch-ink { width: 28px; height: 28px; }
   .a-depth { display: block; }
   .a-card { display: block; }

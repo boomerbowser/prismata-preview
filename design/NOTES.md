@@ -1,6 +1,6 @@
 # Design 5: the Prismata Design System website (notes)
 
-**Stage: mockup** (layout, hierarchy, content, flow; light and dark). Values from the Sketch
+**Stage: mockup** (layout, hierarchy, content, flow; light and dark). **Direction A chosen (16 December, REVIEW.md); A refined in `site-a.sketch` (exports/v4, desktop 1440 and phone 390 at 2x).** The three-direction pass stays as history in `site-directions.sketch` and `exports/v3`. Values from the Sketch
 baseline record (`core/baseline/record/seed.json`), drawn by the baseline builder's own recipes,
 which `Site.sketchplugin` loads rather than copies. Requirements: `docs/requirements.md`.
 Study: `design/research.md`.
@@ -60,3 +60,21 @@ it: A's object as the Foundations > Materials opener, C's keyed specimen on ever
   stand-in size.
 - **A site header and footer.** No board in the baseline draws one; drawn as Frost bars (static
   frames on Plastic, R-9, R-10), labelled stand-ins.
+
+## A, refined (16 December)
+
+- **The example:** one Frost card whose depth says what each part is for (R-32, elevation
+  carries priority): read on raised Haze, enter in a dipped Haze well inside a Resin shell at
+  R-50's rim, act on Resin buttons, convex on hover and concave when pressed. Each layer carries
+  a Stone label naming its material and its effect. One column, so the same card is the desktop
+  hero's object and, under the headline, the phone's.
+- **Responsive (Meridian's tenet):** every page is drawn at 1440 and at a 390pt phone. On a
+  phone the header is the wordmark and a Menu button, actions are full width, the palette
+  picker takes 28pt swatches, the component tabs scroll sideways, and Availability stacks each
+  library's name, line and full-width button. The phone's first 844pt shows the headline, the
+  sentence and Get started.
+- **Measured** (`tools/measure-spacing.py`, every text to the smallest surface holding it): no
+  text closer than 8pt to its surface's edge on any board (the small-element floor; Stone labels
+  and the rail row were raised to it).
+- **Not yet:** the dark edge read from the file shape by shape, other pages (Foundations,
+  Platforms, Get started), the footer with the licence, and tablet width.

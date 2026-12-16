@@ -221,7 +221,8 @@ await write({
 const libraries = LIBRARIES.map((lib) => {
   const entry = registry.find((item) => item.framework === lib.framework);
   if (!entry) throw new Error(`${lib.framework} is not in @prismata/core's tokens/libraries.json`);
-  const status = entry.status === 'built' ? (entry.stage ? entry.stage[0].toUpperCase() + entry.stage.slice(1) : 'Built') : 'Planned';
+  const status = entry.status === 'built' ? (entry.stage ? entry.stage[0].toUpperCase() + entry.stage.slice(1) : 'Built')
+    : entry.status === 'in-development' ? 'In development' : 'Planned';
   return { ...lib, status, short: lib.name.replace('Prismata ', '') };
 });
 /* A link to a chapter's section by its heading; a heading that has moved

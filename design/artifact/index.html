@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismata site: three directions</title>
+<meta name="claude:search" content="A companion page for the redesign of the Prismata Design System website: three design directions drawn in Sketch, each shown as its home page and a component page, in light and dark. The reader compares the directions, reads the recommendation and picks one. It is a review sheet of exported mock-ups with notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;750;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0c1513);--ink:light-dark(#10201c,#e6f1ee);--muted:light-dark(#4c5f5a,#9db3ad);--line:light-dark(#d5e1de,#22332f);--accent:light-dark(#19846d,#3ccfae);--card:light-dark(#ffffff,#13211e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:0 0 16px}
+h2{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+h3{font-size:18px;margin:24px 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted);max-width:62ch}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin:28px 0 48px}
+.rec strong{color:var(--accent)}
+section{margin:56px 0;padding-top:24px;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+figure{margin:0}
+img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.meta{color:var(--muted);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:750}
+ul{padding-left:20px;max-width:75ch}
+li{margin:4px 0}
+.scroll{overflow-x:auto}
+@media(max-width:720px){.pair{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The Prismata site: three directions</h1>
+<p class="lead">Design 5, mockup stage. Each direction shows the home page's first screen and a component page (Button) with its Availability block, in light and dark, at 1440 by 900. Drawn in Sketch from the baseline record; these are its exports.</p>
+
+<div class="rec">
+<p><strong>Recommendation: B, Made of glass.</strong> Its pages are made of the material they document: the home is a working product of Prismata surfaces that you re-palette, re-overlay and re-light from a bar beneath it. Material, Fluent and Spectrum render their material as a picture; Prismata can render it live. A's stacked-materials object would open Foundations &gt; Materials, and C's keyed 4x specimen would open every component's Anatomy tab.</p>
+<p class="meta">Pick one (or say what to take from each). The next pass refines the one you pick across the remaining pages: Foundations, Platforms, Get started, the footer with the licence, and phone sizes.</p>
+</div>
+
+<section id="a">
+<h2>A · The prism</h2>
+<p>Dark-first, low density. Prismata's materials stacked as one object, the way Fluent and Spectrum render theirs, but live: one pane pressed in, one swelling on hover. Shown in Graphite.</p>
+<p class="meta">Tradeoff: the most memorable first screen, but dark-first undersells light mode, and the object is the heaviest thing to render.</p>
+<div class="pair"><figure><img src="img/a-home-dark.png" alt="Direction A home, dark"><figcaption>Home, dark</figcaption></figure><figure><img src="img/a-home-light.png" alt="Direction A home, light"><figcaption>Home, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/a-button-dark.png" alt="Direction A Button page, dark"><figcaption>Button page, dark</figcaption></figure><figure><img src="img/a-button-light.png" alt="Direction A Button page, light"><figcaption>Button page, light</figcaption></figure></div>
+</section>
+
+<section id="b">
+<h2>B · Made of glass (recommended)</h2>
+<p>Light-first, medium density. A working product (a side panel, cards, a dialog over Glimmer) made of Prismata surfaces, with a Resin bar to change the palette, the overlay and the atmosphere. Component pages show the component where it lives, with its controls beside it. Shown in Harbor.</p>
+<p class="meta">Tradeoff: the most proof that Prismata works, but the busiest. It must stay a product scene, or it slides toward a component-library showcase.</p>
+<div class="pair"><figure><img src="img/b-home-light.png" alt="Direction B home, light"><figcaption>Home, light</figcaption></figure><figure><img src="img/b-home-dark.png" alt="Direction B home, dark"><figcaption>Home, dark</figcaption></figure></div>
+<div class="pair"><figure><img src="img/b-button-light.png" alt="Direction B Button page, light"><figcaption>Button page, light</figcaption></figure><figure><img src="img/b-button-dark.png" alt="Direction B Button page, dark"><figcaption>Button page, dark</figcaption></figure></div>
+</section>
+
+<section id="c">
+<h2>C · The specimen</h2>
+<p>Editorial, low density. Huge type, a hairline grid, and one specimen a screen at large scale: the record's own button scaled four times, its lit edge, face, shade and rim keyed. Shown in Ember.</p>
+<p class="meta">Tradeoff: the calmest and most "design system", but the least instant wow, and it leans on large specimens being drawn perfectly.</p>
+<div class="pair"><figure><img src="img/c-home-light.png" alt="Direction C home, light"><figcaption>Home, light</figcaption></figure><figure><img src="img/c-home-dark.png" alt="Direction C home, dark"><figcaption>Home, dark</figcaption></figure></div>
+<div class="pair"><figure><img src="img/c-button-light.png" alt="Direction C Button page, light"><figcaption>Button page, light</figcaption></figure><figure><img src="img/c-button-dark.png" alt="Direction C Button page, dark"><figcaption>Button page, dark</figcaption></figure></div>
+</section>
+
+<section id="notes">
+<h2>What every direction keeps</h2>
+<ul>
+<li>Reads as a design system's site: doors (Foundations, Components, Platforms, Get started), never a list of components on the first screen; pictures and live material before values.</li>
+<li>4A: every component page has an Availability block, one row per library with a link button to its own docs, or Coming soon.</li>
+<li>3A: the footer will say code is MIT and documentation, pictures and Sketch files are CC BY 4.0.</li>
+<li>Prismata as drawn: materials framed per R-9 and R-10, buttons dipped when pressed and convex on hover, the dialog a Resin frame over Glimmer.</li>
+</ul>
+<h3>Claude's calls (override any)</h3>
+<ul>
+<li>Resting palettes: A Graphite, B Harbor, C Ember, so you see three; none rests on violet, as the design skills ask. All eight stay one click away and Prism remains Prismata's default.</li>
+<li>Library statuses are my reading today: React alpha, Rust in development, SwiftUI, Compose and Native planned. Docs addresses are filled in at build.</li>
+</ul>
+<h3>Not yet in the baseline (stand-ins)</h3>
+<ul>
+<li>Display type above 32pt (the record's scale stops there): drawn at the record's display weight and tracking.</li>
+<li>A site header: drawn as a Frost bar; the scaled 4x button in C is Sketch's scaling of the record's button.</li>
+</ul>
+<h3>Checked</h3>
+<p class="meta">Every board looked at in light and dark at 1x; overlaps and edges fixed over three passes. Not yet done at mockup stage: a scripted spacing measurement against the floors, 2x detail reads of the dark edges, and phone sizes.</p>
+</section>
+</main>
+</body>
+</html>

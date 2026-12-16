@@ -23,7 +23,8 @@
     "verify:floor": "node tools/verify-frames.mjs --no-webgl",
     "verify:visual:ci": "node tools/verify-frames.mjs --baselines validation/baselines-ci --keep validation/failed-frames",
     "verify:scroll:device": "node tools/verify-scroll-device.mjs",
-    "measure:spacing": "node tools/measure-spacing.mjs"
+    "measure:spacing": "node tools/measure-spacing.mjs",
+    "verify:specimens": "node tools/verify-specimens.mjs"
   },
   "dependencies": {
     "@prismata/core": "^3.2.2"

@@ -10,3 +10,10 @@
 - Responsive design, as one of the pillars of accessible software, is to be one of Prismata's
   core tenets (platform-only software excepted). For this site it applies now; carrying it into
   core's principles is put to Meridian as a question, not assumed.
+
+## 16 December 2026: the card (in answer to "Draw A's remaining pages next, or revise the card first?")
+
+> Revise the card first
+
+- No change was named, so the card is redrawn as options side by side, each a refinement of the
+  same card (it was liked), with a recommendation.

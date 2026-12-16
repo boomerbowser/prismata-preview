@@ -1,0 +1,9 @@
+{
+  "name": "Prismata Site Directions",
+  "identifier": "digital.meridian.prismata.site-directions",
+  "version": "0.1.0",
+  "compatibleVersion": "2026",
+  "description": "Builds design/site-directions.sketch: design 5's three directions, from the baseline record.",
+  "commands": [{ "name": "Build", "identifier": "build", "script": "build.js", "handler": "onBuild" }],
+  "menu": { "items": ["build"] }
+}

@@ -49,6 +49,21 @@ Rulings from the same document that govern how this design is made:
   design system website; (6) the React documentation website. The websites'
   Sketch work can run beside 2 to 4."
 
+## 16 December 2026: answers to the questions of 15 December
+
+> 1A, 2A: use /hallmark:hallmark /taste-skill:design-taste-frontend /anti-ui-slop after your research when designing the site to make sure the site is beautiful, innovative, and unique, 3A, 4A with link buttons to the other component library's docs sites (and a coming soon button for those that don't have a link yet), 5B as much of the hero chip fix will be addressed naturally when we have a separate agent update Prismata React, 6A, 7A
+
+What each letter chose (the questions are in `questions/2026-12-15-open-questions.md`):
+- **1A:** these are all the requirements; study the reference sites and draw the
+  directions in Sketch now. After the research, design with the Hallmark, taste-skill
+  and anti-ui-slop skills, so the site is "beautiful, innovative, and unique".
+- **2A:** the redesign replaces the in-place 4.0 upgrade; the 4.0 content (overlays,
+  palettes, states, atmosphere) is built once, into the new site.
+- **3A:** code MIT; documentation, pictures and Sketch files CC BY 4.0 (attribution).
+- **4A:** every platform: each page shows the design once, then how each platform
+  carries it, with link buttons to each platform library's own docs site, and a
+  "coming soon" button where a library has no site yet.
+
 ## Standing rules that apply (from Continuity)
 
 - Sketch first: every design step is built in Sketch; web pages and Artifacts

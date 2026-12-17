@@ -7,7 +7,7 @@
  * data-subpart), so tools/verify-specimens.mjs can
  * compare the page with the model. */
 import { h } from 'vue';
-import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, NATIVE, content, showsPlaceholder } from './web-map.mjs';
+import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, NATIVE, DRAWN_AS, METER, shareOf, content, showsPlaceholder } from './web-map.mjs';
 
 export default {
   name: 'ModelSpecimen',
@@ -58,8 +58,9 @@ export default {
         class: ['pr-button', VARIANT_CLASS[inst.variant || pat.defaultVariant], labelled ? '' : 'icon-only'].filter(Boolean).join(' '),
         'data-part': inst.name, tabindex: '-1', inert: '',
         'data-prismata-state': held || undefined, 'data-prismata-signal': signalFor(inst.name) || undefined,
-        'aria-label': labelled ? undefined : (content(C.id, 'name', st) || C.name),
-        style: inst.layout && inst.layout.height ? { minHeight: inst.layout.height + 'px', minWidth: labelled ? undefined : inst.layout.height + 'px' } : undefined,
+        'aria-label': labelled ? undefined : (content(C.id, inst.name + ' name', st) || content(C.id, 'name', st) || C.name),
+        // a control drawn at the smallest target (geometry.height: control.minTarget) is that tall
+        style: inst.geometry && inst.geometry.height === 'control.minTarget' ? { blockSize: '44px', minHeight: '44px', paddingBlock: 0, ...(labelled ? {} : { inlineSize: '44px', minWidth: '44px', paddingInline: 0 }) } : inst.layout && inst.layout.height ? { minHeight: inst.layout.height + 'px', minWidth: labelled ? undefined : inst.layout.height + 'px' } : undefined,
       }, extra || {});
       // held: core's loading ring, first in the button, with aria-busy (components.md)
       if (held === 'held') { attrs['aria-busy'] = 'true'; return h(ROLE.action.element, attrs, [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' }), h('span', { class: 'pr-button-face' }, kids)]); }
@@ -86,6 +87,30 @@ export default {
       }
       for (const p of live) walk(p.parts);
     })(C.parts);
+    // Parts core draws as one element (web-map DRAWN_AS): the element stands at the first, carries
+    // the others, and holds the siblings that stand inside it.
+    const merged = new Map();
+    (function walk(ps) {
+      const live = (ps || []).filter(on);
+      for (const rule of DRAWN_AS[C.id] || []) {
+        const p = live.find((q) => rule.at.includes(q.name)); if (!p) continue;
+        const own = subtree(p, []), carried = own.concat(live.filter((q) => q !== p)).filter((q) => rule.with.includes(q.name));
+        const held = live.filter((q) => (rule.holds || []).includes(q.name));
+        merged.set(p, { rule, carried, held }); carried.concat(held).forEach((q) => skip.add(q));
+      }
+      for (const p of live) walk(p.parts);
+    })(C.parts);
+    function oneElement(p, { rule, carried, held }) {
+      const names = [p.name].concat(carried.map((q) => q.name)), sig = names.map((n) => (changes[n] || {}).signal).find(Boolean);
+      const share = rule.role === 'progressbar' ? shareOf(st) : null;
+      const attrs = { class: rule.cls, 'data-part': names.join(' + '), 'data-prismata-state': heldFor(p.name, false) || undefined, 'data-prismata-signal': sig || undefined };
+      if (rule.role) { attrs.role = rule.role; attrs['aria-label'] = content(C.id, 'name', st) || C.name; } else attrs['aria-hidden'] = 'true';
+      if (share != null) { attrs['aria-valuenow'] = share; attrs['aria-valuemin'] = 0; attrs['aria-valuemax'] = 100; attrs.style = { '--pr-progress-value': share + '%' }; }
+      held.forEach((q) => skip.delete(q));
+      const inside = held.flatMap(draw).concat(p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
+      held.forEach((q) => skip.add(q));
+      return h('div', attrs, inside.filter(Boolean));
+    }
     // A holder draws the faces it begins with (a raised option, a dipped cell, a tag's Haze)
     const FACE = { 'Haze raised': { cls: 'pr-haze raised' }, 'Haze dipped': { cls: 'pr-haze dipped', held: 'dipped' }, Dipped: { held: 'dipped' }, 'Selected tint': { held: 'selected' }, Haze: { cls: 'pr-haze' } };
     function leadingFaces(p) {
@@ -152,6 +177,7 @@ export default {
     }
     function one(p, k) {
       if (anchors.has(p)) return native(p, anchors.get(p));
+      if (merged.has(p)) return oneElement(p, merged.get(p));
       const faces = p.parts && !p.pattern && p.kind !== 'frame' ? leadingFaces(p) : [];
       faces.forEach((q) => skip.add(q));
       let held = heldFor(p.name, false);
@@ -160,6 +186,11 @@ export default {
       for (const x of extra) if (x.held && !held) held = x.held;
       const place = (PLACE[C.id] || {})[p.name], cls = extra.map((x) => x.cls).filter(Boolean).join(' ');
       const base = { 'data-part': [p.name].concat(faces.map((q) => q.name)).join(' + '), 'data-place': place, 'data-prismata-state': held || undefined, 'data-prismata-signal': (changes[p.name] || {}).signal || undefined, 'data-at': (changes[p.name] || {}).at || undefined };
+      // a tour's target and the ring around it: the ring is placed on the target (core's .pr-target-highlight)
+      if (p.name === 'Target' && p.pattern && C.parts.some((q) => q.name === 'Highlight')) {
+        const hl = C.parts.find((q) => q.name === 'Highlight'); skip.add(hl);
+        return h('span', { class: 'a-model-target' }, [button(p, false), h('span', { class: 'pr-target-highlight', 'data-part': hl.name, 'aria-hidden': 'true' })]);
+      }
       if (p.pattern) return button(p, false);
       if (p.standIn === 'scene') {
         const s = STAND_IN.scene;
@@ -173,13 +204,18 @@ export default {
           const fc = p.surface === 'resin' ? 'pr-resin panel' : FRAME_CLASS[p.surface] || 'pr-frost';
           return h('div', Object.assign({ class: `${fc} a-model-frame${cells} ${cls}`.trim() }, base), kidsOf(p).filter(Boolean));
         }
-        case 'pad': return h('div', Object.assign({ class: 'pr-haze a-model-fill' + (p.form === 'raised' ? ' raised' : '') }, base), kidsOf(p));
+        // a dialog's Haze is core's own reading surface, which keeps the dialog from drawing a second one
+        case 'pad': if ((parent.get(p) || {}).surface === 'dialog') return h('div', Object.assign({ class: 'pr-dialog-reading a-model-fill' }, base), kidsOf(p));
+          return h('div', Object.assign({ class: 'pr-haze a-model-fill' + (p.form === 'raised' ? ' raised' : '') }, base), kidsOf(p));
         case 'label':
           // a held file row: core's ring before the name (build.js fileRow)
           if (p.name === 'Name' && HELD[family] === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
           return h(p.type === 'label' ? 'strong' : 'span', Object.assign({ class: ['a-model-label'].concat(((n) => (n === 'item' ? [] : ['a-model-' + n]))((p.drawnAs || p.name).toLowerCase().replace(/[^a-z]+/g, '-'))).join(' ') }, base), words(p, k));
         case 'symbol': return h('span', Object.assign({ class: 'a-model-icon' }, base), [glyph(content(C.id, p.name, st) ?? p.drawnAs)]);
         case 'mark':
+          if (p.name === 'Unread mark') return h('span', Object.assign({ class: 'pr-unread-mark', role: 'img', 'aria-label': 'Unread' }, base));
+          if (p.drawnAs === 'Bone') return h('span', Object.assign({ class: 'pr-skeleton-item a-model-bone', 'aria-hidden': 'true' }, base));
+          if (METER[p.name] && C.id === 'meter-group') return h('span', Object.assign({ class: 'pr-meter-segment', style: { '--pr-meter-value': METER[p.name] + '%' } }, base));
           if (p.drawnAs === 'Mark / star') {
             // as build.js ratingCell draws it: the first n filled in the primary, a half star after
             // them when partial or read only, the hover face or the dipped patch under the fourth
@@ -217,6 +253,7 @@ export default {
           return h('span', Object.assign({}, base, { class: `${kind} ${cls}`.trim(), 'aria-busy': whole === 'held' ? 'true' : undefined, 'data-prismata-state': base['data-prismata-state'] || (whole === 'signal' ? undefined : whole), 'data-prismata-signal': sig || undefined }), kids);
         }
         case 'well': {
+          if (p.name === 'Symbol well') return h('span', Object.assign({ class: 'pr-symbol-well' }, base), kidsOf(p).filter(Boolean));
           // held: core's loading ring first (components.md); a signal marks the well's edge
           const sig = (changes[p.name] || {}).signal, ring = HELD[family] === 'held' ? [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' })] : [];
           return h('div', Object.assign({ class: `pr-well a-model-well a-model-${C.id}-well`, 'aria-busy': ring.length ? 'true' : undefined, 'data-prismata-signal': sig || undefined }, base), ring.concat(kidsOf(p).filter(Boolean)));
@@ -260,8 +297,9 @@ export default {
       }
       // a column of instances (the speed dial)
       if (parts.every((p) => p.pattern)) return h('div', { class: 'a-model-column', 'data-part': '(column)' }, parts.map((p) => button(p, !p.when)));
+      const signal = Object.values(changes).map((x) => x.signal).find(Boolean);
       // anything else, laid out as the model says: layered over the first part, or in a column
-      return h('div', { class: `a-model-${C.layout.direction}`, 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, 'data-empty': showsPlaceholder(C.id, st) ? '' : undefined, 'data-quiet': HELD[family] === 'quiet' && !Object.values(changes).some((x) => x.family === 'quiet') ? '' : undefined, role: (ROLE[C.role] || {}).attrs?.role, 'aria-label': content(C.id, 'name', st) || C.name }, parts.flatMap(draw).filter(Boolean));
+      return h('div', { class: [`a-model-${C.layout.direction}`, C.id === 'skeleton' && st === 'loading' ? 'pr-skeleton' : ''].filter(Boolean).join(' '), style: C.role === 'status' && signal ? { '--a-signal-ink': `var(--pr-${signal}-ink)` } : undefined, 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, 'data-empty': showsPlaceholder(C.id, st) ? '' : undefined, 'data-quiet': HELD[family] === 'quiet' && !Object.values(changes).some((x) => x.family === 'quiet') ? '' : undefined, role: (ROLE[C.role] || {}).attrs?.role, 'aria-label': content(C.id, 'name', st) || C.name }, parts.flatMap(draw).filter(Boolean));
     };
   },
 };

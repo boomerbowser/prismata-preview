@@ -7,7 +7,7 @@
  * data-subpart), so tools/verify-specimens.mjs can
  * compare the page with the model. */
 import { h } from 'vue';
-import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, content } from './web-map.mjs';
+import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, NATIVE, content, showsPlaceholder } from './web-map.mjs';
 
 export default {
   name: 'ModelSpecimen',
@@ -27,14 +27,15 @@ export default {
     const glyph = (name) => {
       const g = GLYPHS[name];
       if (!g) return null;
+      if (g.path) return h('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 24 24', class: 'a-model-glyph', fill: g.fill ? 'currentColor' : 'none', stroke: g.fill ? 'none' : 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [h('path', { d: g.path })]);
       if (g.sprite) return h('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 24 24', class: 'a-model-glyph' }, [h('use', { href: `${props.base}vendor/@prismata/core/assets/icons.svg#${g.sprite}` })]);
       return h('span', { 'aria-hidden': 'true', class: 'a-model-glyph', innerHTML: props.icons[g.file] });
     };
     // the state a part is held in: its own change, else the component's family
     const heldFor = (partName, whole) => {
       const ch = changes[partName];
+      if (ch && ch.tint === 'selected') return 'selected'; // dipped with R-31's tint: core's selected
       if (ch && ch.family) return HELD[ch.family];
-      if (ch && ch.tint === 'selected') return 'selected';
       if (ch && ch.signal) return 'signal';
       return whole ? HELD[family] : null;
     };
@@ -48,7 +49,7 @@ export default {
         if (!p.optional) continue;
         if (!withOn(inst, p.name)) continue;
         const v = content(C.id, inst.name === 'Button' ? p.name : inst.name, st);
-        if (p.kind === 'symbol') kids.push(h('span', { 'data-subpart': p.name, class: 'a-model-icon' }, [glyph(inst.name === 'Button' ? v : (content(C.id, inst.name, st)))]));
+        if (p.kind === 'symbol') kids.push(h('span', { 'data-subpart': p.name, class: 'a-model-icon' }, [glyph(inst.name === 'Button' ? v : (content(C.id, inst.name + ' icon', st) ?? content(C.id, inst.name, st)))]));
         if (p.kind === 'label') kids.push(h('span', { 'data-subpart': p.name }, inst.name === 'Button' ? v : content(C.id, inst.name, st)));
       }
       const labelled = kids.some((k) => k.props['data-subpart'] === 'Label');
@@ -70,30 +71,165 @@ export default {
     (function walk(ps, up) { for (const q of ps || []) { parent.set(q, up); walk(q.parts, q); } })(C.parts, null);
     const parentOf = (p) => (parent.get(p) || {}).name;
     const kidsOf = (p) => (p.parts || []).filter(on).flatMap(draw);
+
+    // Native controls (web-map NATIVE): the part a control stands at, and the parts it draws
+    // with it. A part another element draws is not drawn again.
+    const anchors = new Map(), skip = new Set();
+    const subtree = (p, out) => { for (const q of (p.parts || []).filter(on)) { const n = typeof q.repeats === 'number' ? q.repeats : 1; for (let k = 0; k < n; k++) out.push(q); subtree(q, out); } return out; };
+    (function walk(ps) {
+      const live = (ps || []).filter(on);
+      for (const rule of NATIVE[C.id] || []) {
+        if (rule.whole) { for (const p of live) if (p.name === rule.at) { const c = subtree(p, []); anchors.set(p, { rule, carried: c }); c.forEach((q) => skip.add(q)); } continue; }
+        const names = [rule.at].concat(rule.with || []), group = live.filter((p) => names.includes(p.name));
+        if (!group.some((p) => p.name === rule.at || p.name === 'Flat well')) continue;
+        anchors.set(group[0], { rule, carried: group.slice(1) }); group.slice(1).forEach((q) => skip.add(q));
+      }
+      for (const p of live) walk(p.parts);
+    })(C.parts);
+    // A holder draws the faces it begins with (a raised option, a dipped cell, a tag's Haze)
+    const FACE = { 'Haze raised': { cls: 'pr-haze raised' }, 'Haze dipped': { cls: 'pr-haze dipped', held: 'dipped' }, Dipped: { held: 'dipped' }, 'Selected tint': { held: 'selected' }, Haze: { cls: 'pr-haze' } };
+    function leadingFaces(p) {
+      const out = [];
+      for (const q of (p.parts || []).filter(on)) { if (q.kind !== 'face' || anchors.has(q)) break; out.push(q); }
+      return out;
+    }
+    const num = (n) => { const m = / (\d+)$/.exec(n || ''); return m ? +m[1] - 1 : 0; };
+    const base = (n) => (n || '').replace(/ \d+$/, '');
+    function words(p, k) {
+      const up = parent.get(p), pn = up && up.name, gp = up && parent.get(up) && parent.get(up).name;
+      if (pn && / \d+$/.test(pn)) {
+        const col = gp && / \d+$/.test(gp) && /^Column/.test(gp) ? num(gp) * 2 : 0;
+        const v = content(C.id, `${gp ? base(gp) + ' ' : ''}${base(pn)}`, st, num(pn) + col) ?? content(C.id, base(pn), st, num(pn) + col);
+        if (v != null) return v;
+      }
+      if (pn && content(C.id, `${pn} ${p.name}`, st, k) != null) return content(C.id, `${pn} ${p.name}`, st, k);
+      return content(C.id, p.name, st, k) ?? content(C.id, pn, st, k);
+    }
+    function native(p, info) {
+      const { rule, carried } = info, names = [p.name].concat(carried.map((q) => q.name)), has = (n) => names.includes(n);
+      const attrs = Object.assign({}, rule.attrs, C.id === 'password-input' && st === 'revealed' ? { type: 'text' } : {}, { 'data-part': names.join(' + '), tabindex: '-1', 'aria-label': content(C.id, 'name', st) || C.name });
+      if (HELD[family] === 'quiet') attrs.disabled = '';
+      const own = heldFor(p.name, false);
+      if (own) attrs['data-prismata-state'] = own;
+      if (has('Flat well')) attrs.readonly = '';
+      const sig = (changes.Well || changes.Digits || {}).signal;
+      if (sig === 'danger') attrs['aria-invalid'] = 'true';
+      let kids;
+      if (rule.element === 'input' && /checkbox|radio/.test(rule.attrs.type)) {
+        const onNow = has('Check') || has('Dot') || has('Tint') || has('Dash') || (rule.attrs.role === 'switch' && st === 'on');
+        if (onNow) attrs.checked = '';
+        if (has('Dash')) { attrs['aria-checked'] = 'mixed'; attrs.indeterminate = true; }
+        if (HELD[family] === 'focus' || HELD[family] === 'convex') attrs['data-prismata-state'] = HELD[family];
+      } else if (rule.attrs.type === 'range') {
+        const v = p.name === 'End' ? (st === 'collapsed' ? 50 : 75) : C.id === 'range-slider' ? (st === 'collapsed' ? 50 : 30) : C.id === 'color-slider' ? 60 : 60;
+        attrs.value = v; attrs.min = 0; attrs.max = 100;
+        attrs.style = { '--pr-range-progress': v + '%' };
+        // a range: one track, the fill between its two thumbs (build.js sliderCell)
+        if (C.id === 'range-slider' && p.name !== 'End') Object.assign(attrs.style, { '--a-lo': (st === 'collapsed' ? 50 : 30) + '%', '--a-hi': (st === 'collapsed' ? 50 : 75) + '%' });
+        // the thumb holds the component's family (hover raised, focus ringed) unless a part names its own
+        if (!own && HELD[family] && HELD[family] !== 'quiet' && !(C.id === 'range-slider' && family === 'dipped')) attrs['data-prismata-state'] = HELD[family];
+      } else if (rule.element === 'button') {
+        attrs['aria-pressed'] = String(carried.some((q) => q.name === 'Ring'));
+        attrs.style = { '--a-swatch': ['#6E5BFFB3', '#6E5BFF', '#00A3A3', '#F25F5C', '#F2C14ECC'][C.id === 'color-swatch' ? 0 : num(p.name) + 1] };
+      } else if (C.id === 'pin-input') {
+        attrs.value = has('Text') ? content(C.id, 'Digit', st, num(parentOf(p))) : '';
+      } else {
+        const v = has('Value') ? content(C.id, 'Value', st) : '';
+        if (showsPlaceholder(C.id, st)) { attrs.placeholder = v; attrs.value = ''; } else attrs.value = v;
+        if (rule.element === 'textarea' || rule.element === 'div') { kids = attrs.value ? [attrs.value] : []; delete attrs.value; if (has('Selection')) { const t = kids[0] || '', w = content(C.id, 'Selected', st) || '', i = t.indexOf(w); kids = i < 0 ? [h('mark', { class: 'a-model-selection' }, t)] : [t.slice(0, i), h('mark', { class: 'a-model-selection' }, w), t.slice(i + w.length)]; } }
+        if (rule.element === 'select') { kids = [h('option', null, attrs.value || attrs.placeholder)]; delete attrs.value; delete attrs.placeholder; }
+      }
+      const el = h(rule.element, attrs, kids);
+      // a held switch: the baseline's ring between the switch and its label
+      if (rule.attrs.role === 'switch' && HELD[family] === 'held') return [el, h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' })];
+      return el;
+    }
     function draw(p) {
+      if (skip.has(p)) return [];
       const n = typeof p.repeats === 'number' ? p.repeats : 1, out = [];
       for (let k = 0; k < n; k++) out.push(one(p, k));
       return out;
     }
     function one(p, k) {
-      const held = heldFor(p.name, false), place = (PLACE[C.id] || {})[p.name];
-      const base = { 'data-part': p.name, 'data-place': place, 'data-prismata-state': held || undefined };
+      if (anchors.has(p)) return native(p, anchors.get(p));
+      const faces = p.parts && !p.pattern && p.kind !== 'frame' ? leadingFaces(p) : [];
+      faces.forEach((q) => skip.add(q));
+      let held = heldFor(p.name, false);
+      const extra = faces.map((q) => FACE[q.drawnAs] || {});
+      if (!held && faces.some((q) => q.drawnAs === 'Selected tint' || (changes[q.name] || {}).tint === 'selected')) held = 'selected';
+      for (const x of extra) if (x.held && !held) held = x.held;
+      const place = (PLACE[C.id] || {})[p.name], cls = extra.map((x) => x.cls).filter(Boolean).join(' ');
+      const base = { 'data-part': [p.name].concat(faces.map((q) => q.name)).join(' + '), 'data-place': place, 'data-prismata-state': held || undefined, 'data-prismata-signal': (changes[p.name] || {}).signal || undefined, 'data-at': (changes[p.name] || {}).at || undefined };
       if (p.pattern) return button(p, false);
       if (p.standIn === 'scene') {
         const s = STAND_IN.scene;
-        return h('div', Object.assign({ class: 'a-model-scene pr-plastic' }, base), [h('div', { class: 'pr-resin a-model-scene-card' }, [h('div', { class: 'pr-haze' }, [h('strong', null, s.title), h('span', null, s.body)])]), h('span', { class: 'pr-button primary a-model-scene-action', 'aria-hidden': 'true' }, [h('span', { class: 'pr-button-face' }, s.action)])]);
+        return h('div', Object.assign({ class: 'a-model-scene pr-plastic' }, base), [h('div', { class: 'pr-resin a-model-scene-card' }, [h('div', { class: 'pr-haze' }, [h('strong', null, s.title), h('span', null, s.body)])]), h('button', { type: 'button', class: 'pr-button primary a-model-scene-action', tabindex: '-1', inert: '', 'aria-hidden': 'true' }, [h('span', { class: 'pr-button-face' }, s.action)])]);
       }
       if (p.standIn === 'anchor') return h('a', Object.assign({ href: '#', class: 'a-model-anchor', tabindex: '-1' }, base), STAND_IN.anchor.text);
       switch (p.kind) {
         case 'scrim': return h('div', Object.assign({ class: 'pr-overlay a-model-scrim', 'aria-hidden': 'true' }, base));
-        case 'frame': return h('div', Object.assign({ class: `${FRAME_CLASS[p.surface] || 'pr-frost'} a-model-frame` }, base), kidsOf(p));
+        case 'frame': {
+          const cells = (p.parts || []).some((q) => /^Cell /.test(q.name)) ? ' a-model-cells' : '';
+          const fc = p.surface === 'resin' ? 'pr-resin panel' : FRAME_CLASS[p.surface] || 'pr-frost';
+          return h('div', Object.assign({ class: `${fc} a-model-frame${cells} ${cls}`.trim() }, base), kidsOf(p).filter(Boolean));
+        }
         case 'pad': return h('div', Object.assign({ class: 'pr-haze a-model-fill' + (p.form === 'raised' ? ' raised' : '') }, base), kidsOf(p));
-        case 'label': return h(p.type === 'label' ? 'strong' : 'span', Object.assign({ class: 'a-model-label' }, base), content(C.id, p.name, st, k) ?? content(C.id, parentOf(p), st, k));
-        case 'symbol': return h('span', Object.assign({ class: 'a-model-icon' }, base), [glyph(content(C.id, p.name, st))]);
-        case 'mark': return h('span', Object.assign({ class: p.name === 'Arrow' ? 'pr-overlay-arrow a-model-arrow' : `a-model-mark a-model-${p.name.toLowerCase().replace(/\s+/g, '-')}`, 'aria-hidden': 'true' }, base));
-        case 'segment': return h('button', Object.assign({ type: 'button', class: 'pr-bare a-model-item', tabindex: '-1', inert: '' }, base), kidsOf(p).length ? kidsOf(p) : content(C.id, p.name, st, k));
+        case 'label':
+          // a held file row: core's ring before the name (build.js fileRow)
+          if (p.name === 'Name' && HELD[family] === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
+          return h(p.type === 'label' ? 'strong' : 'span', Object.assign({ class: ['a-model-label'].concat(((n) => (n === 'item' ? [] : ['a-model-' + n]))((p.drawnAs || p.name).toLowerCase().replace(/[^a-z]+/g, '-'))).join(' ') }, base), words(p, k));
+        case 'symbol': return h('span', Object.assign({ class: 'a-model-icon' }, base), [glyph(content(C.id, p.name, st) ?? p.drawnAs)]);
+        case 'mark':
+          if (p.drawnAs === 'Mark / star') {
+            // as build.js ratingCell draws it: the first n filled in the primary, a half star after
+            // them when partial or read only, the hover face or the dipped patch under the fourth
+            const n = { empty: 0, hover: 4, pressed: 4, filled: 4 }[st] ?? 3, half = (st === 'partial' || st === 'read-only') && k === n;
+            const under = (st === 'hover' || st === 'pressed') && k === 3 ? (st === 'hover' ? 'convex' : 'dipped') : undefined;
+            return h('span', Object.assign({}, base, { class: 'a-model-star', 'data-on': half ? 'half' : String(k < n), 'data-under': under, 'data-prismata-state': under }), half ? [glyph('star'), h('span', { class: 'a-model-star-half' }, [glyph('star')])] : [glyph('star')]);
+          }
+          return h('span', Object.assign({ class: p.name === 'Arrow' ? 'pr-overlay-arrow a-model-arrow' : `a-model-mark a-model-${p.name.toLowerCase().replace(/\s+/g, '-')}`, 'aria-hidden': 'true' }, base));
+        case 'segment': {
+          const hold = (p.parts || []).some((q) => anchors.has(q) && anchors.get(q).rule.hold) ? (p.parts.find((q) => anchors.has(q)) && anchors.get(p.parts.find((q) => anchors.has(q))).rule.hold) : null;
+          const inner = kidsOf(p).filter(Boolean);
+          // a digit is a field of its own: core's shell, the native control its well
+          if (hold) return h(hold, Object.assign({}, base, { class: hold === 'label' ? 'a-model-choice' : 'pr-field-shell a-model-digit', 'data-prismata-signal': (changes.Digits || {}).signal || undefined }), inner);
+          if (/^Tag/.test(p.name)) return h('span', Object.assign({}, base, { class: `${cls} a-model-tag`.trim() }), inner);
+          // a segment of a plane is one of core's buttons in its .pr-group
+          if (parentOf(p) === undefined && C.parts[0] && C.parts[0].name === 'Plane') return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base), [h('span', { class: 'pr-button-face' }, inner)]);
+          return h('button', Object.assign({ type: 'button', class: `pr-bare a-model-item ${cls}`.trim(), tabindex: '-1', inert: '' }, base), inner.length ? inner : content(C.id, p.name, st, k));
+        }
+        case 'shell': {
+          const whole = heldFor(p.name, false) || HELD[family] || undefined, sig = (changes.Well || {}).signal;
+          const kind = C.id === 'chip' ? 'pr-resin-haze a-model-chip' : ['angle-slider', 'knob'].includes(C.id) ? 'pr-field-shell a-model-dial' : 'pr-field-shell block';
+          // The well spans the shell, as the baseline draws it: a glyph before the value and the
+          // parts after it (a stepper, a chevron, the eye) sit over the native control's ends.
+          let kids = kidsOf(p).filter(Boolean);
+          const at = kids.findIndex((v) => /(^| )(Well|Flat well)( |$)/.test(String((v.props || {})['data-part'] || '')) && (v.type !== 'div' || /pr-editor/.test(String(v.props.class || ''))));
+          if (at >= 0) {
+            const leads = ['Search', 'Swatch'], after = kids.slice(at + 1), trail = after.filter((v) => !leads.includes(v.props['data-part']));
+            // held: core's loading ring where the leading glyph stands (the baseline's held field)
+            const lead = HELD[family] === 'held' ? [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' })] : after.filter((v) => leads.includes(v.props['data-part']));
+            // the caret the model draws in focus, at the start of the value (a native caret shows only with real focus)
+            const caret = /(^| )Caret( |$)/.test(kids[at].props['data-part'] || '') ? [h('span', { class: 'a-model-caret', 'aria-hidden': 'true' })] : [];
+            if (caret.length) lead.push(...caret);
+            kids = kids.slice(0, at).concat(h('span', { class: 'a-model-wellbox', style: { '--a-lead': lead.length, '--a-trail': trail.filter((v) => v.props['data-part'] && !/Divider/.test(v.props['data-part'])).length } }, [kids[at]].concat(lead.length ? [h('span', { class: 'a-model-lead' }, lead)] : [], trail.length ? [h('span', { class: 'a-model-trail' }, trail)] : [])));
+          }
+          return h('span', Object.assign({}, base, { class: `${kind} ${cls}`.trim(), 'aria-busy': whole === 'held' ? 'true' : undefined, 'data-prismata-state': base['data-prismata-state'] || (whole === 'signal' ? undefined : whole), 'data-prismata-signal': sig || undefined }), kids);
+        }
+        case 'well': {
+          // held: core's loading ring first (components.md); a signal marks the well's edge
+          const sig = (changes[p.name] || {}).signal, ring = HELD[family] === 'held' ? [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' })] : [];
+          return h('div', Object.assign({ class: `pr-well a-model-well a-model-${C.id}-well`, 'aria-busy': ring.length ? 'true' : undefined, 'data-prismata-signal': sig || undefined }, base), ring.concat(kidsOf(p).filter(Boolean)));
+        }
+        case 'track': return h('div', Object.assign({ class: 'a-model-track' }, base), kidsOf(p).filter(Boolean));
+        case 'thumb': return h('span', Object.assign({ class: 'a-model-thumb', 'aria-hidden': 'true' }, base));
+        case 'face': return h('div', Object.assign({ class: (FACE[p.drawnAs] || {}).cls || 'pr-haze' }, base));
         case 'divider': return h('hr', Object.assign({ class: 'a-model-divider' }, base));
-        default: return h('div', Object.assign({ class: 'a-model-region' }, base), kidsOf(p));
+        default: {
+          // the helper line: its glyph beside its words, in the signal's ink when the state names one
+          const sig = p.name === 'Helper' ? Object.values(changes).map((x) => x.signal).find(Boolean) : null;
+          return h('div', Object.assign({ class: `a-model-region a-model-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, style: sig ? { color: `var(--pr-${sig}-ink)` } : (changes[p.name] || {}).at === 'end' ? { order: 9 } : undefined }, base), kidsOf(p).filter(Boolean));
+        }
       }
     }
 
@@ -102,6 +238,12 @@ export default {
       if (!C.parts.length) return h('p', { class: 'a-model-hidden', 'data-part': '(nothing drawn)' }, 'Nothing of its own is drawn');
       if (!parts.length) return h('p', { class: 'a-model-hidden', 'data-part': '(not shown)' }, 'Not shown');
       const plane = parts.find((p) => p.name === 'Plane' && p.pattern);
+      const shellPlane = parts[0] && parts[0].name === 'Plane' && parts[0].kind === 'shell' ? parts[0] : null;
+      if (shellPlane) {
+        // core's .pr-group draws the plane, its light and the hairlines between its segments
+        const rest = parts.slice(1).filter((p) => p.kind !== 'sheen');
+        return h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(parts.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'radiogroup', 'aria-label': content(C.id, 'name', st) || C.name, 'data-quiet': HELD[family] === 'quiet' ? '' : undefined }, rest.flatMap(draw).filter(Boolean));
+      }
       if (parts.length === 1 && parts[0].pattern) return button(parts[0], true);
       if (plane) {
         // one shared plane: the container draws it, and the hairlines between its controls
@@ -119,7 +261,7 @@ export default {
       // a column of instances (the speed dial)
       if (parts.every((p) => p.pattern)) return h('div', { class: 'a-model-column', 'data-part': '(column)' }, parts.map((p) => button(p, !p.when)));
       // anything else, laid out as the model says: layered over the first part, or in a column
-      return h('div', { class: `a-model-${C.layout.direction}`, role: (ROLE[C.role] || {}).attrs?.role, 'aria-label': content(C.id, 'name', st) || C.name }, parts.flatMap(draw));
+      return h('div', { class: `a-model-${C.layout.direction}`, 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, 'data-empty': showsPlaceholder(C.id, st) ? '' : undefined, 'data-quiet': HELD[family] === 'quiet' && !Object.values(changes).some((x) => x.family === 'quiet') ? '' : undefined, role: (ROLE[C.role] || {}).attrs?.role, 'aria-label': content(C.id, 'name', st) || C.name }, parts.flatMap(draw).filter(Boolean));
     };
   },
 };

@@ -41,6 +41,23 @@ function expected(c, st) {
   return out;
 }
 
+/* One element may draw several parts (web-map NATIVE: a native <input> draws the well, the
+   caret and the value; a holder draws the faces it begins with). It names them in data-part,
+   joined with " + ", the first being the part it stands at. Its other parts are taken out of
+   the model's list (the first of each after the element's own place), and the element stands
+   at its first part's place: the order the web lays them out in is the web's own. */
+function compare(want, groups) {
+  const exp = want.slice(), gone = new Set(), extra = [];
+  let at = 0;
+  for (const g of groups) {
+    const i = exp.findIndex((n, j) => j >= at && !gone.has(j) && n === g[0]);
+    if (i < 0) continue;
+    at = i + 1;
+    for (const n of g.slice(1)) { const j = exp.findIndex((x, q) => q > i && !gone.has(q) && x === n); if (j >= 0) gone.add(j); else extra.push(n); }
+  }
+  return { want: exp.filter((_, j) => !gone.has(j)), got: groups.map((g) => g[0]), extra };
+}
+
 const failures = [];
 let checked = 0;
 const browser = await engine.launch();
@@ -58,12 +75,16 @@ try {
       const fig = drawn.find((d) => d.state === st);
       if (!fig) { failures.push(`${c.id}: no specimen for ${st}`); continue; }
       checked++;
-      const want = expected(c, st), got = fig.parts.map((p) => p.part);
-      if (want.join('|') !== got.join('|')) failures.push(`${c.id} ${st}: the page draws [${got.join(', ')}], the model says [${want.join(', ')}]`);
+      const groups = fig.parts.map((p) => p.part.split(' + '));
+      const { want, got, extra } = compare(expected(c, st), groups);
+      if (extra.length) failures.push(`${c.id} ${st}: the page says it draws [${extra.join(', ')}], which the model does not have here`);
+      if (want.join('|') !== got.join('|')) failures.push(`${c.id} ${st}: the page draws [${fig.parts.map((p) => p.part).join(', ')}], the model says [${expected(c, st).join(', ')}]`);
       for (const [name, ch] of Object.entries(c.states[st].parts || {})) {
         if (!ch.family) continue;
-        const p = fig.parts.find((x) => x.part === name);
-        if (p && p.held !== HELD[ch.family]) failures.push(`${c.id} ${st}: ${name} is held as ${p.held}, the model says ${ch.family}`);
+        // a repeated part (five stars) is held where the drawing holds it: on one of its repeats
+        const all = fig.parts.filter((x) => x.part.split(' + ')[0] === name), ok = (q) => q.held === HELD[ch.family] || (ch.tint === 'selected' && q.held === 'selected');
+        const p = all.find(ok) || all[0];
+        if (p && !ok(p)) failures.push(`${c.id} ${st}: ${name} is held as ${p.held}, the model says ${ch.family}`);
       }
     }
     for (const d of drawn) if (!states.includes(d.state)) failures.push(`${c.id}: a specimen for ${d.state}, which is not one of its states`);

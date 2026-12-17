@@ -17,6 +17,37 @@ export const ROLE = {
   overlay: { element: 'div', attrs: { role: 'dialog' } },
   display: { element: 'span', attrs: { 'aria-hidden': 'true' } },
   navigation: { element: 'a', attrs: { href: '#' } },
+  'text-entry': { element: 'div', attrs: { role: 'group' } },
+  choice: { element: 'div', attrs: { role: 'group' } },
+  toggle: { element: 'div', attrs: { role: 'group' } },
+  range: { element: 'div', attrs: { role: 'group' } },
+};
+
+/* Where a native control draws parts of the model. On the web a text field is a native
+   <input> in core's field shell: the one element draws the well, the caret and the value, as
+   a checkbox draws its box, well and mark. Each rule names the part the control stands at
+   (at), the sibling parts it draws too (with) or that it draws everything inside it (whole),
+   the element and its attributes, and the element its holding segment becomes (hold). The
+   element carries every part it draws in data-part, joined with " + ". */
+const field = (type, more) => Object.assign({ at: 'Well', with: ['Flat well', 'Caret', 'Value'], element: 'input', attrs: { type } }, more || {});
+const area = { at: 'Well', with: ['Flat well', 'Caret', 'Value'], element: 'textarea', attrs: { rows: 3 } };
+const box = (type) => ({ at: 'Shell', whole: true, element: 'input', attrs: { type }, hold: 'label' });
+const range = { at: 'Track', with: ['Fill', 'Thumb', 'Start'], element: 'input', attrs: { type: 'range' } };
+export const NATIVE = {
+  'text-input': [field('email')], textarea: [area], 'number-input': [field('text', { attrs: { type: 'text', inputmode: 'numeric' } })],
+  'password-input': [field('password')], 'search-input': [field('search')], 'mask-input': [field('tel')], 'json-input': [Object.assign({}, area, { attrs: { rows: 2, class: 'a-model-json' } })],
+  'pin-input': [{ at: 'Shell', whole: true, element: 'input', attrs: { type: 'text', inputmode: 'numeric', maxlength: 1 }, hold: 'span' }],
+  'tags-input': [field('text')], 'token-field': [field('text')], 'color-input': [field('text')], 'date-input': [field('text')], 'time-input': [field('text')],
+  'rich-text-surface': [{ at: 'Well', with: ['Flat well', 'Selection', 'Value'], element: 'div', attrs: { class: 'pr-editor', role: 'textbox', 'aria-multiline': 'true' } }],
+  mentions: [field('text')], select: [field('text', { attrs: { role: 'combobox', inputmode: 'none' } })], 'native-select': [{ at: 'Well', with: ['Caret', 'Value'], element: 'select', attrs: {} }],
+  combobox: [field('text', { attrs: { role: 'combobox' } })], autocomplete: [field('text', { attrs: { role: 'combobox' } })], 'multi-select': [field('text', { attrs: { role: 'combobox' } })],
+  cascader: [field('text', { attrs: { role: 'combobox', inputmode: 'none' } })], 'date-time-picker': [field('text')],
+  checkbox: [box('checkbox')], radio: [box('radio')], 'checkbox-group': [box('checkbox')], 'radio-group': [box('radio')],
+  switch: [{ at: 'Track', whole: true, element: 'input', attrs: { type: 'checkbox', role: 'switch' } }],
+  slider: [range], 'range-slider': [range, { at: 'End', element: 'input', attrs: { type: 'range' } }], 'color-slider': [Object.assign({}, range, { attrs: { type: 'range', class: 'a-model-hue' } })],
+  'color-swatch': [{ at: 'Swatch', whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } }],
+  'color-swatch-picker': ['Swatch 1', 'Swatch 2', 'Swatch 3', 'Swatch 4'].map((at) => ({ at, whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } })),
+  'form-field': [field('text', { with: ['Value'] })], fieldset: [field('text', { with: ['Value'] })],
 };
 
 /* A frame is the class core draws its surface with. A Haze fill is .pr-haze, raised where the
@@ -24,7 +55,7 @@ export const ROLE = {
 export const FRAME_CLASS = { frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin' };
 
 /* Where a layered component's parts sit over its scene (layout, the web's own placing). */
-export const PLACE = { dialog: { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'end' } };
+export const PLACE = { dialog: { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'menu' } };
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
@@ -38,7 +69,15 @@ export const PLANE_CLASS = 'pr-group';
 export const HELD = { rest: null, content: null, convex: 'convex', dipped: 'dipped', focus: 'focus', quiet: 'quiet', held: 'held', signal: 'signal', lift: 'lift', raised: 'raised', selected: 'selected' };
 
 /* Glyphs: core's icons. `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
-export const GLYPHS = { plus: { file: 'plus' }, close: { file: 'x' }, copy: { file: 'copy' }, check: { sprite: 'check' }, alert: { sprite: 'alert' }, chevron: { sprite: 'chevron' }, info: { sprite: 'info' } };
+export const GLYPHS = { plus: { file: 'plus' }, close: { file: 'x' }, copy: { file: 'copy' }, check: { sprite: 'check' },
+  /* the baseline's alert is a bar and a dot (build.js GLYPH.alert); core's sprite is circled */
+  alert: { path: 'M11.8 4.3v10.1M11.8 16.8v.4' }, chevron: { sprite: 'chevron' }, info: { path: 'M11.8 10.1v9.1M11.8 5.3v.4' }, /* the baseline's info: a stem and a dot (build.js GLYPH.info) */
+  search: { file: 'search' }, calendar: { file: 'calendar' },
+  /* core's icon set has none of these yet: drawn as the baseline draws them (build.js GLYPH) */
+  minus: { path: 'M5.3 12h13.4' }, 'chevron-right': { path: 'M10 7l5 5-5 5' }, upload: { path: 'M12 19.2V7.2M7.7 11.5L12 7.2l4.3 4.3' },
+  eye: { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z' },
+  'eye-off': { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM4.6 18.2L19.4 5.8' },
+  star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 export const CONTENT = {
@@ -60,7 +99,73 @@ export const CONTENT = {
   tooltip: { Trigger: 'info', Text: 'More about this setting', name: 'More about this setting' },
   'floating-window': { Title: 'Inspector', Close: 'close', Body: { resizing: 'Width 270, height 148', '*': 'Width 240, height 124' }, name: 'Inspector' },
   'overlay-arrow': { name: 'Overlay arrow' },
+  // inputs: the builder's words (build.js FIELDS and the input drawers)
+  ...FIELD_WORDS(),
+  'pin-input': { Label: 'Code', Digit: ['4', '7', '1', '9'], 'Helper Text': 'Check this field', name: 'Code' },
+  'rich-text-surface': { Selected: 'on Friday', Label: 'Description', 'Tool B': 'B', 'Tool I': 'I', 'Tool U': 'U', 'Tool “': '“', 'Tool ⋯': '⋯', Bold: 'B', Italic: 'I', Link: 'Link', Value: 'Ships on Friday after the copy review.', name: 'Description' },
+  transfer: { Item: { filtering: ['Ana'], '*': ['Ana', 'Luis', 'Zoe'] }, 'Target Item': 'Mia', Empty: 'Empty', name: 'Transfer', Move: 'chevron-right' },
+  checkbox: { Text: 'Email me updates', 'Helper Text': 'Check this field', name: 'Email me updates' },
+  radio: { Text: 'Weekly', 'Helper Text': 'Check this field', name: 'Weekly' },
+  'checkbox-group': { Label: 'Notify me by', Option: ['Email', 'Text', 'Post'], 'Helper Text': 'Choose one', name: 'Notify me by' },
+  'radio-group': { Label: 'Notify me by', Option: ['Email', 'Text', 'Post'], 'Helper Text': 'Choose one', name: 'Notify me by' },
+  switch: { Text: 'Wi-Fi', name: 'Wi-Fi' },
+  'segmented-control': { Segment: ['Day', 'Week', 'Month'], name: 'Range' },
+  chip: { Text: 'Design', name: 'Design' },
+  rating: { name: 'Rating' },
+  'color-swatch': { name: 'Violet, 70%' },
+  'color-swatch-picker': { name: 'Accent colour' },
+  'date-picker': { Head: 'December 2026', Cell: ['11', '12', '13', '14'], name: 'December 2026' },
+  'date-range-picker': { Head: 'December 2026', Cell: ['11', '12', '13', '14'], name: 'December 2026' },
+  'month-picker': { Head: '2026', Cell: ['Oct', 'Nov', 'Dec', 'Jan'], name: '2026' },
+  'year-picker': { Head: '2025–2028', Cell: ['2025', '2026', '2027', '2028'], name: 'Years' },
+  'digital-clock': { Head: 'Time', Cell: ['09:00', '09:30', '10:00', '10:30'], name: 'Time' },
+  slider: { Label: 'Volume', Reading: '60', name: 'Volume' },
+  'range-slider': { Label: 'Volume', Reading: { collapsed: '50–50', '*': '30–75' }, name: 'Volume' },
+  'color-slider': { Label: 'Hue', Reading: '216°', name: 'Hue' },
+  'angle-slider': { Reading: '45°', name: 'Angle' },
+  knob: { name: 'Level' }, 'color-area': { name: 'Saturation and brightness' }, 'color-wheel': { name: 'Hue' },
+  'file-input': { 'Choose icon': 'upload', Choose: 'Choose file', Name: { error: 'Couldn’t upload', uploading: 'report.pdf · 40%', '*': 'report.pdf' }, Empty: 'No file chosen', name: 'Choose file' },
+  upload: { 'Choose icon': 'upload', Choose: 'Upload files', Name: { succeeded: 'Uploaded', failed: 'Upload failed', uploading: 'report.pdf · 40%', '*': 'report.pdf' }, Empty: 'No file chosen', name: 'Upload files' },
+  dropzone: { Message: { accepting: 'Drop to upload', rejecting: 'PDF files only', uploading: 'Uploading 2 files', loading: 'Uploading 2 files', '*': 'Drop files or browse' }, name: 'Upload' },
+  'upload-zone': { Message: { 'drag-over': 'Drop to upload', rejected: 'PDF files only', uploading: 'Uploading 2 files', '*': 'Drop files or browse' }, name: 'Upload' },
+  'form-field': { Label: { required: 'Company *', '*': 'Company' }, Value: { invalid: 'Meridian', '*': 'Company name' }, Text: { required: 'Required', invalid: 'Already registered', '*': 'As it appears on invoices' }, name: 'Company' },
+  fieldset: { Legend: 'Shipping', Value: { invalid: 'Rua Augusta', '*': 'Street' }, Text: 'Add a postcode', name: 'Shipping' },
+  'helper-text': { Text: { error: 'Enter a valid email', '*': 'We’ll never share it' }, name: 'Helper text' },
 };
+
+/* The fields' words, as the builder's FIELDS table holds them: a label, a value, the
+   placeholder shown while the field is empty, the options a list opens with, a tag's words.
+   A state the builder treats as empty shows the placeholder. */
+function FIELD_WORDS() {
+  const F = {
+    'text-input': ['Email', 'ana@meridian.co', 'name@company.com'], textarea: ['Notes', 'Ships Friday. Check the copy before it goes.', 'Add a note'],
+    'number-input': ['Quantity', '12', '0'], 'password-input': ['Password', '••••••••', 'Password'], 'search-input': ['Search', 'Quarterly', 'Search reports'],
+    'mask-input': ['Phone', '+351 912 345 678', '+351 ___ ___ ___'], 'json-input': ['Payload', '{ "id": 42, "ok": true }', '{ }'],
+    'color-input': ['Accent', '#6E5BFF', 'Pick a colour', ['#6E5BFF', '#00A3A3', '#F25F5C']], 'date-input': ['Due', '12 Dec 2026', 'DD MMM YYYY', ['11 Dec', '12 Dec', '13 Dec']],
+    'time-input': ['Start', '09:30', 'HH:MM'], 'date-time-picker': ['Meeting', '12 Dec, 09:30', 'Pick a time', ['09:00', '09:30', '10:00']],
+    select: ['Country', 'Portugal', 'Choose…', ['Norway', 'Portugal', 'Spain']], 'native-select': ['Country', 'Portugal', 'Choose…'],
+    combobox: ['Assignee', 'Ana Reis', 'Type a name', ['Ana Reis', 'Luis Prado', 'Mia Chen']], autocomplete: ['City', 'Lisbon', 'Start typing', ['Lisbon', 'Lima', 'Linz']],
+    'multi-select': ['Labels', '', 'Choose…', ['Design', 'Web', 'Print']], 'tags-input': ['Tags', '', 'Add a tag'], 'token-field': ['To', '', 'Add people'],
+    mentions: ['Comment', 'Thanks @an', 'Write a comment', ['Ana Reis', 'Andre Silva']], cascader: ['Region', 'Portugal / Lisbon', 'Choose…'],
+  };
+  const TAGS = { 'tags-input': ['urgent', 'q3', 'Print'], 'token-field': ['Ana', 'Luis'], 'multi-select': ['Design', 'Web', 'Print'] };
+  const EMPTY = ['idle', 'at-rest', 'empty', 'default', 'disabled', 'focus', 'focus-visible'];
+  const VALUE = { 'password-input': { revealed: 'hunter22' }, cascader: { partial: 'Europe / …' }, combobox: { filtering: 'Lu', empty: 'Zed' }, mentions: { filtering: 'Thanks @and', empty: 'Thanks @zz' }, 'tags-input': { duplicate: 'urgent' } };
+  const HELD = { loading: 'Searching…' };
+  const out = {};
+  for (const [id, [label, value, ph, list]] of Object.entries(F)) {
+    const v = Object.fromEntries(EMPTY.map((s) => [s, ph]));
+    if (id === 'mentions') v.empty = VALUE.mentions.empty;
+    Object.assign(v, VALUE[id] || {}, HELD, { '*': value });
+    const o = { Label: label, Value: v, name: label, Text: { invalid: 'Check this field', 'read-only': 'Read only', 'at-limit': 'Up to 3', duplicate: 'Already added', '*': 'Check this field' } };
+    if (list) o.Option = { '*': list, filtering: id === 'combobox' ? ['Ana Reis', 'Luis Prado'] : ['Andre Silva', 'Andre Silva'], empty: ['No matches'] };
+    if (TAGS[id]) o.Tag = TAGS[id];
+    if (id === 'cascader') o.Option = { '*': ['Europe', 'Asia', 'Portugal', 'Spain'] };
+    if (id === 'search-input') o.Value.filled = value;
+    out[id] = o;
+  }
+  return out;
+}
 
 /* Product content, drawn as the baseline's stand-ins. */
 export const STAND_IN = {
@@ -69,8 +174,12 @@ export const STAND_IN = {
 };
 
 export function content(id, part, state, index) {
-  const v = (CONTENT[id] || {})[part];
+  let v = (CONTENT[id] || {})[part];
+  if (v && typeof v === 'object' && !Array.isArray(v)) v = state in v ? v[state] : v['*'];
   if (Array.isArray(v)) return v[index || 0];
-  if (v && typeof v === 'object') return state in v ? v[state] : v['*'];
   return v;
 }
+
+/* A field the builder draws empty in this state shows its placeholder (build.js fieldCell). */
+const EMPTY = ['idle', 'at-rest', 'empty', 'default', 'disabled', 'focus', 'focus-visible'];
+export const showsPlaceholder = (id, state) => EMPTY.includes(state) && !(id === 'mentions' && state === 'empty') && (CONTENT[id] || {}).Value !== undefined && typeof CONTENT[id].Value === 'object';

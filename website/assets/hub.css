@@ -400,3 +400,347 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
   .hub-rail-list a[aria-current] { border-inline-start-color: Highlight; }
 }
 }
+
+/* Inputs, drawn from the model (the web's own layout of the baseline's parts). */
+.a-model-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.a-model-column > .pr-field-shell.block, .a-model-column > .a-model-frame { inline-size: min(100%, 300px); }
+[data-quiet] { opacity: var(--pr-state-quiet-opacity, 0.55); }
+.a-model-helper { display: flex; align-items: center; gap: 8px; color: var(--pr-muted); }
+.a-model-helper .a-model-label { color: inherit; }
+.a-model-helper .a-model-glyph { inline-size: 18px; block-size: 18px; }
+.a-model-choice { display: flex; align-items: center; gap: 12px; color: var(--pr-text); }
+.a-model-choice .a-model-label { color: var(--pr-text); font-size: inherit; }
+.pr-field-shell.block { display: flex; align-items: center; gap: 16px; }
+.pr-field-shell.block > :is(input, select, textarea, .pr-editor) { flex: 1 1 auto; }
+.a-model-tag { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 16px; border-radius: 999px; font-weight: 600; }
+.a-model-cells { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 16px; }
+.a-model-cells > :first-child { grid-column: 1 / -1; }
+.a-model-cells .a-model-item { min-inline-size: 40px; justify-content: center; border-radius: 20px; }
+.a-model-frame > .a-model-cells { inline-size: auto; }
+.a-model-star { display: inline-flex; color: var(--pr-primary); }
+.a-model-star[data-on=false] { opacity: 0.35; color: var(--pr-muted); }
+.a-model-star .a-model-glyph { inline-size: 24px; block-size: 24px; }
+.a-model-dial { inline-size: 124px; block-size: 124px; border-radius: 50%; display: grid; place-items: center; }
+.a-model-dial > .pr-well { inline-size: 92px; block-size: 92px; border-radius: 50%; }
+.a-model-thumb { inline-size: 26px; block-size: 26px; display: inline-block; }
+.a-model-dropzone-well, .a-model-upload-zone-well { min-block-size: 120px; inline-size: 232px; display: grid; place-items: center; align-content: center; gap: 8px; border-style: dashed; }
+.a-model-color-area-well { inline-size: 200px; block-size: 100px; border-radius: 14px; background: linear-gradient(#0000, #000), linear-gradient(90deg, #fff, #fff0), #6E5BFF; }
+.a-model-color-wheel-well { inline-size: 92px; block-size: 92px; border-radius: 50%; background: conic-gradient(#FF3B3B, #FFD23B, #3BFF6E, #3BC4FF, #6E3BFF, #FF3B3B); }
+.a-model-hue { background: linear-gradient(90deg, #FF3B3B, #FFD23B, #3BFF6E, #3BC4FF, #6E3BFF, #FF3BC4); border-radius: 7px; }
+.pr-swatch { inline-size: 44px; block-size: 44px; border-radius: 12px; border: 0; background: linear-gradient(var(--a-swatch), var(--a-swatch)), conic-gradient(#C8C8C8 25%, #fff 0 50%, #C8C8C8 0 75%, #fff 0) 0 0 / 22px 22px; }
+.a-model-selection { background: color-mix(in srgb, var(--pr-primary) 28%, transparent); color: inherit; }
+.a-model-layer:has(> .a-model-dial) { display: grid; place-items: center; inline-size: 124px; min-block-size: 0; overflow: visible; padding-block-end: 36px; }
+.a-model-layer:has(> .a-model-dial) > * { grid-area: 1 / 1; position: static; }
+.a-model-dial > .pr-well { display: grid; place-items: center; }
+.a-model-dial > .pr-well > * { grid-area: 1 / 1; }
+.a-model-dial .a-model-track { inline-size: 74px; block-size: 74px; border-radius: 50%; border: 5px solid var(--pr-primary-soft); box-sizing: border-box; }
+.a-model-value-arc { inline-size: 74px; block-size: 74px; border-radius: 50%; background: conic-gradient(from -110deg, var(--pr-primary) 62%, transparent 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.a-model-layer > [data-part^=Body] { inline-size: 46px; block-size: 46px; }
+.a-model-pointer { inline-size: 2px; block-size: 12px; border-radius: 1px; background: var(--pr-text); transform: translateY(-11px); }
+.a-model-layer:has(> .a-model-dial) > .a-model-thumb:not([data-part^=Body]) { transform: translate(31px, -31px); }
+.a-model-layer:has(> .a-model-dial) > .a-model-label { transform: translateY(82px); }
+.a-model-layer:has(> .a-model-color-area-well, > .a-model-color-wheel-well) { display: grid; inline-size: max-content; min-block-size: 0; overflow: visible; }
+.a-model-layer:has(> .a-model-color-area-well, > .a-model-color-wheel-well) > * { grid-area: 1 / 1; position: static; }
+.a-model-layer > .a-model-color-area-well + .a-model-thumb { transform: translate(129px, 19px); }
+.a-model-layer > .a-model-color-wheel-well + .a-model-thumb { transform: translate(60px, 19px); }
+.a-model-layer:has(> .pr-field-shell.block) { min-block-size: 0; overflow: visible; }
+.pr-field-shell.block:has(> .a-model-tools) { flex-direction: column; align-items: stretch; gap: 8px; }
+.a-model-tools { display: flex; gap: 16px; padding-inline: 24px; }
+.a-model-tools .a-model-label, .a-model-frame:has(> .a-model-tool) .a-model-label { inline-size: 24px; text-align: center; }
+.a-model-frame:has(> .a-model-tool) { flex-direction: row; inline-size: auto !important; }
+.a-model-well[aria-busy=true] { grid-auto-flow: column; }
+.a-model-well { border-width: 1.5px; }
+.a-model-column { min-inline-size: 0; max-inline-size: 100%; }
+.pr-field-shell.block { max-inline-size: 100%; flex-wrap: wrap; }
+.pr-field-shell.block > :is(input, select, textarea) { min-inline-size: 0; inline-size: 0; flex: 1 1 96px; }
+.a-model-column > .pr-field-shell.block { inline-size: 300px; max-inline-size: 100%; }
+.pr-field-shell.block > :is(input, select, textarea) { flex-basis: 48px; }
+.pr-field-shell .a-model-divider { inline-size: 1px; block-size: 20px; margin: 0; border: 0; background: var(--pr-edge); align-self: center; }
+.a-model-icon[data-prismata-state=quiet] { opacity: var(--pr-state-quiet-opacity, 0.55); }
+
+/* The states panel: equal columns on every row, each state centred in its column with its
+   caption under it, so a short last row keeps the columns above it. */
+.a-states { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); justify-items: center; align-items: start; }
+.a-states > .a-state { min-inline-size: 0; max-inline-size: 100%; align-items: center; text-align: center; }
+.a-states > .a-state > :first-child { max-inline-size: 100%; }
+@media (max-width: 600px) {
+  .a-states { grid-template-columns: 1fr; justify-items: stretch; }
+  .a-states > .a-state { align-items: center; text-align: start; }
+}
+.a-model-wellbox { position: relative; display: flex; align-items: center; flex: 1 1 96px; min-inline-size: 0; }
+.a-model-wellbox > :first-child { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding-inline-start: calc(24px + var(--a-lead, 0) * 40px); padding-inline-end: calc(24px + var(--a-trail, 0) * 40px); }
+.a-model-lead, .a-model-trail { position: absolute; inset-block: 0; display: flex; align-items: center; gap: 16px; pointer-events: none; }
+.a-model-lead { inset-inline-start: 16px; }
+.a-model-trail { inset-inline-end: 16px; }
+.a-model-trail .a-model-icon, .a-model-lead .a-model-icon { inline-size: 24px; justify-content: center; }
+.pr-field-shell.block > textarea, .a-model-wellbox > textarea { align-self: stretch; }
+
+/* The rich text surface as the baseline draws it (04 Actions and inputs, rich-text-surface):
+   the tools sit on the shell's own band, 12pt below its top edge and 12pt above the well, the
+   first 24pt in and 40pt apart; the well is dipped, 96pt tall, its text 24pt in. The shell's
+   corner is the well's (21pt) plus the rim (12pt). Layout numbers, from the drawing. */
+.pr-field-shell.block:has(> .a-model-tools) { flex-direction: column; align-items: stretch; gap: 12px; border-radius: calc(var(--pr-radius, 28px) - 7px + var(--pr-field-rim, 12px)); }
+.pr-field-shell.block > .a-model-tools { display: flex; align-items: center; gap: 16px; block-size: 21px; padding-inline: 12px; order: 0; }
+.pr-field-shell.block > .a-model-tools[style*="order"] { order: 9; }
+.a-model-tools .a-model-label { inline-size: 24px; line-height: 21px; text-align: center; font-weight: 750; }
+.a-model-wellbox > .pr-editor { box-shadow: var(--pr-shadow-dipped); border-radius: calc(var(--pr-radius, 28px) - 7px); min-block-size: 96px; padding: 12px 24px; text-align: start; }
+.a-model-wellbox > .pr-editor[readonly] { box-shadow: none; }
+.a-states > .a-state > :first-child { text-align: start; }
+
+/* Detail pass (Meridian, 17 December 2026). The open menu on a tablet or a phone is a sheet
+   fixed under the header that scrolls inside itself: as a static panel it ran the full height
+   of its links, and a GPU browser draws a backdrop-filter surface much taller than the
+   viewport only in part, so its glass stopped partway down while the links went on. Sticky
+   rather than fixed: the page's containment would hold a fixed sheet to the page. */
+@media (max-width: 850px) {
+  .a-page[data-menu-open] .a-rail { position: sticky; top: 88px; z-index: 20; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; }
+}
+/* The tab strip scrolls sideways, which clips each tab's shadow to the strip's box (the dark
+   rectangle behind a tab in dark mode). The strip keeps the shadow's room inside its own
+   padding and gives it back with negative margins, so nothing else moves. */
+.a-tabs { padding: 20px 24px; margin: 4px -24px; scroll-padding-inline: 24px; }
+
+/* Alignment pass, inputs (the baseline's 04 Actions and inputs): a field is 264pt wide (the
+   builder's fieldCell; 300 with tags), its label semibold in the text ink; the selection is a
+   word in the primary-soft highlight; the selection tools open above the field. */
+.a-model-column > .pr-field-shell.block { inline-size: 264px; }
+.a-model-column > .pr-field-shell.block:has(.a-model-tag) { inline-size: 300px; }
+.a-model-field-label { color: var(--pr-text); font-weight: 600; font-size: 13px; }
+.a-model-selection { background: var(--pr-primary-soft); color: inherit; border-radius: 4px; }
+.a-model-column:has(> [data-part="Selection tools"]) > [data-part="Selection tools"] { order: -2; align-self: center; margin-block-end: 8px; }
+.a-model-column:has(> [data-part="Selection tools"]) > .a-model-field-label { order: -1; }
+.a-model-column > .a-model-helper { padding-inline-start: var(--pr-field-rim, 12px); }
+.a-model-caret { inline-size: 2px; block-size: 20px; border-radius: 1px; background: var(--pr-text); margin-inline-start: 8px; }
+.a-model-wellbox:has(> .a-model-lead > .a-model-caret) > :first-child { padding-inline-start: 30px; }
+/* the baseline's trailing glyphs are 18pt (build.js fieldCell, FG), 16pt in from the well */
+.a-model-trail .a-model-icon, .a-model-trail .a-model-glyph { inline-size: 18px; block-size: 18px; }
+.a-states textarea { resize: none; }
+.a-model-wellbox:has(> textarea) > .a-model-lead { align-items: flex-start; padding-block-start: 14px; }
+/* The option list as the baseline draws it (build.js popover): rows of body text; the
+   highlighted row on raised Haze beneath its text, the chosen one's check in the primary
+   colour at the row's end, 16pt in. */
+.a-model-frame .a-model-item { font-weight: 400; color: var(--pr-text); min-block-size: 48px; border-radius: 24px; }
+.a-model-frame .a-model-item[data-part*="Highlight"] { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-content); }
+.a-model-frame .a-model-item > [data-part=Check] { margin-inline-start: auto; color: var(--pr-primary); }
+.a-model-frame .a-model-item > [data-part=Check] .a-model-glyph { inline-size: 20px; block-size: 20px; }
+.a-model-frame:has(> [data-part^="Option"]) { padding: 16px; gap: 0; }
+/* tags: caption text on Haze; a full field keeps its well beside them (build.js fieldCell) */
+.a-model-tag { font-size: 13px; font-weight: 400; min-block-size: 44px; }
+.pr-field-shell.block:has(.a-model-tag) { flex-wrap: nowrap; }
+.pr-field-shell.block:has(.a-model-tag) > .a-model-wellbox { flex: 1 1 64px; min-inline-size: 64px; }
+/* a field with tags grows to hold them, never under 300pt (build.js fieldCell: max(300, …)) */
+.a-model-column > .pr-field-shell.block:has(.a-model-tag) { inline-size: max-content; min-inline-size: 300px; max-inline-size: 100%; }
+.pr-field-shell.block:has(.a-model-tag) > .a-model-wellbox { flex: 1 1 44px; min-inline-size: 44px; }
+.pr-field-shell.block:has(.a-model-tag) > .a-model-wellbox > :first-child { min-inline-size: 44px; }
+/* the cascader's two columns side by side, a hairline between (build.js fieldCell, cascader) */
+.a-model-frame:has(> [data-part="Column 1"]) { display: grid; grid-template-columns: 1fr 1px 1fr; column-gap: 16px; }
+.a-model-frame > [data-part="Column 1"] { grid-column: 1; grid-row: 1; }
+.a-model-frame > [data-part="Column 2"] { grid-column: 3; grid-row: 1; }
+.a-model-frame:has(> [data-part="Column 1"]) > .a-model-divider { grid-column: 2; grid-row: 1; inline-size: 1px; block-size: auto; margin: 0; border: 0; background: var(--pr-edge); }
+.a-model-frame [data-part^="Column"] { display: grid; }
+.a-model-lead > .pr-loading-ring { --pr-loading-ring-size: 20px; }
+.a-model-wellbox:has(> .a-model-lead > .pr-loading-ring) > :first-child { padding-inline-start: 52px; }
+/* a helper line under its row, starting under the label (build.js choiceCell: 38pt in) */
+.a-model-row { flex-wrap: wrap; }
+.a-model-row > div.a-model-helper { flex-basis: 100%; padding-inline-start: 38px; }
+.a-model-ring { opacity: 1; animation: pr-loading-turn var(--pr-flow) linear infinite; --pr-loading-ring-size: 20px; }
+/* Alignment pass, choices. The segmented control is core's plane; its hairlines are the
+   plane's own, so the model's dividers draw nothing here. */
+/* the segments as the baseline draws them (build.js segmentedCell): no pad of their own, the
+   chosen one dipped with R-31's tint 4pt inside the plane, the hovered one raised, hairlines
+   12pt shorter than the plane at each end between them */
+.a-model-plane { display: inline-flex; align-items: center; padding: 4px; gap: 0; }
+.a-model-plane > .a-model-segment { background: none; border-color: transparent; box-shadow: none; min-inline-size: 64px; border-radius: 999px; }
+.a-model-plane > .a-model-segment::before, .a-model-plane > .a-model-segment::after, .a-model-plane > .a-model-segment .pr-button-face::before { display: none; }
+.a-model-plane > .a-model-segment[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
+.a-model-plane > .a-model-segment[data-prismata-state=selected] .pr-button-face { color: var(--pr-on-primary-soft, var(--pr-text)); }
+.a-model-plane > .a-model-segment[data-prismata-state=convex] { background: var(--pr-surface); box-shadow: var(--pr-shadow-float); }
+.a-model-plane > .a-model-divider { inline-size: 1px; block-size: 24px; margin: 0; border: 0; background: var(--pr-edge); flex: none; }
+/* the chip: a 32pt pill, its Haze face 3pt inside, a 13pt bold label, a 14pt close glyph inline */
+.a-model-chip { display: inline-flex; align-items: center; gap: 8px; min-block-size: 32px; padding: 0 13px; border-radius: 999px; }
+.a-model-chip .a-model-label { font-size: 13px; font-weight: 650; color: var(--pr-text); }
+.a-model-chip .a-model-icon, .a-model-chip .a-model-glyph { inline-size: 14px; block-size: 14px; }
+/* the rating: 24pt filled stars 10pt apart, muted ones at 35%; the half star; the face or
+   dipped patch under the fourth; the focus ring around the row */
+.a-model-row:has(> .a-model-star) { gap: 10px; padding: 6px; border-radius: 8px; }
+.a-model-star { position: relative; display: inline-grid; place-items: center; color: var(--pr-primary); }
+.a-model-star .a-model-glyph { fill: currentColor; stroke: none; }
+.a-model-star[data-on=false] { color: color-mix(in srgb, var(--pr-muted) 35%, transparent); }
+.a-model-star[data-on=half] { color: color-mix(in srgb, var(--pr-muted) 35%, transparent); }
+.a-model-star-half { position: absolute; inset: 0; display: grid; place-items: center; color: var(--pr-primary); clip-path: inset(0 50% 0 0); }
+.a-model-row[data-held=focus]:has(> .a-model-star) { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 0; box-shadow: var(--pr-focus-ring); }
+.a-model-star[data-under]::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; z-index: -1; }
+.a-model-star[data-under=convex]::before { background: var(--pr-surface); box-shadow: var(--pr-shadow-float); }
+.a-model-star[data-under=dipped]::before { box-shadow: var(--pr-shadow-dipped); }
+.a-model-plane { overflow: visible; }
+.a-model-chip { min-inline-size: 88px; justify-content: center; padding: 0 16px; }
+.a-model-chip:has([data-part=Remove]) { padding-inline-end: 11px; gap: 8px; }
+.a-model-chip[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
+.a-model-chip[data-prismata-state=selected] .a-model-label { color: var(--pr-on-primary-soft, var(--pr-text)); }
+.a-model-star[data-prismata-state] { --a: 0; }
+.a-model-chip .a-model-glyph svg { inline-size: 14px; block-size: 14px; }
+.a-model-trail .a-model-glyph svg { inline-size: 18px; block-size: 18px; }
+.a-model-lead .a-model-glyph svg, .a-model-lead .a-model-glyph { inline-size: 16px; block-size: 16px; }
+.a-model-helper .a-model-glyph svg { inline-size: 18px; block-size: 18px; }
+/* Alignment pass, pickers (build.js cellsCell): the head semibold in the text ink; cells of
+   raised Haze 16pt apart, their labels semibold; a chosen cell dipped with R-31's tint, a cell
+   in range dipped, a previewed one raised; today in the info pair; focus ringed. */
+.a-model-cells .a-model-head { color: var(--pr-text); font-weight: 650; font-size: 13px; }
+.a-model-cells .a-model-item { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-content); border: 0; justify-content: center; min-block-size: 40px; padding: 0 8px; }
+.a-model-cells .a-model-item .a-model-label { font-size: 13px; font-weight: 650; color: var(--pr-text); }
+.a-model-cells .a-model-item[data-prismata-state=dipped] { box-shadow: var(--pr-shadow-dipped); }
+.a-model-cells .a-model-item[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
+.a-model-cells .a-model-item[data-prismata-state=selected] .a-model-label { color: var(--pr-on-primary-soft, var(--pr-text)); }
+.a-model-cells .a-model-item.raised { background: var(--pr-surface); box-shadow: var(--pr-shadow-float); }
+.a-model-cells .a-model-item[data-prismata-signal=info] { background: var(--pr-info-surface); }
+.a-model-cells .a-model-item[data-prismata-signal=info] .a-model-label { color: var(--pr-info-ink); }
+.a-model-cells .a-model-item[data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); }
+.a-model-cells .a-model-item[data-prismata-state=quiet] { opacity: var(--pr-state-quiet-opacity, 0.55); }
+/* Alignment pass, sliders and dials (build.js sliderCell, dialCell). The label and its reading
+   on one line above a 200pt track; the thumb core's plain Resin circle (the site's legacy copy
+   marks it with a dot), raised on hover, dipped while dragged, ringed in focus. */
+.a-model-column:has(> [data-part=Reading]) { display: grid; grid-template-columns: 1fr auto; inline-size: 200px; column-gap: 16px; row-gap: 8px; }
+.a-model-column:has(> [data-part=Reading]) > :not(.a-model-field-label, [data-part=Reading]) { grid-column: 1 / -1; inline-size: 100%; }
+.a-model-column > [data-part=Reading] { justify-self: end; color: var(--pr-muted); font-size: 13px; }
+.a-states input[type=range]::-webkit-slider-thumb { background: var(--pr-resin-fill); border: 1px solid var(--pr-rim); box-shadow: var(--pr-shadow-float); background-image: none; }
+.a-states input[type=range][data-prismata-state=convex]::-webkit-slider-thumb { background-image: linear-gradient(180deg, var(--pr-control-light), var(--pr-control-color)); }
+.a-states input[type=range][data-prismata-state=dipped]::-webkit-slider-thumb { box-shadow: var(--pr-shadow-dipped); }
+.a-states input[type=range][data-prismata-state=focus]::-webkit-slider-thumb { outline: 2px solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 2px; box-shadow: var(--pr-focus-ring); }
+.a-states input[type=range] { inline-size: 100%; }
+.a-model-dial > .pr-well { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-dipped); border: 0; }
+.a-model-thumb { inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--pr-surface); border: 1px solid var(--pr-rim); box-shadow: var(--pr-shadow-float); }
+.a-model-thumb[data-prismata-state=dipped] { box-shadow: var(--pr-shadow-dipped); }
+.a-model-layer:has(> .a-model-dial) > .a-model-thumb:not([data-part^=Body]) { transform: translate(13px, -13px); }
+.a-model-layer > [data-part^=Body] { inline-size: 46px; block-size: 46px; }
+/* Alignment pass, files (build.js fileRow): a 264pt Resin frame, the Haze row 16pt inside it,
+   the name 24pt in, the close glyph 16pt from the row's end, all on one line; a signal fills the
+   row with its pair. */
+.a-model-frame:has(> [data-part=Row] + [data-part=Name]) { display: grid; grid-template-columns: 1fr auto; align-items: center; inline-size: 264px; padding: 16px; gap: 0; }
+.a-model-frame:has(> [data-part=Name]) > [data-part=Row] { grid-row: 1; grid-column: 1 / -1; block-size: 52px; border-radius: 21px; }
+.a-model-frame > [data-part=Name] { grid-row: 1; grid-column: 1; padding-inline-start: 24px; display: flex; align-items: center; gap: 16px; color: var(--pr-text); font-size: 13px; }
+.a-model-frame > [data-part=Remove] { grid-row: 1; grid-column: 2; padding-inline-end: 16px; }
+.a-model-frame > [data-part=Remove] .a-model-glyph, .a-model-frame > [data-part=Remove] .a-model-glyph svg { inline-size: 20px; block-size: 20px; }
+.a-model-frame:has(> [data-part=Name]) > [data-part=Row][data-prismata-signal=danger] { background: var(--pr-danger-surface); }
+.a-model-frame:has(> [data-part=Name]) > [data-part=Row][data-prismata-signal=success] { background: var(--pr-success-surface); }
+.a-model-frame:has(> [data-part=Row][data-prismata-signal=danger]) > :is([data-part=Name], [data-part=Remove]) { color: var(--pr-danger-ink); }
+.a-model-frame:has(> [data-part=Row][data-prismata-signal=success]) > :is([data-part=Name], [data-part=Remove]) { color: var(--pr-success-ink); }
+.a-model-frame > :is([data-part=Name], [data-part=Remove]) { position: relative; z-index: 1; }
+/* Alignment pass, drop zones (build.js dropCell): the well 16pt inside the shell, dipped, its
+   edge dashed 6 on 4 in the outline colour; primary-soft while a drop is accepted; a signal's
+   pair when rejected; held, the ring and its words centred on one line. */
+.a-model-dropzone-well, .a-model-upload-zone-well { inline-size: 232px; min-block-size: 120px; border: 1.5px dashed var(--pr-outline); border-radius: calc(var(--pr-radius, 28px) - 7px); background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-dipped); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.a-model-dropzone-well[aria-busy=true], .a-model-upload-zone-well[aria-busy=true] { flex-direction: row; }
+.a-model-well > .pr-loading-ring { opacity: 1; animation: pr-loading-turn var(--pr-flow) linear infinite; --pr-loading-ring-size: 20px; }
+[data-held=convex] :is(.a-model-dropzone-well, .a-model-upload-zone-well) { background: var(--pr-primary-soft); }
+.a-model-well[data-prismata-signal=danger] { background: var(--pr-danger-surface); border-color: var(--pr-danger-ink); }
+.a-model-well[data-prismata-signal=danger] :is(.a-model-label, .a-model-icon) { color: var(--pr-danger-ink); }
+.a-model-well .a-model-label { color: var(--pr-text); font-weight: 600; font-size: 13px; }
+/* the pin input (build.js pinCell): four 68pt round shells 16pt apart, each a 44pt dipped well,
+   its digit centred */
+.a-model-digits { display: flex; gap: 16px; }
+.a-model-digit { inline-size: 68px; block-size: 68px; justify-content: center; border-radius: calc(var(--pr-radius, 28px) - 7px + var(--pr-field-rim, 12px)); }
+.a-model-digit > input { inline-size: 44px; min-inline-size: 44px; padding: 0; text-align: center; font-weight: 600; }
+/* fixed well heights from the builder (FIELDS: textarea 96 → a 84pt well, json 72 → 60) */
+.a-states textarea { block-size: 84px; padding-block: 12px; }
+.a-states textarea.a-model-json { block-size: 60px; }
+.a-states select { appearance: none; -webkit-appearance: none; background-image: none; }
+.a-model-frame .a-model-item .a-model-label { font-size: 16px; color: var(--pr-text); }
+/* the colour input's swatch: 12pt, 4pt corners, 16pt in, the colour or the edge when empty */
+.a-model-swatch { display: block; inline-size: 12px; block-size: 12px; border-radius: 4px; background: #6E5BFF; }
+[data-empty] .a-model-swatch { background: var(--pr-edge); }
+.a-model-lead > .a-model-caret { margin-inline-start: 0; }
+.a-model-wellbox:has(> .a-model-lead > .a-model-caret):has(> .a-model-lead > :not(.a-model-caret)) > :first-child { padding-inline-start: 62px; }
+
+/* transfer (build.js formCell): source, the move action between, target; both frames the same
+   height, rows from the top; the chosen row dipped with R-31's tint */
+.a-model-row:has(> [data-part=Source]) { align-items: stretch; flex-wrap: nowrap; }
+.a-model-row > [data-part=Source] { order: 0; }
+.a-model-row > [data-part=Move] { order: 1; align-self: center; }
+.a-model-row > [data-part=Target] { order: 2; }
+:is([data-part=Source], [data-part=Target]) { justify-content: flex-start; min-inline-size: 124px; border-radius: 34px; }
+[data-part=Source]:has(> [data-part=Empty]) { justify-content: center; }
+.a-model-frame .a-model-item[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
+.a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-content); justify-content: center; }
+/* groups (build.js choiceCell): the label semibold, rows 34pt apart */
+.a-model-group-label { color: var(--pr-text); font-weight: 600; font-size: 13px; }
+.a-model-column:has(> .a-model-choice) { gap: 8px; }
+/* swatches: the colour flat over the chequer, ringed when selected, dipped when chosen */
+.a-states .pr-swatch::before, .a-states .pr-swatch::after { display: none; }
+.a-states .pr-swatch[aria-pressed=true] { outline: 2px solid var(--pr-primary); outline-offset: 4px; box-shadow: var(--pr-shadow-dipped); }
+.a-states .pr-swatch[data-prismata-state=focus] { box-shadow: var(--pr-focus-ring); outline: 2px solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; }
+.a-model-field-label[data-prismata-signal=attention] { color: var(--pr-attention-ink); }
+.a-model-field-label[data-prismata-signal=danger] { color: var(--pr-danger-ink); }
+/* transfer rows: 100pt pills 44pt tall, 16pt apart, inside frames that keep three rows' height */
+:is([data-part=Source], [data-part=Target]) { min-block-size: 188px; padding: 12px; gap: 16px; }
+.a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item { inline-size: 100px; min-block-size: 44px; border-radius: 22px; font-size: 13px; }
+.a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
+.a-model-frame .a-model-item.pr-haze::before, .a-model-cells .a-model-item.pr-haze::before { display: none; }
+.a-model-row > [data-part=Move] { inline-size: 52px; min-inline-size: 52px; block-size: 52px; padding: 0; }
+[data-part=Source] > [data-part=Empty] { align-self: center; color: var(--pr-muted); font-size: 13px; }
+.a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item { justify-content: flex-start; padding-inline: 24px; }
+.a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item .a-model-label { font-size: 13px; }
+/* colour fields keep their gradients: no Haze layer over them */
+.a-model-well:is(.a-model-color-area-well, .a-model-color-wheel-well)::before { display: none; }
+.a-model-well.a-model-color-area-well { background: linear-gradient(#0000, #000), linear-gradient(90deg, #fff, #fff0), #6E5BFF; box-shadow: var(--pr-shadow-dipped); border: 0; }
+.a-model-well.a-model-color-wheel-well { background: conic-gradient(#FF3B3B, #FFD23B, #3BFF6E, #3BC4FF, #6E3BFF, #FF3B3B); box-shadow: var(--pr-shadow-dipped); border: 0; }
+.a-model-thumb[data-prismata-state=focus] { outline: 2px solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 2px; box-shadow: var(--pr-focus-ring); }
+/* the hue slider's track is the spectrum alone */
+.a-states input.a-model-hue::-webkit-slider-runnable-track { background: linear-gradient(90deg, #FF3B3B, #FFD23B, #3BFF6E, #3BC4FF, #6E3BFF, #FF3BC4); }
+.a-states input.a-model-hue { background: none; }
+/* the range: both thumbs on one track, the fill between them */
+.a-model-column:has(> [data-part=End]) > input { grid-row: 2; grid-column: 1 / -1; }
+.a-model-column:has(> [data-part=End]) > [data-part=End] { pointer-events: none; }
+.a-model-column:has(> [data-part=End]) > [data-part=End]::-webkit-slider-runnable-track { background: none; box-shadow: none; }
+.a-model-column:has(> [data-part=End]) > input:not([data-part=End])::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--pr-primary-soft) 0 var(--a-lo), var(--pr-primary) var(--a-lo) var(--a-hi), var(--pr-primary-soft) var(--a-hi)); }
+
+/* Alignment pass, overlays (build.js, the overlay drawers). */
+/* the drawer's panel: its label and close action on one line, the rows under them, the
+   drag handle at the panel's leading edge while dragged */
+.a-model-frame:has(> [data-part=Close]) { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+.a-model-frame > [data-part=Close] { grid-column: 2; grid-row: 1; order: 0; margin: 0; align-self: center; inline-size: 40px; block-size: 40px; min-height: 40px; min-inline-size: 40px; }
+.a-model-frame:has(> [data-part=Close]) > [data-part=Label] { grid-column: 1; grid-row: 1; }
+.a-model-frame:has(> [data-part=Close]) > :not([data-part=Close], [data-part=Label], [data-part="Drag handle"]) { grid-column: 1 / -1; }
+.a-model-frame > [data-part="Drag handle"] { position: absolute; inset-inline-start: 8px; inset-block-start: calc(50% - 18px); }
+/* the context menu: a compact panel over the scene's right side */
+.a-model-layer > [data-place=menu] { inset-block-start: 28px; inset-inline-end: 16px; inline-size: 180px; }
+/* the repositioned popover: flipped above its trigger */
+.a-model-column:has(> [data-at=start]) > [data-at=start] { order: -1; }
+.a-model-column:has(> [data-at=start]) > .a-model-arrow[data-at=start] { order: -1; transform: rotate(180deg); margin-block: -24px 0; }
+/* the hover card: the avatar beside the title and body */
+.a-model-fill:has(> .a-model-avatar) { grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
+.a-model-fill > .a-model-avatar { grid-row: 1 / span 2; }
+/* the tooltip opens above its trigger, its arrow pointing down at it (build.js, tooltip) */
+[data-component=tooltip] > [data-part=Panel] { order: -2; }
+[data-component=tooltip] > .a-model-arrow { order: -1; margin-block: -24px 0; }
+/* the floating window: the title and its close glyph on one line, the body on Haze under them,
+   the resize grip at the corner; dragged, a dashed outline where it was; resizing, a dashed
+   outline of the size before (the lift and content families) */
+.a-model-frame:has(> [data-part=Close]) > [data-part=Title] { grid-column: 1; grid-row: 1; font-weight: 700; }
+.a-model-frame > span[data-part=Close] { inline-size: 20px; block-size: 20px; min-height: 0; min-inline-size: 0; }
+.a-model-frame > span[data-part=Close] .a-model-glyph, .a-model-frame > span[data-part=Close] .a-model-glyph svg { inline-size: 20px; block-size: 20px; }
+.a-model-frame > [data-part="Resize handle"] { position: absolute; inset-inline-end: 12px; inset-block-end: 12px; inline-size: 12px; block-size: 12px; }
+.a-model-frame > [data-part="Resize handle"] > * { position: absolute; inset-inline-end: 0; inset-block-end: 0; background: var(--pr-muted); block-size: 2px; transform: rotate(-45deg); transform-origin: right; }
+.a-model-frame > [data-part="Resize handle"] > :first-child { inline-size: 12px; }
+.a-model-frame > [data-part="Resize handle"] > :last-child { inline-size: 6px; }
+[data-component=floating-window] { padding: 24px; }
+[data-component=floating-window] > .a-model-frame { position: relative; inline-size: 240px; }
+:is([data-state=dragging], [data-state=resizing])[data-component=floating-window] > .a-model-frame::before { content: ''; position: absolute; border: 1.5px dashed var(--pr-outline); border-radius: inherit; pointer-events: none; }
+[data-state=dragging][data-component=floating-window] > .a-model-frame::before { inset: -20px 20px 20px -20px; }
+[data-state=resizing][data-component=floating-window] > .a-model-frame::before { inset: 0 30px 24px 0; }
+[data-state=dragging][data-component=floating-window] > .a-model-frame { box-shadow: var(--pr-shadow-float); }
+[data-component=floating-window] { min-block-size: 0; overflow: visible; padding-block-end: 24px; }
+.a-model-frame[data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); }
+.a-model-frame[data-prismata-state=lift] { box-shadow: var(--pr-shadow-float); transform: translateY(-2px); }
+[data-component=floating-window] > .a-model-frame { inset: auto; gap: 16px; padding: 20px 20px 28px; }
+
+.a-model-frame > span[data-part=Close] .a-model-glyph, .a-model-frame > span[data-part=Close] .a-model-glyph svg { inline-size: 14px; block-size: 14px; }
+
+/* Tags in a field shell (multi-select, tags input), as 04 Actions and inputs draws them: the
+   shell keeps its idle width as a minimum and grows with its tags, and at the limit the well
+   shrinks to a round chevron well (its glyph centred). On a narrow screen the well
+   wraps under the tags instead of running out of the shell. */
+.a-model-column > .pr-field-shell.block:has(> [data-part^="Tag"]) { inline-size: max-content; min-inline-size: 300px; max-inline-size: 100%; flex-wrap: wrap; row-gap: 8px; }
+.pr-field-shell.block:has(> [data-part^="Tag"]) > .a-model-wellbox { flex: 1 1 48px; inline-size: 48px; min-inline-size: 48px; }
+.pr-field-shell.block:has(> [data-part^="Tag"]) > .a-model-wellbox > :first-child { inline-size: 0; padding-inline: 0 48px; }
+.pr-field-shell.block:has(> [data-part^="Tag"]) .a-model-trail { inset-inline-end: 12px; }
+.pr-field-shell.block:has(> [data-part^="Tag"]) > .a-model-wellbox > :first-child:not([value=""]) { padding-inline-start: 24px; }

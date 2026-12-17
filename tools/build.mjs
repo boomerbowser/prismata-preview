@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseFragment } from 'parse5';
 import { build } from 'vite';
 import { renderSpecification } from './markdown.mjs';
+import { GLYPHS } from '../src/model/web-map.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...parts) => resolve(ROOT, ...parts);
@@ -81,7 +82,7 @@ const BASE_SCRIPTS = [`${CORE}/assets/core/modality.js`, `${CORE}/assets/tokens.
 const MOTION = ['assets/vendor/prismata-engines.js?v=modal-cleanup-1', 'assets/motion-catalog.js',
   `${CORE}/assets/core/presets.js`, `${CORE}/assets/motion.js`];
 /* Cache-busted by hand when the pill focus recipe changes. */
-const CONTROLS = 'v=selection-pill-1';
+const CONTROLS = 'v=field-rim-2';
 const MOTION_STYLES = [`${CORE}/assets/motion.css`];
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -282,7 +283,7 @@ await write({
   const index = json(MODEL, 'index.json');
   const patterns = json(MODEL, 'patterns.json').patterns;
   /* core's icons the specimens draw (src/model/web-map.mjs, GLYPHS), inlined so they take the ink */
-  const icons = Object.fromEntries(['plus', 'x', 'copy'].map((n) => [n, readFileSync(at('node_modules/@prismata/core/assets/icons', `${n}.svg`), 'utf8').replace('<svg ', '<svg aria-hidden="true" focusable="false" ')]));
+  const icons = Object.fromEntries(Object.values(GLYPHS).filter((g) => g.file).map((g) => g.file).map((n) => [n, readFileSync(at('node_modules/@prismata/core/assets/icons', `${n}.svg`), 'utf8').replace('<svg ', '<svg aria-hidden="true" focusable="false" ')]));
   const LINES = { button: 'Starts an action. It rests raised, swells when you hover and dips when you press.' };
   for (const category of index.categories) {
     for (const model of json(MODEL, category.file).components) {

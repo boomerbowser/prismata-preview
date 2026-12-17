@@ -35,9 +35,9 @@
 .pr-button.danger{color:var(--pr-text);border-color:var(--pr-rim);}
 .pr-button.danger::before{background:var(--pr-haze-fill);}
 /* Circular badges carry state; native semantics remain authoritative. */
-.pr-field-shell{display:inline-flex;align-items:center;min-width:0;border-radius:20px;padding:8px;vertical-align:middle;}
+.pr-field-shell{display:inline-flex;align-items:center;min-width:0;border-radius:calc(var(--pr-radius,28px) - 7px + var(--pr-field-rim,12px));vertical-align:middle;}/* the rim and the dipped well are core's (R-50, 9A) */
 .pr-field-shell:has(.pr-input){width:100%;}
-.pr-field-shell :is(input,select,textarea){position:relative;background:transparent;border:0;box-shadow:none;border-radius:12px;min-width:0;color:var(--pr-text);min-height:44px;max-width:100%;}
+.pr-field-shell :is(input,select,textarea){position:relative;background:transparent;border:0;border-radius:calc(var(--pr-radius,28px) - 7px);min-width:0;color:var(--pr-text);min-height:44px;max-width:100%;}
 select option{background:var(--pr-surface);color:var(--pr-text);}
 .pr-field-shell:focus-within{outline:2px solid var(--pr-focus-core);outline-offset:3px;}
 .pr-field-shell :focus-visible{outline:0;}
@@ -48,7 +48,7 @@ input[type=radio]{border-radius:50%;}
 input:is([type=checkbox],[type=radio])::after{content:'';box-sizing:border-box;width:14px;height:14px;border:2px solid var(--pr-primary);border-radius:4px;background:var(--pr-surface);}
 input[type=radio]::after{border-radius:50%;}
 input[type=checkbox]:checked::after{content:'✓';font-size:14px;font-weight:800;background:var(--pr-primary);color:var(--pr-on-primary);border:0;line-height:18px;width:18px;height:18px;text-align:center;}
-input[type=radio]:checked::after{background:var(--pr-primary);box-shadow:inset 0 0 0 3px var(--pr-surface);}
+/* the checked radio is core's: the dot in the on-primary-soft ink over R-31's tint */
 .suite-switch input{position:absolute;opacity:0;width:44px;height:28px;}
 .switch-track{border:1px solid var(--pr-rim);background:linear-gradient(135deg,var(--pr-control-light),var(--pr-control-color)),var(--pr-resin-fill);box-shadow:inset 0 2px 1px var(--pr-rim),0 4px 10px var(--pr-shadow-contact);backdrop-filter:blur(20px);}
 .switch-thumb{background:var(--pr-surface);border:0;box-shadow:inset 0 0 0 2px var(--pr-primary),inset 0 2px 1px var(--pr-rim),0 3px 5px var(--pr-shadow-cast);}
@@ -228,7 +228,7 @@ button.swatch>.pr-indicator[data-kind=selection]{display:none;}
 button.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--pr-surface),0 0 0 2px var(--pr-primary);}
 
 
-span.pr-field-shell{padding-inline-end:40px;}
+span.pr-field-shell:has(> .pr-indicator){padding-inline-end:40px;}
 span.pr-field-shell>.pr-indicator{inset-block-start:50%;inset-inline-end:10px;transform:translateY(-50%);width:24px;height:24px;}
 span.pr-field-shell>.pr-indicator::after{content:'○';font-size:15px;}
 span.pr-field-shell:focus-within>.pr-indicator::after{content:'●';font-size:9px;}

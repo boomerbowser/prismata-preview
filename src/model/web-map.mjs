@@ -21,7 +21,29 @@ export const ROLE = {
   choice: { element: 'div', attrs: { role: 'group' } },
   toggle: { element: 'div', attrs: { role: 'group' } },
   range: { element: 'div', attrs: { role: 'group' } },
+  /* a specimen is on the page from the start, so its live region announces nothing */
+  status: { element: 'div', attrs: { role: 'status' } },
 };
+
+/* A status whose parts core draws as one element: its track and its fill are .pr-progress,
+   its ring track and arc .pr-progress-ring, a loader's two layers .pr-loader, a meter's track
+   the .pr-meter its segments stand in. `at` is the part the element stands at, `with` the
+   parts it draws too, `holds` the siblings that stand inside it (a ring's reading). The share
+   is the builder's (build.js progressCell, ringCell): all when complete, 45% at an error, else
+   62%; none while the length is unknown. */
+const ring = (more) => ({ with: ['Value arc', 'Activity track', 'Activity arc'], holds: ['Reading', 'Check', 'Cross'], cls: 'pr-progress-ring', role: 'progressbar', ...more });
+const loader = (more) => ({ with: ['Activity track', 'Activity arc', 'Arc'], cls: 'pr-loader', ...more });
+export const DRAWN_AS = {
+  progress: [{ at: ['Track'], with: ['Fill', 'Still segment'], cls: 'pr-progress', role: 'progressbar' }],
+  'ring-progress': [ring({ at: ['Track', 'Activity'] })],
+  'semi-circle-progress': [ring({ at: ['Half ring'], with: ['Track', 'Value arc', 'Activity', 'Activity track', 'Activity arc'], cls: 'pr-progress-ring half' })],
+  loader: [loader({ at: ['Track'] })],
+  'loading-overlay': [loader({ at: ['Activity'], cls: 'pr-loader a-model-loader-small' })],
+  'meter-group': [{ at: ['Meter'], with: ['Track'], cls: 'pr-meter', role: 'img' }],
+};
+export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);
+/* a meter's shares (build.js meterCell) */
+export const METER = { 'Segment 1': 45, 'Segment 2': 30, 'Segment 3': 15 };
 
 /* Where a native control draws parts of the model. On the web a text field is a native
    <input> in core's field shell: the one element draws the well, the caret and the value, as
@@ -68,15 +90,17 @@ export const PLANE_CLASS = 'pr-group';
    content draw nothing of their own. */
 export const HELD = { rest: null, content: null, convex: 'convex', dipped: 'dipped', focus: 'focus', quiet: 'quiet', held: 'held', signal: 'signal', lift: 'lift', raised: 'raised', selected: 'selected' };
 
-/* Glyphs: core's icons. `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
-export const GLYPHS = { plus: { file: 'plus' }, close: { file: 'x' }, copy: { file: 'copy' }, check: { sprite: 'check' },
+/* Glyphs: core's icons, except the few the baseline draws its own way: those are its strokes
+   (build.js GLYPH), 2pt thick at every size (hub.css, .a-model-glyph path). `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
+export const GLYPHS = { plus: { file: 'plus' }, close: { path: 'M7.76 7.76l8.48 8.48M16.24 7.76l-8.48 8.48' }, copy: { file: 'copy' }, check: { path: 'M5.74 12.94l3.4 3.4M11.07 15.92l6.18-7.36' },
   /* the baseline's alert is a bar and a dot (build.js GLYPH.alert); core's sprite is circled */
-  alert: { path: 'M11.8 4.3v10.1M11.8 16.8v.4' }, chevron: { sprite: 'chevron' }, info: { path: 'M11.8 10.1v9.1M11.8 5.3v.4' }, /* the baseline's info: a stem and a dot (build.js GLYPH.info) */
-  search: { file: 'search' }, calendar: { file: 'calendar' },
+  alert: { path: 'M12 5.5v7.7M12 18v.01' }, chevron: { sprite: 'chevron' }, info: { path: 'M12 11.3v6.7M12 6.5v.01' }, /* the baseline's info: a stem and a dot (build.js GLYPH.info) */
+  search: { path: 'M15.84 9.84a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM14.96 15.5l3.68 3.68' }, calendar: { file: 'calendar' },
   /* core's icon set has none of these yet: drawn as the baseline draws them (build.js GLYPH) */
   minus: { path: 'M5.3 12h13.4' }, 'chevron-right': { path: 'M10 7l5 5-5 5' }, upload: { path: 'M12 19.2V7.2M7.7 11.5L12 7.2l4.3 4.3' },
   eye: { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z' },
   'eye-off': { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM4.6 18.2L19.4 5.8' },
+  square: { path: 'M8.8 4.8h6.4a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4H8.8a4 4 0 0 1-4-4V8.8a4 4 0 0 1 4-4z' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
@@ -99,6 +123,22 @@ export const CONTENT = {
   tooltip: { Trigger: 'info', Text: 'More about this setting', name: 'More about this setting' },
   'floating-window': { Title: 'Inspector', Close: 'close', Body: { resizing: 'Width 270, height 148', '*': 'Width 240, height 124' }, name: 'Inspector' },
   'overlay-arrow': { name: 'Overlay arrow' },
+  // feedback: the builder's words (build.js, the feedback drawers)
+  alert: { Title: { success: 'Changes saved', attention: 'Storage almost full', danger: 'Couldn’t save', '*': 'New version ready' }, Body: { success: 'Your edits are live.', attention: '2 GB of 20 GB left.', danger: 'Check your connection.', '*': 'Restart to update.' }, Dismiss: 'close', 'Dismiss name': 'Dismiss this alert', name: 'Alert' },
+  toast: { Message: 'Report published', Action: 'Undo', Dismiss: 'close', 'Dismiss name': 'Dismiss this message', name: 'Message' },
+  notification: { Title: 'Ada commented', Body: '“Looks good to ship.”', Timestamp: '2 min ago', Dismiss: 'close', 'Dismiss name': 'Dismiss this notification', name: 'Notification' },
+  progress: { Note: { determinate: '62%', indeterminate: 'Working…', complete: 'Done', error: 'Couldn’t finish', paused: 'Paused at 62%' }, name: 'Upload progress' },
+  'ring-progress': { Reading: '62%', name: 'Upload progress' },
+  'semi-circle-progress': { Reading: '62%', name: 'Upload progress' },
+  loader: { name: 'Loading' },
+  skeleton: { 'Arrived content': 'Quarterly report', name: 'Loading the report' },
+  'loading-overlay': { Text: 'Refreshing', name: 'Refreshing' },
+  'empty-state': { Title: { empty: 'No projects yet', 'no-results': 'No results', error: 'Couldn’t load', unauthorised: 'No access' }, Body: { empty: 'Create one to get started.', 'no-results': 'Try a different search.', error: 'Check your connection.', unauthorised: 'Ask an owner for access.' }, Action: { empty: 'New project', 'no-results': 'Clear search', error: 'Try again', unauthorised: 'Request access' }, name: 'Nothing to show' },
+  result: { Title: { success: 'Payment sent', error: 'Payment failed', warning: 'Check your details', info: 'Update ready', 'not-found': 'Page not found', unauthorised: 'No access' }, Body: { success: 'A receipt is on its way.', error: 'Nothing was charged.', warning: 'Some fields need a look.', info: 'Restart to finish.', 'not-found': 'It may have moved.', unauthorised: 'Ask an owner for access.' }, Action: { success: 'Done', error: 'Try again', warning: 'Review', info: 'Restart', 'not-found': 'Go home', unauthorised: 'Request access' }, name: 'Result' },
+  popconfirm: { Trigger: 'Delete', Text: 'Delete this file?', Cancel: 'Cancel', Confirm: 'Delete', name: 'Delete this file?' },
+  tour: { Target: 'Publish', Count: 'Step 2 of 4', Title: 'Publish here', Next: 'Next', name: 'Step 2 of 4' },
+  'meter-group': { Legend: 'Docs 45% · Media 30% · Other 15%', name: 'Storage: Docs 45%, Media 30%, Other 15%' },
+  banner: { Message: 'Maintenance at 22:00', Dismiss: 'close', 'Dismiss name': 'Dismiss this banner', name: 'Banner' },
   // inputs: the builder's words (build.js FIELDS and the input drawers)
   ...FIELD_WORDS(),
   'pin-input': { Label: 'Code', Digit: ['4', '7', '1', '9'], 'Helper Text': 'Check this field', name: 'Code' },

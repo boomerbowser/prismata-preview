@@ -23,6 +23,8 @@ for (const c of components) {
     const w = document.documentElement.clientWidth;
     return [...document.querySelectorAll('.a-state *')]
       .filter((e) => e.getBoundingClientRect().right > w + 1)
+      // a scene clips what it holds, as the board draws it (a drawer dragged past its edge)
+      .filter((e) => { const s = e.parentElement.closest('.a-model-layer:has(> .a-model-scene)'); return !(s && s.getBoundingClientRect().right <= w + 1); })
       .map((e) => e.getAttribute('data-part') || e.className)
       .slice(0, 3);
   });

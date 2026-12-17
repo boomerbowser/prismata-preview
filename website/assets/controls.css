@@ -32,8 +32,6 @@
 /* 4.0: a selected button is drawn by core's selected family (prismata.css); the
    site no longer repaints it in the primary colour. */
 :is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true]){text-decoration:none;}
-.pr-button.danger{color:var(--pr-text);border-color:var(--pr-rim);}
-.pr-button.danger::before{background:var(--pr-haze-fill);}
 /* Circular badges carry state; native semantics remain authoritative. */
 .pr-field-shell{display:inline-flex;align-items:center;min-width:0;border-radius:calc(var(--pr-radius,28px) - 7px + var(--pr-field-rim,12px));vertical-align:middle;}/* the rim and the dipped well are core's (R-50, 9A) */
 .pr-field-shell:has(.pr-input){width:100%;}

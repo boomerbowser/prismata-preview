@@ -2,7 +2,7 @@
  * checked against the baseline, so no specimen is drawn wrong or misses a feature.
  *
  * For each component of a category and each of its states this crops the baseline's own cell
- * (Prism, light) from the baseline's latest export of its board, and captures the page's live
+ * (Prism, light; dark with PRISMATA_MODE=dark) from the baseline's latest export of its board, and captures the page's live
  * specimen at the same scale, then writes one sheet per component with the two side by side.
  * Reading the sheets is the pass; tools/verify-specimens.mjs checks the parts, this shows the
  * look. Sketch is never opened (Meridian, 17 December 2026: rebuild only to test a builder or
@@ -25,11 +25,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ORIGIN = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
 const BASELINE = process.env.PRISMATA_BASELINE || resolve(HERE, '../../../core-next/baseline/Prismata Baseline');
 const EXPORT = process.env.PRISMATA_EXPORT || resolve(HERE, '../../../core/baseline/exports/v49');
+const MODE = process.env.PRISMATA_MODE === 'dark' ? 'dark' : 'light'; // the sheets compare light unless asked
 const MARGIN = 20; // layout: room around a cell for its shadows and focus halo
 /* Where each category is drawn (baseline/tools/check-model.mjs, DRAWN). */
 const DRAWN = {
   actions: { document: '04 Actions and inputs', page: 'Actions', board: /^Actions \/ Prism \/ Light$/, cell: 'Action' },
   inputs: { document: '04 Actions and inputs', page: 'Inputs', board: /^Inputs \/ .+ \/ Prism \/ Light$/, cell: 'Input' },
+  feedback: { document: '05 Navigation, overlays and feedback', page: 'Feedback', board: /^Feedback \/ Prism \/ Light$/, cell: 'Comp' },
   overlays: { document: '05 Navigation, overlays and feedback', page: 'Overlay components', board: /^Overlay components \/ Prism \/ Light$/, cell: 'Comp' },
 };
 
@@ -46,7 +48,7 @@ const cells = new Map();
 for (const f of readdirSync(join(tmp, 'pages'))) {
   const p = JSON.parse(readFileSync(join(tmp, 'pages', f), 'utf8'));
   if (p.name !== D.page) continue;
-  for (const b of p.layers) if (D.board.test(b.name)) for (const g of b.layers) if (g.name.startsWith(D.cell + ' / ')) cells.set(g.name, { board: b.name, frame: drawnBounds(g), size: b.frame });
+  for (const b of p.layers) if (D.board.test(MODE === 'dark' ? b.name.replace(/Dark$/, 'Light') : b.name) && b.name.endsWith(MODE === 'dark' ? 'Dark' : 'Light')) for (const g of b.layers) if (g.name.startsWith(D.cell + ' / ')) cells.set(g.name, { board: b.name, frame: drawnBounds(g), size: b.frame });
 }
 // A cell's place on its board is what it draws: some cells' group frames are not fitted to their
 // layers, so the bounds are the union of every leaf, through nested groups' offsets.
@@ -67,7 +69,7 @@ const boardUrl = (name) => {
   if (!boards.has(name)) { const f = join(EXPORT, D.document, `${name}.png`); boards.set(name, existsSync(f) ? 'data:image/png;base64,' + readFileSync(f).toString('base64') : null); }
   return boards.get(name);
 };
-const out = resolve(HERE, `../validation/alignment/${category}`);
+const out = resolve(HERE, `../validation/alignment/${category}${MODE === 'dark' ? '-dark' : ''}`);
 const shots = join(tmp, 'shots');
 mkdirSync(out, { recursive: true });
 mkdirSync(shots, { recursive: true });
@@ -78,7 +80,7 @@ for (const c of model.components) if (ids.includes(c.id)) for (const st of Objec
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
 // the baseline's cells are Prism, light: the page is shown in the same palette and mode
-await page.addInitScript(() => localStorage.setItem('prismata-design-system-v1', JSON.stringify({ palette: 'prism', mode: 'light' })));
+await page.addInitScript((mode) => localStorage.setItem('prismata-design-system-v1', JSON.stringify({ palette: 'prism', mode })), MODE);
 for (const id of ids) {
   await page.goto(`${ORIGIN}/components/${id}.html`, { waitUntil: 'load' });
   await page.waitForTimeout(400);

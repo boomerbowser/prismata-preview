@@ -204,6 +204,8 @@ body { margin: 0; color: var(--pr-text); }
    a note where a state shows nothing. Layout only; every material is core's. */
 .a-model-glyph { display: inline-flex; inline-size: 24px; block-size: 24px; }
 .a-model-glyph svg, svg.a-model-glyph { inline-size: 24px; block-size: 24px; }
+/* the baseline's glyphs are 2pt strokes whatever their size (build.js GLYPH) */
+.a-model-glyph path { vector-effect: non-scaling-stroke; }
 .a-model-icon { display: inline-flex; }
 .a-states .pr-button-face { white-space: nowrap; }
 .a-model-column { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -218,10 +220,11 @@ body { margin: 0; color: var(--pr-text); }
 .a-model-layer:not(:has(> .a-model-scene)) > * { position: static; }
 .a-model-layer:not(:has(> .a-model-scene)) > .a-model-frame { inline-size: 260px; }
 .a-model-scene { position: absolute; inset: 0; padding: 12px; display: flex; flex-direction: column; gap: 16px; }
-.a-model-scene-card { padding: 16px; }
-.a-model-scene-card .pr-haze { padding: 14px 24px; display: grid; gap: 4px; }
-.a-model-scene-card span { color: var(--pr-muted); font-size: 13px; }
-.a-model-scene-action { align-self: flex-start; pointer-events: none; }
+.a-model-scene-card { padding: 15px; border-radius: 34px; }
+.a-model-scene-card .pr-haze { padding: 14px 24px; display: grid; gap: 5px; box-sizing: border-box; min-block-size: 80px; align-content: start; }
+.a-model-scene-card strong { line-height: 21px; }
+.a-model-scene-card span { color: var(--pr-muted); font-size: 13px; line-height: 18px; }
+.a-model-scene-action.pr-button { align-self: flex-start; pointer-events: none; block-size: 44px; min-block-size: 44px; min-height: 44px; padding-block: 0; }
 .a-model-scrim { inset: 0; }
 .a-model-layer > [data-place=centre] { inset-block-start: 12px; inset-inline: 16px; }
 .a-model-layer > [data-place=end] { inset-block: 0; inset-inline-end: 0; inline-size: 60%; }
@@ -231,6 +234,13 @@ body { margin: 0; color: var(--pr-text); }
 .a-model-frame > [data-part=Close] { align-self: flex-end; order: -1; margin-block-end: -52px; }
 .a-model-frame.pr-dialog { inline-size: auto; padding: 16px; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px 12px; }
 .a-model-frame.pr-dialog > .a-model-fill { grid-column: 1 / -1; }
+/* as drawn (build.js dialogCell): the Haze 80pt tall across the panel, 40pt actions 16pt under it and apart */
+.a-model-frame.pr-dialog { grid-template-columns: auto auto 1fr; gap: 16px; padding: 15px; }
+.a-model-frame.pr-dialog > .pr-dialog-reading { display: grid; gap: 5px; box-sizing: border-box; block-size: 80px; padding: 14px 24px; align-content: start; }
+.a-model-frame.pr-dialog > .pr-dialog-reading + .pr-button { margin-block-start: 0; }
+.a-model-frame.pr-dialog > .pr-button { block-size: 40px; min-block-size: 40px; min-height: 40px; padding-block: 0; }
+.a-model-frame.pr-dialog strong.a-model-label { line-height: 21px; }
+.a-model-frame.pr-dialog span.a-model-label { line-height: 18px; }
 .a-model-fill { display: grid; gap: 4px; padding: 14px 24px; }
 .a-model-label { display: block; }
 span.a-model-label { color: var(--pr-muted); font-size: 13px; }
@@ -657,7 +667,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-model-row > [data-part=Source] { order: 0; }
 .a-model-row > [data-part=Move] { order: 1; align-self: center; }
 .a-model-row > [data-part=Target] { order: 2; }
-:is([data-part=Source], [data-part=Target]) { justify-content: flex-start; min-inline-size: 124px; border-radius: 34px; }
+[data-component=transfer] :is([data-part=Source], [data-part=Target]) { justify-content: flex-start; min-inline-size: 124px; border-radius: 34px; }
 [data-part=Source]:has(> [data-part=Empty]) { justify-content: center; }
 .a-model-frame .a-model-item[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
 .a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-content); justify-content: center; }
@@ -671,7 +681,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-model-field-label[data-prismata-signal=attention] { color: var(--pr-attention-ink); }
 .a-model-field-label[data-prismata-signal=danger] { color: var(--pr-danger-ink); }
 /* transfer rows: 100pt pills 44pt tall, 16pt apart, inside frames that keep three rows' height */
-:is([data-part=Source], [data-part=Target]) { min-block-size: 188px; padding: 12px; gap: 16px; }
+[data-component=transfer] :is([data-part=Source], [data-part=Target]) { min-block-size: 188px; padding: 12px; gap: 16px; }
 .a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item { inline-size: 100px; min-block-size: 44px; border-radius: 22px; font-size: 13px; }
 .a-model-frame:is([data-part=Source], [data-part=Target]) .a-model-item[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
 .a-model-frame .a-model-item.pr-haze::before, .a-model-cells .a-model-item.pr-haze::before { display: none; }
@@ -719,19 +729,11 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-model-frame > span[data-part=Close] { inline-size: 20px; block-size: 20px; min-height: 0; min-inline-size: 0; }
 .a-model-frame > span[data-part=Close] .a-model-glyph, .a-model-frame > span[data-part=Close] .a-model-glyph svg { inline-size: 20px; block-size: 20px; }
 .a-model-frame > [data-part="Resize handle"] { position: absolute; inset-inline-end: 12px; inset-block-end: 12px; inline-size: 12px; block-size: 12px; }
-.a-model-frame > [data-part="Resize handle"] > * { position: absolute; inset-inline-end: 0; inset-block-end: 0; background: var(--pr-muted); block-size: 2px; transform: rotate(-45deg); transform-origin: right; }
+.a-model-frame > [data-part="Resize handle"] > * { position: absolute; inset-inline-end: 0; inset-block-end: 0; background: var(--pr-muted); block-size: 2px; transform: rotate(-45deg); }
 .a-model-frame > [data-part="Resize handle"] > :first-child { inline-size: 12px; }
-.a-model-frame > [data-part="Resize handle"] > :last-child { inline-size: 6px; }
-[data-component=floating-window] { padding: 24px; }
-[data-component=floating-window] > .a-model-frame { position: relative; inline-size: 240px; }
-:is([data-state=dragging], [data-state=resizing])[data-component=floating-window] > .a-model-frame::before { content: ''; position: absolute; border: 1.5px dashed var(--pr-outline); border-radius: inherit; pointer-events: none; }
-[data-state=dragging][data-component=floating-window] > .a-model-frame::before { inset: -20px 20px 20px -20px; }
-[data-state=resizing][data-component=floating-window] > .a-model-frame::before { inset: 0 30px 24px 0; }
-[data-state=dragging][data-component=floating-window] > .a-model-frame { box-shadow: var(--pr-shadow-float); }
-[data-component=floating-window] { min-block-size: 0; overflow: visible; padding-block-end: 24px; }
+.a-model-frame > [data-part="Resize handle"] > :last-child { inline-size: 6px; inset-block-end: -3px; }
 .a-model-frame[data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); }
 .a-model-frame[data-prismata-state=lift] { box-shadow: var(--pr-shadow-float); transform: translateY(-2px); }
-[data-component=floating-window] > .a-model-frame { inset: auto; gap: 16px; padding: 20px 20px 28px; }
 
 .a-model-frame > span[data-part=Close] .a-model-glyph, .a-model-frame > span[data-part=Close] .a-model-glyph svg { inline-size: 14px; block-size: 14px; }
 
@@ -744,3 +746,138 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .pr-field-shell.block:has(> [data-part^="Tag"]) > .a-model-wellbox > :first-child { inline-size: 0; padding-inline: 0 48px; }
 .pr-field-shell.block:has(> [data-part^="Tag"]) .a-model-trail { inset-inline-end: 12px; }
 .pr-field-shell.block:has(> [data-part^="Tag"]) > .a-model-wellbox > :first-child:not([value=""]) { padding-inline-start: 24px; }
+
+/* Feedback, drawn from the model (05 Navigation, overlays and feedback; build.js, the feedback
+   drawers). A message is a Frost panel 16pt round its raised Haze, with its action beside it. */
+/* (the panel's 1pt rim is inside its 16pt, as drawn) */
+:is([data-component=alert], [data-component=toast], [data-component=notification], [data-component=banner]) > [data-part=Panel] { display: flex; flex-direction: row; align-items: flex-start; gap: 16px; padding: 15px; box-sizing: border-box; max-inline-size: 100%; }
+:is([data-component=alert], [data-component=toast], [data-component=notification], [data-component=banner]) .a-model-fill { flex: 1 1 0; min-inline-size: 0; }
+/* the Haze's corner follows the panel's: 34 less the 16 between them; one line is a pill */
+:is([data-component=alert], [data-component=notification], [data-component=empty-state], [data-component=result]) .a-model-fill { border-radius: 18px; }
+:is([data-component=toast], [data-component=banner], [data-component=popconfirm]) .a-model-fill { border-radius: 999px; }
+/* the board's lines: a label is 21pt tall, a caption 18 */
+:is([data-component=alert], [data-component=toast], [data-component=notification], [data-component=progress], [data-component=empty-state], [data-component=result], [data-component=popconfirm], [data-component=tour], [data-component=banner], [data-component=meter-group]) strong.a-model-label { line-height: 21px; }
+:is([data-component=alert], [data-component=notification], [data-component=progress], [data-component=empty-state], [data-component=result], [data-component=tour], [data-component=meter-group], [data-component=ring-progress]) span.a-model-label { line-height: 18px; }
+/* one line on its Haze is semibold, a title bold */
+:is([data-component=toast], [data-component=popconfirm], [data-component=banner]) .a-model-fill > strong, [data-component=notification][data-state=read] .a-model-fill > strong { font-weight: 600; }
+:is(.pr-symbol-well, .pr-progress-ring) .a-model-glyph, :is(.pr-symbol-well, .pr-progress-ring) .a-model-glyph svg { inline-size: 20px; block-size: 20px; }
+/* alert: 336 by 104, the well 16pt in, the words 16pt after it */
+[data-component=alert] > .a-model-frame { inline-size: 336px; }
+[data-component=alert] .a-model-fill { grid-template-columns: 32px 1fr; gap: 5px 16px; padding: 14px 24px 14px 16px; }
+[data-component=alert] .pr-symbol-well { grid-row: 1 / span 2; margin-block-start: 2px; }
+/* toast: 340 by 76; those behind it 8pt narrower a side and 12pt lower each */
+[data-component=toast].a-model-layer { position: relative; inline-size: 340px; max-inline-size: 100%; }
+[data-component=toast].a-model-layer > .a-model-frame[data-part=Panel] { position: relative; inset: auto; inline-size: 100%; align-items: center; }
+[data-component=toast] [data-part=Action] { inline-size: 68px; padding-inline: 0; }
+[data-component=toast] .a-model-fill { padding: 0 24px; align-content: center; min-block-size: 44px; }
+[data-component=toast].a-model-layer > .a-model-frame[data-part=Behind] { position: absolute; inline-size: auto; block-size: 76px; box-sizing: border-box; inset-inline: 16px; inset-block-start: 24px; }
+[data-component=toast].a-model-layer > .a-model-frame[data-part=Behind] + [data-part=Behind] { inset-inline: 8px; inset-block-start: 12px; }
+[data-component=toast][data-state=stacked].a-model-layer { padding-block-end: 24px; }
+/* notification: 340 by 124; the unread dot 16pt in, its title 16pt after it */
+[data-component=notification] > .a-model-frame { inline-size: 340px; }
+[data-component=notification] .a-model-fill { grid-template-columns: auto 1fr; gap: 4px 16px; padding: 14px 24px 12px; }
+[data-component=notification] .a-model-fill > .a-model-label { grid-column: 1 / -1; }
+[data-component=notification] .pr-unread-mark { align-self: center; margin-inline-start: -8px; }
+[data-component=notification] .pr-unread-mark + .a-model-label { grid-column: 2; font-weight: 800; }
+/* progress: 240 wide, 8 tall, its note 8pt under it, the glyph beside the note */
+[data-component=progress] { display: grid; grid-template-columns: auto 1fr; gap: 8px 4px; inline-size: 240px; align-items: center; }
+[data-component=progress] > .pr-progress { grid-column: 1 / -1; }
+[data-component=progress] > .a-model-label:nth-child(2) { grid-column: 1 / -1; }
+[data-component=progress] .a-model-glyph, [data-component=progress] .a-model-glyph svg { inline-size: 18px; block-size: 18px; }
+[data-component=progress]:is([data-state=complete], [data-state=error]) > :is(.a-model-label, .a-model-icon) { color: var(--a-signal-ink); }
+/* rings: the baseline's stroke is 6pt where core's token is 8 (asked on the feedback PR) */
+:is([data-component=ring-progress], [data-component=semi-circle-progress], [data-component=loader]).a-model-layer { inline-size: max-content; min-block-size: 0; }
+.pr-progress-ring { --pr-progress-ring-stroke: 6px; }
+.pr-progress-ring > .a-model-label { color: var(--pr-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pr-progress-ring.half > .a-model-label { align-self: end; margin-block-end: 4px; line-height: 18px; }
+/* skeleton: a 40pt round, two lines beside it, and the content arriving in the first's place */
+[data-component=skeleton].a-model-layer { display: block; position: relative; inline-size: 240px; block-size: 40px; min-block-size: 40px; border-radius: 0; }
+[data-component=skeleton].a-model-layer > * { position: absolute; }
+.a-model-bone { background-color: var(--pr-skeleton-bone); }
+.a-model-bone[data-part="Avatar bone"] { inset-block-start: 0; inset-inline-start: 0; inline-size: 40px; block-size: 40px; border-radius: 50%; --pr-shape-left: 0px; }
+.a-model-bone[data-part="Title bone"] { inset-block-start: 4px; inset-inline-start: 54px; inline-size: 180px; block-size: 14px; border-radius: 7px; --pr-shape-left: 54px; }
+.a-model-bone[data-part="Line bone"] { inset-block-start: 26px; inset-inline-start: 54px; inline-size: 130px; block-size: 12px; border-radius: 6px; --pr-shape-left: 54px; }
+[data-component=skeleton] > .a-model-label { inset-block-start: 0; inset-inline-start: 54px; line-height: 21px; }
+/* loading overlay: the region's own overlay, the region's corner, the ring before its words */
+[data-component=loading-overlay] > .a-model-scrim { inset: 12px 12px auto; block-size: 112px; border-radius: 34px; }
+[data-component=loading-overlay] > .pr-loader { inset-block-start: 60px; inset-inline-start: 96px; }
+[data-component=loading-overlay] > .a-model-label { inset-block-start: 57px; inset-inline-start: 128px; line-height: 21px; font-weight: 600; }
+.a-model-loader-small { --pr-loader-size: 16px; --pr-loader-stroke: 2px; }
+/* empty states and results: 320 by 208, everything centred, the glyph or its 36pt well 16pt down */
+:is([data-component=empty-state], [data-component=result]) > .a-model-frame { inline-size: 320px; max-inline-size: 100%; box-sizing: border-box; align-items: center; gap: 16px; padding: 15px; }
+:is([data-component=empty-state], [data-component=result]) > .a-model-frame > .pr-button { align-self: center; }
+:is([data-component=empty-state], [data-component=result]) .a-model-fill { align-self: stretch; justify-items: center; align-content: start; box-sizing: border-box; block-size: 120px; padding: 16px 24px; gap: 0; text-align: center; }
+:is([data-component=empty-state], [data-component=result]) .pr-symbol-well { --pr-symbol-well-size: 36px; }
+:is([data-component=empty-state], [data-component=result]) .a-model-fill > .a-model-icon { block-size: 36px; align-items: center; color: var(--pr-muted); }
+:is([data-component=empty-state], [data-component=result]) .a-model-fill > strong { margin-block: 10px 3px; }
+/* inline confirm: 300 wide, one line of Haze and its two actions beside each other */
+[data-component=popconfirm] > .a-model-frame { display: grid; grid-template-columns: auto auto 1fr; gap: 16px; padding: 15px; inline-size: 300px; max-inline-size: 100%; box-sizing: border-box; }
+[data-component=popconfirm] .a-model-fill { grid-column: 1 / -1; padding: 0 24px; align-content: center; min-block-size: 44px; }
+/* tour: the target above the overlay in its ring, the step beside it */
+.a-model-target { position: relative; display: inline-flex; }
+[data-component=tour] > .a-model-target { inset-block-start: 140px; inset-inline-start: 12px; }
+[data-component=tour] > .a-model-frame:not([data-place]) { inset-block: 100px auto; inset-inline: auto 12px; inline-size: 162px; block-size: 128px; box-sizing: border-box; padding: 17px 15px 15px; gap: 4px; }
+.a-model-target > .pr-button { block-size: 44px; min-block-size: 44px; min-height: 44px; padding-block: 0; }
+[data-component=tour] > .a-model-frame > .a-model-label { margin-inline-start: 8px; }
+[data-component=tour] > .a-model-frame > .pr-button { margin-block-start: auto; }
+/* meter: 240 by 12, its legend 10pt under it */
+[data-component=meter-group] { gap: 10px; }
+[data-component=meter-group] > .pr-meter { inline-size: 240px; max-inline-size: 100%; }
+:is([data-component=toast], [data-component=banner]) > [data-part=Panel] > .pr-button { align-self: center; }
+/* banner: 376 by 96, one pill of Haze, the 44pt dismiss centred beside it */
+[data-component=banner] > [data-part=Panel].a-model-frame { inline-size: 376px; align-items: center; }
+[data-component=banner] .a-model-fill { grid-template-columns: 32px 1fr; align-items: center; gap: 16px; padding: 16px 24px 16px 16px; }
+/* the actions inside a message or a panel are 40pt on the board, the dismiss a round */
+:is([data-component=alert], [data-component=toast], [data-component=notification], [data-component=empty-state], [data-component=result], [data-component=popconfirm], [data-component=tour]) > .a-model-frame > .pr-button { block-size: 40px; min-block-size: 40px; min-height: 40px; padding-block: 0; }
+:is([data-component=alert], [data-component=toast], [data-component=notification]) [data-part=Dismiss] { inline-size: 40px; min-inline-size: 40px; block-size: 40px; padding: 0; }
+[data-component=banner] [data-part=Dismiss] { inline-size: 44px; min-inline-size: 44px; block-size: 44px; min-height: 44px; padding: 0; }
+[data-part=Dismiss] .a-model-glyph, [data-part=Dismiss] .a-model-glyph svg { inline-size: 18px; block-size: 18px; }
+
+/* Alignment pass, overlays, second look (17 December 2026; build.js menuPanel, menuRows,
+   contextCell, hoverCardCell): the menu is 240pt wide and the context menu 220, their rows the
+   builder's height, semibold, the highlighted one a raised Haze; the link is in the primary */
+[data-component=menu] > .a-model-frame { inline-size: 240px; box-sizing: border-box; padding: 15px; gap: 0; border-radius: var(--pr-radius); }
+[data-component=menu] .a-model-item { block-size: 48px; padding-inline: 24px; border-radius: 24px; gap: 16px; }
+[data-component=menu] .a-model-item > strong { font-weight: 600; line-height: 21px; }
+[data-component=menu] .a-model-item[data-prismata-state=convex] { background: var(--pr-haze-fill); background-image: none; box-shadow: var(--pr-shadow-raised); }
+/* a menu with a ticked row keeps the tick's room on every row */
+[data-component=menu][data-state=checked-item] .a-model-item { padding-inline-start: 50px; }
+[data-component=menu][data-state=checked-item] .a-model-item:has(> [data-part=Check]) { padding-inline-start: 16px; }
+[data-component=menu] .a-model-item > [data-part=Check] { margin: 0; }
+[data-component=menu] .a-model-item > [data-part=Check] .a-model-glyph { inline-size: 18px; block-size: 18px; }
+[data-component=context-menu] > [data-place=menu].a-model-frame { inline-size: 220px; box-sizing: border-box; inset-block-start: 36px; inset-inline-end: 12px; padding: 15px 39px; gap: 0; border-radius: var(--pr-radius); }
+[data-component=context-menu] > .a-model-frame > .a-model-label { font-weight: 600; line-height: 48px; }
+/* the drawer: 176pt of the scene, rows 40pt apart from 80; dragged, it has followed the finger 48pt */
+[data-component=drawer] > [data-place=end].a-model-frame { inline-size: 176px; box-sizing: border-box; padding: 15px 15px 15px 23px; gap: 0; align-content: start; border-start-end-radius: 0; border-end-end-radius: 0; }
+[data-component=drawer] > .a-model-frame > strong { font-weight: 600; line-height: 40px; }
+[data-component=drawer] > .a-model-frame > strong[data-part=Label] { font-weight: 700; }
+[data-component=drawer] > .a-model-frame > [data-part=Label] + * + * { margin-block-start: 14px; }
+[data-component=drawer] > .a-model-frame > [data-part=Close] .a-model-glyph { inline-size: 18px; block-size: 18px; }
+[data-component=drawer][data-state=dragging] > [data-place=end].a-model-frame { inset-inline-end: -48px; }
+.a-model-anchor { color: var(--pr-primary); font-weight: 600; text-decoration-color: currentColor; }
+/* the overlay arrow: a 230 by 48 overlay with the point under it at 40pt (build.js arrowCell) */
+[data-component=overlay-arrow].a-model-layer { inline-size: 230px; padding-block-end: 10px; }
+[data-component=overlay-arrow].a-model-layer > .a-model-frame:not([data-place]) { order: -1; inset: auto; inline-size: 230px; block-size: 48px; box-sizing: border-box; border-radius: 18px; position: relative; z-index: 1; }
+[data-component=overlay-arrow].a-model-layer > .a-model-arrow { position: relative; margin: -7px 0 0 33px; }
+/* the tooltip: 196 by 36, its corner 18, 16pt above its 44pt trigger */
+[data-component=tooltip] { gap: 16px; }
+[data-component=tooltip] > .a-model-frame { inline-size: 196px; block-size: 36px; box-sizing: border-box; padding: 8px 15px; border-radius: 18px; }
+[data-component=tooltip] > .a-model-frame > span { line-height: 18px; color: var(--pr-text); }
+[data-component=tooltip] > .a-model-arrow { margin: -23px 0 -7px 15px; }
+[data-component=tooltip] > .pr-button, [data-model-state] > .pr-button.icon-only[data-part=Trigger] { block-size: 44px; inline-size: 44px; min-block-size: 44px; min-height: 44px; min-inline-size: 44px; padding: 0; }
+/* the floating window (build.js floatingCell): 240 by 124, its title 24pt in, its Haze 16pt in
+   from 52; dragged, it has left its place by 22 and 12, dashed behind it; resizing, 270 by
+   148 with its size before dashed over it */
+[data-component=floating-window].a-model-layer { position: relative; inline-size: max-content; min-block-size: 0; overflow: visible; padding: 0; }
+[data-component=floating-window].a-model-layer > .a-model-frame { position: relative; inset: auto; box-sizing: border-box; inline-size: 240px; block-size: 124px; grid-template-rows: 21px 1fr; align-content: stretch; align-items: stretch; gap: 15px 16px; padding: 15px; }
+[data-component=floating-window] > .a-model-frame > [data-part=Title] { margin-inline-start: 8px; line-height: 21px; }
+[data-component=floating-window] > .a-model-frame > span[data-part=Close] { color: var(--pr-muted); }
+[data-component=floating-window] > .a-model-frame > span[data-part=Close] :is(.a-model-glyph, .a-model-glyph svg), [data-component=floating-window] > .a-model-frame > span[data-part=Close] svg.a-model-glyph { inline-size: 20px; block-size: 20px; }
+[data-component=floating-window] .a-model-fill { border-radius: 18px; padding: 16px 24px; align-content: start; }
+[data-component=floating-window] .a-model-fill > span { line-height: 18px; }
+[data-component=floating-window]:is([data-state=dragging], [data-state=resizing])::before, [data-component=floating-window][data-state=resizing]::after { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 240px; block-size: 124px; box-sizing: border-box; border: 1.5px dashed var(--pr-outline); border-radius: 34px; pointer-events: none; }
+[data-component=floating-window][data-state=dragging]::before { content: ''; }
+[data-component=floating-window][data-state=resizing]::after { content: ''; z-index: 2; }
+[data-component=floating-window][data-state=dragging].a-model-layer { padding: 12px 0 0 22px; }
+[data-component=floating-window][data-state=dragging] > .a-model-frame { background: var(--pr-surface); box-shadow: var(--pr-shadow-float); transform: none; }
+[data-component=floating-window][data-state=resizing].a-model-layer > .a-model-frame { inline-size: 270px; block-size: 148px; }

@@ -28,12 +28,17 @@ const models = index.categories.flatMap((c) => json(resolve(CORE, c.file)).compo
 /* What the web draws for a component in a state: its parts in that state, the plane's
    hairlines drawn by the plane itself. */
 function expected(c, st) {
+  if (!c.parts.length) return ['(nothing drawn)'];
   const parts = c.parts.filter((p) => !p.when || p.when.includes(st));
   if (!parts.length) return ['(not shown)'];
   if (parts.length === 1 && parts[0].pattern) return [parts[0].name];
   const plane = parts.find((p) => p.name === 'Plane' && p.pattern);
   if (plane) return ['Plane', ...parts.filter((p) => p !== plane && p.kind !== 'divider').map((p) => p.name)];
-  return ['(column)', ...parts.filter((p) => p.pattern).map((p) => p.name)];
+  if (parts.every((p) => p.pattern)) return ['(column)', ...parts.map((p) => p.name)];
+  // the general case: every part in the state, in order, what it holds after it
+  const out = [];
+  (function walk(ps) { for (const p of ps) { if (p.when && !p.when.includes(st)) continue; const n = typeof p.repeats === 'number' ? p.repeats : 1; for (let k = 0; k < n; k++) { out.push(p.name); if (!p.pattern && !p.standIn) walk(p.parts || []); } } })(c.parts);
+  return out;
 }
 
 const failures = [];

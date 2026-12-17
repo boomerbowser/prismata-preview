@@ -14,7 +14,17 @@
 export const ROLE = {
   action: { element: 'button', attrs: { type: 'button' } },
   container: { element: 'div', attrs: { role: 'group' } },
+  overlay: { element: 'div', attrs: { role: 'dialog' } },
+  display: { element: 'span', attrs: { 'aria-hidden': 'true' } },
+  navigation: { element: 'a', attrs: { href: '#' } },
 };
+
+/* A frame is the class core draws its surface with. A Haze fill is .pr-haze, raised where the
+   model says so. */
+export const FRAME_CLASS = { frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin' };
+
+/* Where a layered component's parts sit over its scene (layout, the web's own placing). */
+export const PLACE = { dialog: { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'end' } };
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
@@ -28,7 +38,7 @@ export const PLANE_CLASS = 'pr-group';
 export const HELD = { rest: null, content: null, convex: 'convex', dipped: 'dipped', focus: 'focus', quiet: 'quiet', held: 'held', signal: 'signal', lift: 'lift', raised: 'raised', selected: 'selected' };
 
 /* Glyphs: core's icons. `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
-export const GLYPHS = { plus: { file: 'plus' }, close: { file: 'x' }, copy: { file: 'copy' }, check: { sprite: 'check' }, alert: { sprite: 'alert' }, chevron: { sprite: 'chevron' } };
+export const GLYPHS = { plus: { file: 'plus' }, close: { file: 'x' }, copy: { file: 'copy' }, check: { sprite: 'check' }, alert: { sprite: 'alert' }, chevron: { sprite: 'chevron' }, info: { sprite: 'info' } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 export const CONTENT = {
@@ -41,10 +51,26 @@ export const CONTENT = {
   'split-button': { Action: 'Export', Disclosure: 'chevron', name: 'Export' },
   'action-bar': { Count: '3 selected', Move: 'Move', Clear: 'close', name: 'Selection actions' },
   'speed-dial': { 'Action Photo': 'Photo', 'Action File': 'File', 'Action Link': 'Link', Trigger: { open: 'close', '*': 'plus' }, name: 'Create' },
+  dialog: { Title: 'Publish this report?', Body: 'Everyone in Atlas will see it.', Cancel: 'Cancel', Confirm: 'Publish', name: 'Publish this report?' },
+  drawer: { Label: 'Filters', Close: 'close', Row: ['Status', 'Owner', 'Date'], name: 'Filters' },
+  menu: { Trigger: 'Actions', 'Item 1': 'Rename', 'Item 2': 'Duplicate', 'Item 3': 'Archive', Check: 'check', name: 'Actions' },
+  'context-menu': { Item: ['Open', 'Copy link', 'Rename'], name: 'Actions for this report' },
+  popover: { Trigger: 'Share', Title: 'Share this report', Body: 'Anyone with the link can view.', name: 'Share this report' },
+  'hover-card': { Trigger: 'Meridian Digital', Title: 'Meridian Digital', Body: 'Design studio, 12 members', name: 'Meridian Digital' },
+  tooltip: { Trigger: 'info', Text: 'More about this setting', name: 'More about this setting' },
+  'floating-window': { Title: 'Inspector', Close: 'close', Body: { resizing: 'Width 270, height 148', '*': 'Width 240, height 124' }, name: 'Inspector' },
+  'overlay-arrow': { name: 'Overlay arrow' },
 };
 
-export function content(id, part, state) {
+/* Product content, drawn as the baseline's stand-ins. */
+export const STAND_IN = {
+  scene: { title: 'Quarterly report', body: 'Revenue grew across every region.', action: 'Publish' },
+  anchor: { text: 'Meridian Digital' },
+};
+
+export function content(id, part, state, index) {
   const v = (CONTENT[id] || {})[part];
+  if (Array.isArray(v)) return v[index || 0];
   if (v && typeof v === 'object') return state in v ? v[state] : v['*'];
   return v;
 }

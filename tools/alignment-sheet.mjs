@@ -78,10 +78,13 @@ const want = [];
 for (const c of model.components) if (ids.includes(c.id)) for (const st of Object.keys(c.states)) { const cell = cells.get(`${D.cell} / ${c.id} / ${st}`); if (cell) want.push([c.id, st, cell]); }
 
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+// held still, as the board draws a movement: an indeterminate bar or ring on its still frame (R-12, R-13)
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
 // the baseline's cells are Prism, light: the page is shown in the same palette and mode
 await page.addInitScript((mode) => localStorage.setItem('prismata-design-system-v1', JSON.stringify({ palette: 'prism', mode })), MODE);
 for (const id of ids) {
+  // the skeleton's still form has no band (R-44), and the board draws the band: let it sweep
+  await page.emulateMedia({ reducedMotion: id === 'skeleton' ? 'no-preference' : 'reduce' });
   await page.goto(`${ORIGIN}/components/${id}.html`, { waitUntil: 'load' });
   await page.waitForTimeout(400);
   const rows = [];

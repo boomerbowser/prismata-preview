@@ -785,9 +785,8 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 [data-component=progress] > .a-model-label:nth-child(2) { grid-column: 1 / -1; }
 [data-component=progress] .a-model-glyph, [data-component=progress] .a-model-glyph svg { inline-size: 18px; block-size: 18px; }
 [data-component=progress]:is([data-state=complete], [data-state=error]) > :is(.a-model-label, .a-model-icon) { color: var(--a-signal-ink); }
-/* rings: the baseline's stroke is 6pt where core's token is 8 (asked on the feedback PR) */
+/* rings */
 :is([data-component=ring-progress], [data-component=semi-circle-progress], [data-component=loader]).a-model-layer { inline-size: max-content; min-block-size: 0; }
-.pr-progress-ring { --pr-progress-ring-stroke: 6px; }
 .pr-progress-ring > .a-model-label { color: var(--pr-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .pr-progress-ring.half > .a-model-label { align-self: end; margin-block-end: 4px; line-height: 18px; }
 /* skeleton: a 40pt round, two lines beside it, and the content arriving in the first's place */

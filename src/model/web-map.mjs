@@ -50,6 +50,9 @@ export const DRAWN_AS = {
   /* the rail's destinations are core's entries: the first is current (its dot) when expanded and
      selected when narrow or collapsed; narrow stacks each glyph over its label */
   'nav-rail': [1, 2, 3, 4].map((n) => ({ at: [`Destination ${n}`], with: ['Fill', 'Tint', 'Location dot'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: n === 1 ? ['expanded'] : [], selected: n === 1 ? ['narrow', 'collapsed'] : [], clsIn: { narrow: 'stacked' } })),
+  /* bottom navigation: core's stacked entries on their Haze fills; selected dips under the tint,
+     pressed dips without it */
+  'bottom-navigation': [1, 2, 3].map((n) => ({ at: [`Destination ${n}`], with: ['Chosen', 'Fill', 'Tint'], cls: 'pr-nav-item stacked a-model-tile', element: 'a', attrs: { href: '#', tabindex: '-1' }, selected: n === 1 ? ['at-rest', 'pressed', 'focus-visible'] : n === 2 ? ['selected'] : [], clsIn: n === 2 ? { pressed: 'stacked a-model-tile a-model-pressed' } : {} })),
   'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'], disabled: ['disabled'] }],
 };
 export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);

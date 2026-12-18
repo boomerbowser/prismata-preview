@@ -307,6 +307,8 @@ export default {
           const strip = rest.filter((p) => !below.includes(p));
           return h('div', { class: 'a-model-column' }, [h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'tablist', 'aria-label': content(C.id, 'name', st) || C.name }, strip.flatMap(draw).filter(Boolean))].concat(below.flatMap(draw).filter(Boolean)));
         }
+        // destinations core draws as its own entries (bottom navigation) stand on a plain Resin plane
+        if (DRAWN_AS[C.id]) return h('div', { class: 'pr-resin a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'group', 'aria-label': content(C.id, 'name', st) || C.name }, rest.flatMap(draw).filter(Boolean));
         if (backing) return h('div', { class: 'pr-dock', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'group', 'aria-label': content(C.id, 'name', st) || C.name }, [h('div', { class: 'pr-dock-inner', 'data-part': backing.name }, rest.filter((p) => p !== backing).flatMap(draw).filter(Boolean))]);
         return h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'radiogroup', 'aria-label': content(C.id, 'name', st) || C.name, 'data-quiet': HELD[family] === 'quiet' ? '' : undefined }, rest.flatMap(draw).filter(Boolean));
       }

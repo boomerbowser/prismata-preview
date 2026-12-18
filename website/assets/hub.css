@@ -963,3 +963,42 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 [data-component=affix] [data-part=Bar] ~ [data-part="Affix label"] { inset-block-start: 17.5px; inset-inline-start: 36px; z-index: 1; }
 [data-component=affix] :has(> [data-part=Bar]) .a-model-scene-card { translate: 0 22px; }
 [data-component=tree-view] .a-model-file { display: inline-flex; align-items: center; gap: 12px; }
+/* bottom navigation: a Resin plane holding three 92x70 tiles on raised Haze, 16px apart */
+[data-component=bottom-navigation] .a-model-plane { display: flex; gap: 16px; padding: 16px; border-radius: 999px; width: 340px; }
+[data-component=bottom-navigation] .a-model-tile { flex: 1; min-height: 70px; background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-raised, var(--pr-shadow-float)); font-size: 14px; }
+[data-component=bottom-navigation] .a-model-tile.a-model-pressed { box-shadow: var(--pr-shadow-dipped); }
+/* the navigation menu: a row of triggers, the open one on a Resin pill, its Frost panel below in two columns */
+.a-states[data-component=navigation-menu] [data-state] { flex-wrap: wrap; align-items: center; gap: 8px 4px; width: 420px; }
+[data-component=navigation-menu] [data-part^="Item "] { display: inline-flex; align-items: center; gap: 16px; padding: 10px 20px; border-radius: 999px; }
+[data-component=navigation-menu] [data-part^="Item 2 + Open"] { background: var(--pr-resin-fill); border: 1px solid var(--pr-rim); box-shadow: var(--pr-shadow-float); }
+[data-component=navigation-menu] [data-part=Panel] { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+[data-component=navigation-menu] [data-part=Panel] [data-part^="Link "] { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+[data-component=navigation-menu] [data-part=Note] { color: var(--pr-muted); font-size: 14px; }
+.a-states[data-component=bottom-navigation] .a-model-tile { min-width: 0; }
+.a-states[data-component=navigation-menu] [data-state] { width: 460px; }
+:is([data-component=navigation-menu], [data-component=menubar]) [data-part^="Item "] .a-model-label { font-weight: 600; }
+/* the menubar: its triggers in a row, the open one on a Resin pill, its Frost menu under it */
+.a-states[data-component=menubar] [data-state] { flex-wrap: wrap; align-items: center; gap: 12px 8px; width: 320px; }
+[data-component=menubar] [data-part^="Item "] { display: inline-flex; padding: 10px 20px; border-radius: 999px; }
+[data-component=menubar] [data-part^="Item 2 + Open"] { background: var(--pr-resin-fill); border: 1px solid var(--pr-rim); box-shadow: var(--pr-shadow-float); }
+[data-component=menubar] [data-part=Menu] { flex-basis: 200px; margin-inline-start: 88px; display: flex; flex-direction: column; gap: 22px; padding: 28px 40px; border-radius: 28px; }
+[data-component=menubar] [data-part=Menu] .a-model-label { font-weight: 500; }
+/* the submenu: the menu, its open row on raised Haze, and the submenu beside it at that row */
+.a-states[data-component=submenu] [data-state] { flex-direction: row; align-items: center; gap: 16px; }
+[data-component=submenu] [data-part=Menu] { display: grid; grid-template-columns: 1fr; row-gap: 4px; width: 192px; padding: 24px 16px; border-radius: 28px; }
+[data-component=submenu] [data-part=Menu] > [data-part=Highlight] { grid-row: 2; grid-column: 1; min-height: 48px; border-radius: 999px; }
+[data-component=submenu] [data-part=Menu] > [data-part="Open row"] { grid-row: 2; grid-column: 1; z-index: 1; display: flex; justify-content: space-between; padding: 0 24px; }
+[data-component=submenu] [data-part=Menu] > [data-part="Last row"] { grid-row: 3; }
+[data-component=submenu] [data-part=Menu] > :is([data-part="First row"], [data-part="Last row"]) { padding: 12px 24px; }
+[data-component=submenu] [data-part=Submenu] { display: flex; flex-direction: column; gap: 4px; width: 192px; padding: 24px 16px; border-radius: 28px; }
+[data-component=submenu] [data-part=Submenu] > * { padding: 12px 24px; border-radius: 999px; }
+[data-component=submenu] .a-model-label { font-weight: 500; }
+/* the table of contents: 36px entries on the Haze fill, the second level 16px in and muted */
+[data-component=table-of-contents] [data-part=Fill] { display: flex; flex-direction: column; gap: 0; padding: 16px 8px; border-radius: 20px; }
+[data-component=table-of-contents] [data-part=Fill] > * { width: 100%; min-height: 36px; padding: 0 20px; justify-content: flex-start; border-radius: 999px; }
+[data-component=table-of-contents] [data-part^="Entry 3"] { padding-inline-start: 36px; color: var(--pr-muted); }
+[data-component=table-of-contents] .a-model-label { font-weight: 600; }
+.a-states[data-component=submenu] [data-state] { display: flex; }
+[data-component=submenu] [data-part=Submenu] > [data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); background: var(--pr-haze-fill); }
+.a-states[data-component=submenu] [data-state] { flex-wrap: nowrap; }
+[data-component=table-of-contents] [data-part^="Entry 3"] .a-model-label { color: var(--pr-muted); }

@@ -103,19 +103,24 @@ export default {
     function oneElement(p, { rule, carried, held }) {
       const names = [p.name].concat(carried.map((q) => q.name)), sig = names.map((n) => (changes[n] || {}).signal).find(Boolean);
       const share = rule.role === 'progressbar' ? shareOf(st) : null;
-      const attrs = Object.assign({ class: rule.cls, 'data-part': names.join(' + '), 'data-prismata-state': heldFor(p.name, false) || (rule.element ? HELD[family] : null) || undefined, 'data-prismata-signal': sig || undefined }, rule.attrs || {});
+      const attrs = Object.assign({ class: rule.cls, 'data-part': names.join(' + '), 'data-prismata-state': heldFor(p.name, false) || (rule.element && !Object.keys(changes).length ? HELD[family] : null) || undefined, 'data-prismata-signal': sig || undefined }, rule.attrs || {});
       if (rule.role) { attrs.role = rule.role; attrs['aria-label'] = content(C.id, 'name', st) || C.name; } else if (!rule.element) attrs['aria-hidden'] = 'true';
       // a link core draws as one element (the nav link): current and disabled are its attributes
       if ((rule.current || []).includes(st)) attrs['aria-current'] = 'page';
       if ((rule.selected || []).includes(st)) attrs['aria-selected'] = 'true';
+      if (rule.pressed) attrs['aria-pressed'] = String(rule.pressed.includes(st));
       if (rule.clsIn && rule.clsIn[st]) attrs.class = `${rule.cls} ${rule.clsIn[st]}`;
-      if (HELD[family] === 'quiet' && rule.element) attrs['aria-disabled'] = 'true';
+      if ((rule.disabled || []).includes(st)) attrs['aria-disabled'] = 'true';
       if (share != null) { attrs['aria-valuenow'] = share; attrs['aria-valuemin'] = 0; attrs['aria-valuemax'] = 100; attrs.style = { '--pr-progress-value': share + '%' }; }
       held.forEach((q) => skip.delete(q));
       // the part the element stands at is drawn inside it when it is one it holds (the nav link's glyph)
       const self = !(rule.holds || []).includes(p.name) ? [] : p.kind === 'symbol' ? [h('span', { class: 'a-model-icon', 'data-subpart': p.name, 'aria-hidden': 'true' }, [glyph(content(C.id, p.name, st) ?? p.drawnAs)])] : p.kind === 'label' ? [words(p, 0)] : [];
-      const inside = self.concat(held.flatMap(draw), p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
+      // the words of a label the element carries (the first page's number, inside its shell)
+      const said = carried.filter((q) => q.kind === 'label').map((q) => words(q, 0));
+      const inside = self.concat(said, held.flatMap(draw), p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
       held.forEach((q) => skip.add(q));
+      // a button of core's wears its face around what it holds
+      if (/\bpr-button\b/.test(rule.cls)) return h(rule.element || 'button', attrs, [h('span', { class: 'pr-button-face' }, inside.filter(Boolean))]);
       return h(rule.element || 'div', attrs, inside.filter(Boolean));
     }
     // A holder draws the faces it begins with (a raised option, a dipped cell, a tag's Haze)
@@ -294,6 +299,12 @@ export default {
         const rest = all.filter((p) => p.kind !== 'sheen');
         // a plane with a Stone backing is core's dock: the backing holds the destinations
         const backing = rest.find((p) => p.drawnAs === 'Stone');
+        // a panel the strip opens (the tabs' Frost panel) stands below the plane, not in it
+        const below = rest.filter((p) => p.kind === 'frame' && !inside.includes(p));
+        if (below.length) {
+          const strip = rest.filter((p) => !below.includes(p));
+          return h('div', { class: 'a-model-column' }, [h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'tablist', 'aria-label': content(C.id, 'name', st) || C.name }, strip.flatMap(draw).filter(Boolean))].concat(below.flatMap(draw).filter(Boolean)));
+        }
         if (backing) return h('div', { class: 'pr-dock', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'group', 'aria-label': content(C.id, 'name', st) || C.name }, [h('div', { class: 'pr-dock-inner', 'data-part': backing.name }, rest.filter((p) => p !== backing).flatMap(draw).filter(Boolean))]);
         return h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'radiogroup', 'aria-label': content(C.id, 'name', st) || C.name, 'data-quiet': HELD[family] === 'quiet' ? '' : undefined }, rest.flatMap(draw).filter(Boolean));
       }

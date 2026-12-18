@@ -224,6 +224,8 @@ export default {
         case 'label':
           // a held file row: core's ring before the name (build.js fileRow)
           if (p.name === 'Name' && HELD[family] === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
+          // a held row (the tree's loading child): core's ring before its words
+          if ((changes[parentOf(p)] || {}).family === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
           return h(p.type === 'label' ? 'strong' : 'span', Object.assign({ class: ['a-model-label'].concat(((n) => (n === 'item' ? [] : ['a-model-' + n]))((p.drawnAs || p.name).toLowerCase().replace(/[^a-z]+/g, '-'))).join(' ') }, base), words(p, k));
         case 'symbol': return h('span', Object.assign({ class: 'a-model-icon' }, base), [glyph(content(C.id, p.name, st) ?? p.drawnAs)]);
         case 'mark':

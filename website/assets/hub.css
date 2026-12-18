@@ -933,3 +933,33 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-part="Step 2"][data-prismata-state=quiet] > * { opacity: .55; }
 .a-states :has(> [data-part="Step 1"]):has([data-part="Step 2"] > [data-part=Done]) [data-part="Second connector"] { background: var(--pr-primary); }
 .a-states [data-part^="Step "] > [data-part=Alert] { z-index: 1; color: var(--pr-danger-ink); }
+/* the command palette: a Resin panel centred over the page, its search well holding the glyph or
+   ring and the query, the group heading, the raised Haze row under the first result, the hints last */
+[data-component=command-palette] [data-part=Frame] { display: grid; grid-template-columns: 44px 1fr; align-items: center; row-gap: 8px; padding: 16px; }
+[data-component=command-palette] [data-part=Frame] > * { grid-column: 1 / -1; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Search] { grid-row: 1; min-height: 44px; border-radius: 999px; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Search symbol"] { grid-row: 1; grid-column: 1; justify-self: center; z-index: 1; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Search] .pr-loading-ring { position: absolute; inset-inline-start: 12px; inset-block-start: 10px; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Search] { position: relative; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Query] { grid-row: 1; grid-column: 2; z-index: 1; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Highlight] { grid-row: 3; min-height: 44px; border-radius: 999px; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Result 1"] { grid-row: 3; padding-inline: 24px; z-index: 1; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Result 2"] { padding-inline: 24px; }
+[data-component=command-palette] [data-part=Frame] > :is([data-part="Group heading"], [data-part="Held note"], [data-part=Empty], [data-part="Shortcut hint"]) { padding-inline: 12px; color: var(--pr-muted); }
+[data-component=command-palette] [data-part=Frame] { min-height: 236px; grid-template-rows: auto auto auto auto 1fr auto; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Shortcut hint"] { grid-row: 6; align-self: end; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Result 2"] { grid-row: 4; }
+/* the tree: a Resin panel of 36px raised Haze rows, 16px apart; children 20px in beside their guide */
+[data-component=tree-view] [data-part=Tree] { display: flex; flex-direction: column; gap: 16px; padding: 16px; width: 240px; border-radius: 28px; }
+[data-component=tree-view] [data-part=Tree] button { position: relative; width: 100%; min-height: 36px; padding: 0 20px; justify-content: flex-start; gap: 10px; border-radius: 18px; }
+[data-component=tree-view] [data-part=Tree] :is([data-part^="First child"], [data-part^="Second child"]) { margin-inline-start: 20px; width: calc(100% - 20px); }
+[data-component=tree-view] [data-part=Tree] { position: relative; }
+[data-component=tree-view] [data-part^="Indent guide"] { position: absolute; inset-inline-start: 26px; inset-block-start: 60px; width: 1px; height: 52px; margin: 0; border: 0; background: var(--pr-edge); }
+[data-component=tree-view] [data-part="Indent guide 2"] { inset-block-start: 112px; }
+[data-component=tree-view] [data-part=Open][data-prismata-state=dipped] { display: grid; place-items: center; width: 24px; height: 24px; margin-inline-start: -4px; border-radius: 50%; box-shadow: var(--pr-shadow-dipped); }
+/* the affix: inline, its words under the card; pinned, a Resin bar across the top (12px in, 44px) holding them */
+[data-component=affix] [data-part="Affix label"] { position: absolute; inset-block-start: 140px; inset-inline-start: 16px; font-weight: 650; }
+[data-component=affix] [data-part=Bar] { position: absolute; inset-block-start: 6px; inset-inline-start: 12px; width: 296px; height: 44px; border-radius: 999px; }
+[data-component=affix] [data-part=Bar] ~ [data-part="Affix label"] { inset-block-start: 17.5px; inset-inline-start: 36px; z-index: 1; }
+[data-component=affix] :has(> [data-part=Bar]) .a-model-scene-card { translate: 0 22px; }
+[data-component=tree-view] .a-model-file { display: inline-flex; align-items: center; gap: 12px; }

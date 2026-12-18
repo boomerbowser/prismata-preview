@@ -48,7 +48,7 @@ function onTabKey(event) {
   </div>
 
   <section id="panel-overview" class="a-tab-panel" role="tabpanel" aria-labelledby="tab-overview" :hidden="open !== 'overview'">
-    <div class="a-states pr-frost" :aria-label="`The ${component.name.toLowerCase()} in its states`" role="group">
+    <div class="a-states pr-frost" :data-component="component.id" :aria-label="`The ${component.name.toLowerCase()} in its states`" role="group">
       <figure v-for="[state, caption] in STATES" :key="state" class="a-state" :data-model-state="state">
         <ModelSpecimen :component="model" :patterns="patterns" :state="state" :icons="icons" :base="base" />
         <figcaption>{{ caption }}</figcaption>

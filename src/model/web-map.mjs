@@ -88,7 +88,7 @@ export const NATIVE = {
 export const FRAME_CLASS = { frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin' };
 
 /* Where a layered component's parts sit over its scene (layout, the web's own placing). */
-export const PLACE = { dialog: { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'menu' } };
+export const PLACE = { dialog: { Frame: 'centre' }, 'command-palette': { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'menu' } };
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
@@ -128,7 +128,7 @@ export const CONTENT = {
   tabs: { Tab: ['Day', 'Week', 'Month'], 'Panel text': { selected: 'Week view', '*': 'Day view' }, name: 'Range' },
   pagination: { Previous: 'chevron-left', Next: 'chevron-right', Page: ['1', '2', '3'], Label: '1', 'Page 2': '2', 'Page 3': '3', Ellipsis: '…', name: 'Pages' },
   stepper: { 'Step 1 Step label': 'Details', 'Step 2 Step label': 'Review', 'Step 3 Step label': 'Send', 'Step 2 Number': '2', 'Step 3 Number': '3', name: 'Progress' },
-  burger: { Button: { open: 'close', '*': 'bars' }, name: 'Menu' },
+  burger: { Icon: { open: 'close', '*': 'bars' }, name: 'Menu' },
   'command-palette': { Query: { searching: 'rep', loading: 'rep', empty: 'zzz', '*': 'Search or jump to…' }, 'Group heading': 'Reports', 'Result 1': 'Quarterly report', 'Result 2': 'Reports by region', 'Held note': { loading: 'Loading…', '*': 'Searching…' }, Empty: 'No results for “zzz”', 'Shortcut hint': '↵ open     esc close', name: 'Search' },
   'tree-view': { 'Parent row': 'Reports', 'First child': { loading: 'Loading…', '*': 'Q3 summary' }, 'Second child': 'Q4 plan', 'Sibling row': 'Settings', name: 'Files' },
   affix: { 'Affix label': 'Filters:  All · Open · Done', name: 'Filters' },

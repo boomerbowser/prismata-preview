@@ -40,6 +40,10 @@ export const DRAWN_AS = {
   loader: [loader({ at: ['Track'] })],
   'loading-overlay': [loader({ at: ['Activity'], cls: 'pr-loader a-model-loader-small' })],
   'meter-group': [{ at: ['Meter'], with: ['Track'], cls: 'pr-meter', role: 'img' }],
+  /* a link is core's <a>: its text, the underline core draws, and an arrow when it leaves the site */
+  anchor: [{ at: ['Link'], with: ['Underline'], holds: ['Link', 'External'], cls: 'a-model-link', element: 'a', attrs: { href: '#', tabindex: '-1' } }],
+  /* core's navigation entry: one link wearing its fill and its location dot (05 Navigation) */
+  'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'] }],
 };
 export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);
 /* a meter's shares (build.js meterCell) */

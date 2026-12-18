@@ -894,3 +894,42 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-part=Rail]:has(.stacked) { width: 108px; }
 .a-states [data-part=Rail]:not(:has(.a-model-label)) { width: 76px; }
 .a-states [data-part=Rail]:not(:has(.a-model-label)) .pr-nav-item { justify-content: center; padding-inline: 0; }
+/* breadcrumbs: core's links, an 18px chevron between them, the current page in text ink at 750 */
+.a-states [data-part=Separator\ 1], .a-states [data-part=Separator\ 2] { color: var(--pr-muted); }
+.a-states .a-model-link + [data-part^=Separator], .a-states [data-part^=Separator] { display: inline-flex; }
+.a-states :has(> [data-part=Crumb\ 1]) { display: flex; align-items: center; gap: 8px; }
+.a-states [data-part=Current\ page] { font-weight: 750; color: var(--pr-text); }
+.a-states .a-model-link .a-model-label { font-weight: inherit; }
+/* tabs: the strip, then its Frost panel 12px below, both the board's 264px */
+.a-states .a-model-column:has(> .a-model-plane[role=tablist]) { display: flex; flex-direction: column; gap: 12px; width: 264px; }
+.a-states [data-part=Tab\ panel] { min-height: 92px; padding: 22px 24px; border-radius: 34px; }
+.a-states .a-model-link .a-model-label { color: inherit; }
+.a-states [data-part^=Separator] svg { width: 14px; height: 14px; }
+.a-states .a-model-column > .a-model-plane[role=tablist] { width: 100%; }
+/* pagination: one row of 44px round controls, 8px apart */
+.a-states :has(> [data-part=Previous]) { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.a-states :is([data-part=Previous], [data-part=Next], [data-part^="Page "]) { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; }
+.a-states [data-part=Ellipsis] { width: 28px; text-align: center; }
+/* the stepper: three columns of a 32px marker over its label, the connectors between them */
+.a-states :has(> [data-part="Step 1"]) { display: flex; align-items: flex-start; gap: 0; }
+.a-states [data-part="Step 1"] { order: 1; } .a-states [data-part="First connector"] { order: 2; }
+.a-states [data-part="Step 2"] { order: 3; } .a-states [data-part="Second connector"] { order: 4; }
+.a-states [data-part="Step 3"] { order: 5; }
+.a-states [data-part^="Step "] { display: grid; grid-template: 32px auto / 80px; justify-items: center; row-gap: 9px; padding: 0; min-height: 0; background: none; border: 0; box-shadow: none; }
+.a-states [data-part^="Step "] > :not([data-part="Step label"]) { grid-area: 1 / 1; }
+.a-states [data-part^="Step "] > [data-part=Marker] { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; }
+.a-states [data-part^="Step "] > [data-part=Done] { width: 32px; height: 32px; border-radius: 50%; background: var(--pr-button-hover-convex), var(--pr-selected-tint); box-shadow: var(--pr-button-hover-shadow); }
+.a-states [data-part^="Step "] > [data-part=Check] { color: var(--pr-primary); z-index: 1; }
+.a-states [data-part^="Step "] > [data-part=Check] svg { color: var(--pr-primary); }
+.a-states [data-part^="Step "] > [data-part=Number] { z-index: 1; font-weight: 750; }
+.a-states [data-part="Step label"] { grid-area: 2 / 1; font-size: 14px; font-weight: 650; }
+.a-states [data-part$=" connector"] { flex: none; width: 56px; height: 2px; margin: 15px -20px 0; background: var(--pr-edge); }
+.a-states [data-part=Marker][data-prismata-state] { background: var(--pr-resin-fill); box-shadow: var(--pr-shadow-float); }
+.a-states [data-part="First connector"] { background: var(--pr-primary); }
+.a-states [data-part="Step 2"][data-prismata-state=selected] > [data-part=Marker] { background: var(--pr-selected-tint); box-shadow: var(--pr-shadow-dipped); }
+.a-states [data-part="Step 2"][data-prismata-state=selected] > [data-part="Step label"] { font-weight: 800; }
+.a-states [data-part="Step 2"][data-prismata-signal=danger] > [data-part=Marker] { border: 2px solid var(--pr-danger-ink); background: var(--pr-danger-surface); }
+.a-states [data-part="Step 2"][data-prismata-signal=danger] > :is([data-part=Alert], [data-part="Step label"]) { color: var(--pr-danger-ink); }
+.a-states [data-part="Step 2"][data-prismata-state=quiet] > * { opacity: .55; }
+.a-states :has(> [data-part="Step 1"]):has([data-part="Step 2"] > [data-part=Done]) [data-part="Second connector"] { background: var(--pr-primary); }
+.a-states [data-part^="Step "] > [data-part=Alert] { z-index: 1; color: var(--pr-danger-ink); }

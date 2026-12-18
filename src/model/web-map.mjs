@@ -42,11 +42,15 @@ export const DRAWN_AS = {
   'meter-group': [{ at: ['Meter'], with: ['Track'], cls: 'pr-meter', role: 'img' }],
   /* a link is core's <a>: its text, the underline core draws, and an arrow when it leaves the site */
   anchor: [{ at: ['Link'], with: ['Underline'], holds: ['Link', 'External'], cls: 'a-model-link', element: 'a', attrs: { href: '#', tabindex: '-1' } }],
+  /* the first page is core's button, its tint the pressed button's: current at rest */
+  pagination: [{ at: ['Page 1'], with: ['Shell', 'Light', 'Pad', 'Tint', 'Label'], cls: 'pr-button a-model-page', element: 'button', attrs: { type: 'button', tabindex: '-1', inert: '' }, pressed: ['default', 'disabled', 'hover', 'focus'] }],
+  /* each crumb is core's link with the underline it draws */
+  breadcrumbs: [1, 2].map((n) => ({ at: [`Crumb ${n}`], with: ['Underline'], cls: 'a-model-link', element: 'a', attrs: { href: '#', tabindex: '-1' } })),
   /* core's navigation entry: one link wearing its fill and its location dot (05 Navigation) */
   /* the rail's destinations are core's entries: the first is current (its dot) when expanded and
      selected when narrow or collapsed; narrow stacks each glyph over its label */
   'nav-rail': [1, 2, 3, 4].map((n) => ({ at: [`Destination ${n}`], with: ['Fill', 'Tint', 'Location dot'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: n === 1 ? ['expanded'] : [], selected: n === 1 ? ['narrow', 'collapsed'] : [], clsIn: { narrow: 'stacked' } })),
-  'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'] }],
+  'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'], disabled: ['disabled'] }],
 };
 export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);
 /* a meter's shares (build.js meterCell) */
@@ -122,7 +126,7 @@ export const CONTENT = {
   dock: { Destination: ['Home', 'Search', 'Library'], name: 'Main' },
   breadcrumbs: { Crumb: ['Home', 'Projects'], 'Collapsed crumb': '…', 'Current page': 'Atlas', name: 'Breadcrumb' },
   tabs: { Tab: ['Day', 'Week', 'Month'], 'Panel text': { selected: 'Week view', '*': 'Day view' }, name: 'Range' },
-  pagination: { Previous: 'chevron-left', Next: 'chevron-right', Page: ['1', '2', '3'], 'Page 2': '2', 'Page 3': '3', Ellipsis: '…', name: 'Pages' },
+  pagination: { Previous: 'chevron-left', Next: 'chevron-right', Page: ['1', '2', '3'], Label: '1', 'Page 2': '2', 'Page 3': '3', Ellipsis: '…', name: 'Pages' },
   stepper: { 'Step 1 Step label': 'Details', 'Step 2 Step label': 'Review', 'Step 3 Step label': 'Send', 'Step 2 Number': '2', 'Step 3 Number': '3', name: 'Progress' },
   burger: { Button: { open: 'close', '*': 'bars' }, name: 'Menu' },
   'command-palette': { Query: { searching: 'rep', loading: 'rep', empty: 'zzz', '*': 'Search or jump to…' }, 'Group heading': 'Reports', 'Result 1': 'Quarterly report', 'Result 2': 'Reports by region', 'Held note': { loading: 'Loading…', '*': 'Searching…' }, Empty: 'No results for “zzz”', 'Shortcut hint': '↵ open     esc close', name: 'Search' },

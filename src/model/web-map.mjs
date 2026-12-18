@@ -43,6 +43,9 @@ export const DRAWN_AS = {
   /* a link is core's <a>: its text, the underline core draws, and an arrow when it leaves the site */
   anchor: [{ at: ['Link'], with: ['Underline'], holds: ['Link', 'External'], cls: 'a-model-link', element: 'a', attrs: { href: '#', tabindex: '-1' } }],
   /* core's navigation entry: one link wearing its fill and its location dot (05 Navigation) */
+  /* the rail's destinations are core's entries: the first is current (its dot) when expanded and
+     selected when narrow or collapsed; narrow stacks each glyph over its label */
+  'nav-rail': [1, 2, 3, 4].map((n) => ({ at: [`Destination ${n}`], with: ['Fill', 'Tint', 'Location dot'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: n === 1 ? ['expanded'] : [], selected: n === 1 ? ['narrow', 'collapsed'] : [], clsIn: { narrow: 'stacked' } })),
   'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'] }],
 };
 export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);

@@ -32,6 +32,7 @@ const DRAWN = {
   actions: { document: '04 Actions and inputs', page: 'Actions', board: /^Actions \/ Prism \/ Light$/, cell: 'Action' },
   inputs: { document: '04 Actions and inputs', page: 'Inputs', board: /^Inputs \/ .+ \/ Prism \/ Light$/, cell: 'Input' },
   feedback: { document: '05 Navigation, overlays and feedback', page: 'Feedback', board: /^Feedback \/ Prism \/ Light$/, cell: 'Comp' },
+  navigation: { document: '05 Navigation, overlays and feedback', page: 'Navigation', board: /^Navigation \/ Prism \/ Light$/, cell: 'Comp' },
   overlays: { document: '05 Navigation, overlays and feedback', page: 'Overlay components', board: /^Overlay components \/ Prism \/ Light$/, cell: 'Comp' },
 };
 

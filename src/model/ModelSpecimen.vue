@@ -192,8 +192,10 @@ export default {
         return h('span', { class: 'a-model-target' }, [button(p, false), h('span', { class: 'pr-target-highlight', 'data-part': hl.name, 'aria-hidden': 'true' })]);
       }
       if (p.pattern) return button(p, false);
-      if (p.standIn === 'scene') {
+      if (p.standIn === 'scene' || p.standIn === 'page') {
         const s = STAND_IN.scene;
+        // the page: the scene with no control on it (an open palette covers it; an affix's page has none)
+        if (p.standIn === 'page') return h('div', Object.assign({ class: 'a-model-scene pr-plastic' }, base), [h('div', { class: 'pr-resin a-model-scene-card' }, [h('div', { class: 'pr-haze' }, [h('strong', null, s.title), h('span', null, s.body)])])]);
         return h('div', Object.assign({ class: 'a-model-scene pr-plastic' }, base), [h('div', { class: 'pr-resin a-model-scene-card' }, [h('div', { class: 'pr-haze' }, [h('strong', null, s.title), h('span', null, s.body)])]), h('button', { type: 'button', class: 'pr-button primary a-model-scene-action', tabindex: '-1', inert: '', 'aria-hidden': 'true' }, [h('span', { class: 'pr-button-face' }, s.action)])]);
       }
       if (p.standIn === 'anchor') return h('a', Object.assign({ href: '#', class: 'a-model-anchor', tabindex: '-1' }, base), STAND_IN.anchor.text);
@@ -231,7 +233,7 @@ export default {
           if (hold) return h(hold, Object.assign({}, base, { class: hold === 'label' ? 'a-model-choice' : 'pr-field-shell a-model-digit', 'data-prismata-signal': (changes.Digits || {}).signal || undefined }), inner);
           if (/^Tag/.test(p.name)) return h('span', Object.assign({}, base, { class: `${cls} a-model-tag`.trim() }), inner);
           // a segment of a plane is one of core's buttons in its .pr-group
-          if (parentOf(p) === undefined && C.parts[0] && C.parts[0].name === 'Plane') return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base), [h('span', { class: 'pr-button-face' }, inner)]);
+          if ((parentOf(p) === undefined || parentOf(p) === 'Plane') && C.parts[0] && C.parts[0].name === 'Plane') return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base), [h('span', { class: 'pr-button-face' }, inner)]);
           return h('button', Object.assign({ type: 'button', class: `pr-bare a-model-item ${cls}`.trim(), tabindex: '-1', inert: '' }, base), inner.length ? inner : content(C.id, p.name, st, k));
         }
         case 'shell': {
@@ -278,8 +280,10 @@ export default {
       const shellPlane = parts[0] && parts[0].name === 'Plane' && parts[0].kind === 'shell' ? parts[0] : null;
       if (shellPlane) {
         // core's .pr-group draws the plane, its light and the hairlines between its segments
-        const rest = parts.slice(1).filter((p) => p.kind !== 'sheen');
-        return h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(parts.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'radiogroup', 'aria-label': content(C.id, 'name', st) || C.name, 'data-quiet': HELD[family] === 'quiet' ? '' : undefined }, rest.flatMap(draw).filter(Boolean));
+        // a plane that holds its destinations (the dock, bottom navigation) draws them the same way
+        const inside = (shellPlane.parts || []).filter(on), all = inside.concat(parts.slice(1));
+        const rest = all.filter((p) => p.kind !== 'sheen');
+        return h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'radiogroup', 'aria-label': content(C.id, 'name', st) || C.name, 'data-quiet': HELD[family] === 'quiet' ? '' : undefined }, rest.flatMap(draw).filter(Boolean));
       }
       if (parts.length === 1 && parts[0].pattern) return button(parts[0], true);
       if (plane) {

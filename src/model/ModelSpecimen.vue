@@ -95,7 +95,7 @@ export default {
       for (const rule of DRAWN_AS[C.id] || []) {
         const p = live.find((q) => rule.at.includes(q.name)); if (!p) continue;
         const own = subtree(p, []), carried = own.concat(live.filter((q) => q !== p)).filter((q) => rule.with.includes(q.name));
-        const held = live.filter((q) => (rule.holds || []).includes(q.name));
+        const held = live.filter((q) => q !== p && (rule.holds || []).includes(q.name));
         merged.set(p, { rule, carried, held }); carried.concat(held).forEach((q) => skip.add(q));
       }
       for (const p of live) walk(p.parts);
@@ -103,13 +103,18 @@ export default {
     function oneElement(p, { rule, carried, held }) {
       const names = [p.name].concat(carried.map((q) => q.name)), sig = names.map((n) => (changes[n] || {}).signal).find(Boolean);
       const share = rule.role === 'progressbar' ? shareOf(st) : null;
-      const attrs = { class: rule.cls, 'data-part': names.join(' + '), 'data-prismata-state': heldFor(p.name, false) || undefined, 'data-prismata-signal': sig || undefined };
-      if (rule.role) { attrs.role = rule.role; attrs['aria-label'] = content(C.id, 'name', st) || C.name; } else attrs['aria-hidden'] = 'true';
+      const attrs = Object.assign({ class: rule.cls, 'data-part': names.join(' + '), 'data-prismata-state': heldFor(p.name, false) || (rule.element ? HELD[family] : null) || undefined, 'data-prismata-signal': sig || undefined }, rule.attrs || {});
+      if (rule.role) { attrs.role = rule.role; attrs['aria-label'] = content(C.id, 'name', st) || C.name; } else if (!rule.element) attrs['aria-hidden'] = 'true';
+      // a link core draws as one element (the nav link): current and disabled are its attributes
+      if ((rule.current || []).includes(st)) attrs['aria-current'] = 'page';
+      if (HELD[family] === 'quiet' && rule.element) attrs['aria-disabled'] = 'true';
       if (share != null) { attrs['aria-valuenow'] = share; attrs['aria-valuemin'] = 0; attrs['aria-valuemax'] = 100; attrs.style = { '--pr-progress-value': share + '%' }; }
       held.forEach((q) => skip.delete(q));
-      const inside = held.flatMap(draw).concat(p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
+      // the part the element stands at is drawn inside it when it is one it holds (the nav link's glyph)
+      const self = !(rule.holds || []).includes(p.name) ? [] : p.kind === 'symbol' ? [h('span', { class: 'a-model-icon', 'data-subpart': p.name, 'aria-hidden': 'true' }, [glyph(content(C.id, p.name, st) ?? p.drawnAs)])] : p.kind === 'label' ? [words(p, 0)] : [];
+      const inside = self.concat(held.flatMap(draw), p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
       held.forEach((q) => skip.add(q));
-      return h('div', attrs, inside.filter(Boolean));
+      return h(rule.element || 'div', attrs, inside.filter(Boolean));
     }
     // A holder draws the faces it begins with (a raised option, a dipped cell, a tag's Haze)
     const FACE = { 'Haze raised': { cls: 'pr-haze raised' }, 'Haze dipped': { cls: 'pr-haze dipped', held: 'dipped' }, Dipped: { held: 'dipped' }, 'Selected tint': { held: 'selected' }, Haze: { cls: 'pr-haze' } };

@@ -880,3 +880,11 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 [data-component=floating-window][data-state=dragging].a-model-layer { padding: 12px 0 0 22px; }
 [data-component=floating-window][data-state=dragging] > .a-model-frame { background: var(--pr-surface); box-shadow: var(--pr-shadow-float); transform: none; }
 [data-component=floating-window][data-state=resizing].a-model-layer > .a-model-frame { inline-size: 270px; block-size: 148px; }
+
+/* Navigation, drawn from the model (05 Navigation, overlays and feedback). An entry and a link
+   are core's own (.pr-nav-item, a); the layout here is the specimen's: the board's widths. */
+.a-states .pr-nav-item { min-width: 176px; }
+.a-states .pr-nav-item .a-model-label { font-weight: inherit; }
+.a-states .a-model-link { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; }
+.a-states .a-model-link .a-model-icon { color: var(--pr-primary); }
+

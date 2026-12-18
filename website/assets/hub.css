@@ -888,3 +888,9 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states .a-model-link { display: inline-flex; align-items: center; gap: 8px; border-radius: 8px; }
 .a-states .a-model-link .a-model-icon { color: var(--pr-primary); }
 
+/* the rail: a Frost column of entries, the board's 212px wide (narrow 128, collapsed 76) */
+.a-states [data-part=Rail] { display: flex; flex-direction: column; gap: 2px; padding: 16px; width: 212px; }
+.a-states [data-part=Rail] .pr-nav-item { min-width: 0; width: 100%; }
+.a-states [data-part=Rail]:has(.stacked) { width: 108px; }
+.a-states [data-part=Rail]:not(:has(.a-model-label)) { width: 76px; }
+.a-states [data-part=Rail]:not(:has(.a-model-label)) .pr-nav-item { justify-content: center; padding-inline: 0; }

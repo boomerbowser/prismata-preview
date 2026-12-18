@@ -107,6 +107,8 @@ export default {
       if (rule.role) { attrs.role = rule.role; attrs['aria-label'] = content(C.id, 'name', st) || C.name; } else if (!rule.element) attrs['aria-hidden'] = 'true';
       // a link core draws as one element (the nav link): current and disabled are its attributes
       if ((rule.current || []).includes(st)) attrs['aria-current'] = 'page';
+      if ((rule.selected || []).includes(st)) attrs['aria-selected'] = 'true';
+      if (rule.clsIn && rule.clsIn[st]) attrs.class = `${rule.cls} ${rule.clsIn[st]}`;
       if (HELD[family] === 'quiet' && rule.element) attrs['aria-disabled'] = 'true';
       if (share != null) { attrs['aria-valuenow'] = share; attrs['aria-valuemin'] = 0; attrs['aria-valuemax'] = 100; attrs.style = { '--pr-progress-value': share + '%' }; }
       held.forEach((q) => skip.delete(q));
@@ -238,6 +240,8 @@ export default {
           if (hold) return h(hold, Object.assign({}, base, { class: hold === 'label' ? 'a-model-choice' : 'pr-field-shell a-model-digit', 'data-prismata-signal': (changes.Digits || {}).signal || undefined }), inner);
           if (/^Tag/.test(p.name)) return h('span', Object.assign({}, base, { class: `${cls} a-model-tag`.trim() }), inner);
           // a segment of a plane is one of core's buttons in its .pr-group
+          // the dock's destinations are core's dock buttons: plain, pressed when selected
+          if (C.id === 'dock') return h('button', Object.assign({ type: 'button', tabindex: '-1', inert: '', 'aria-pressed': String(base['data-prismata-state'] === 'selected') }, base), inner);
           if ((parentOf(p) === undefined || parentOf(p) === 'Plane') && C.parts[0] && C.parts[0].name === 'Plane') return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base), [h('span', { class: 'pr-button-face' }, inner)]);
           return h('button', Object.assign({ type: 'button', class: `pr-bare a-model-item ${cls}`.trim(), tabindex: '-1', inert: '' }, base), inner.length ? inner : content(C.id, p.name, st, k));
         }
@@ -288,6 +292,9 @@ export default {
         // a plane that holds its destinations (the dock, bottom navigation) draws them the same way
         const inside = (shellPlane.parts || []).filter(on), all = inside.concat(parts.slice(1));
         const rest = all.filter((p) => p.kind !== 'sheen');
+        // a plane with a Stone backing is core's dock: the backing holds the destinations
+        const backing = rest.find((p) => p.drawnAs === 'Stone');
+        if (backing) return h('div', { class: 'pr-dock', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'group', 'aria-label': content(C.id, 'name', st) || C.name }, [h('div', { class: 'pr-dock-inner', 'data-part': backing.name }, rest.filter((p) => p !== backing).flatMap(draw).filter(Boolean))]);
         return h('div', { class: 'pr-group a-model-plane', 'data-part': ['Plane'].concat(all.filter((p) => p.kind === 'sheen').map((p) => p.name)).join(' + '), role: 'radiogroup', 'aria-label': content(C.id, 'name', st) || C.name, 'data-quiet': HELD[family] === 'quiet' ? '' : undefined }, rest.flatMap(draw).filter(Boolean));
       }
       if (parts.length === 1 && parts[0].pattern) return button(parts[0], true);

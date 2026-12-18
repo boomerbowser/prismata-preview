@@ -101,10 +101,31 @@ export const GLYPHS = { plus: { file: 'plus' }, close: { path: 'M7.76 7.76l8.48 
   eye: { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z' },
   'eye-off': { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM4.6 18.2L19.4 5.8' },
   square: { path: 'M8.8 4.8h6.4a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4H8.8a4 4 0 0 1-4-4V8.8a4 4 0 0 1 4-4z' },
+  /* navigation (05 Navigation): the rail's ring, the burger's bars, pagination's back chevron, the anchor's arrow */
+  ring: { path: 'M12 6.24a5.76 5.76 0 1 1 0 11.52 5.76 5.76 0 0 1 0-11.52z' }, bars: { path: 'M6.24 9h11.52M6.24 12.6h11.52M6.24 16.2h11.52' },
+  'chevron-left': { path: 'M14 7l-5 5 5 5' }, external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 export const CONTENT = {
+  /* navigation (05 Navigation, overlays and feedback): the words the baseline draws */
+  anchor: { Link: 'Release notes', External: 'external', name: 'Release notes' },
+  'nav-link': { Label: 'Projects', name: 'Projects' },
+  'nav-rail': { Destination: ['Overview', 'Projects', 'Reports', 'Settings'], name: 'Main' },
+  dock: { Destination: ['Home', 'Search', 'Library'], name: 'Main' },
+  breadcrumbs: { Crumb: ['Home', 'Projects'], 'Collapsed crumb': '…', 'Current page': 'Atlas', name: 'Breadcrumb' },
+  tabs: { Tab: ['Day', 'Week', 'Month'], 'Panel text': { selected: 'Week view', '*': 'Day view' }, name: 'Range' },
+  pagination: { Previous: 'chevron-left', Next: 'chevron-right', Page: ['1', '2', '3'], 'Page 2': '2', 'Page 3': '3', Ellipsis: '…', name: 'Pages' },
+  stepper: { 'Step 1 Step label': 'Details', 'Step 2 Step label': 'Review', 'Step 3 Step label': 'Send', 'Step 2 Number': '2', 'Step 3 Number': '3', name: 'Progress' },
+  burger: { Button: { open: 'close', '*': 'bars' }, name: 'Menu' },
+  'command-palette': { Query: { searching: 'rep', loading: 'rep', empty: 'zzz', '*': 'Search or jump to…' }, 'Group heading': 'Reports', 'Result 1': 'Quarterly report', 'Result 2': 'Reports by region', 'Held note': { loading: 'Loading…', '*': 'Searching…' }, Empty: 'No results for “zzz”', 'Shortcut hint': '↵ open     esc close', name: 'Search' },
+  'tree-view': { 'Parent row': 'Reports', 'First child': { loading: 'Loading…', '*': 'Q3 summary' }, 'Second child': 'Q4 plan', 'Sibling row': 'Settings', name: 'Files' },
+  affix: { 'Affix label': 'Filters:  All · Open · Done', name: 'Filters' },
+  'bottom-navigation': { Destination: ['Home', 'Search', 'Profile'], name: 'Main' },
+  'navigation-menu': { Item: ['Products', 'Docs', 'Pricing'], 'Link 1 Title': 'Analytics', 'Link 1 Note': 'See what moved', 'Link 2 Title': 'Automation', 'Link 2 Note': 'Rules that run', name: 'Main' },
+  'table-of-contents': { Entry: ['Overview', 'Install', 'With npm', 'Usage'], name: 'On this page' },
+  menubar: { Item: ['File', 'Edit', 'View'], 'Row 1': 'Undo', 'Row 2': 'Redo', 'Row 3': 'Find…', name: 'Menu bar' },
+  submenu: { 'First row': 'Rename', 'Open row': 'Move to', 'Last row': 'Archive', 'Row 1': 'Drafts', 'Row 2': 'Shared', name: 'Actions' },
   button: { Label: 'Continue' },
   'icon-button': { Icon: 'plus', name: 'Add' },
   'close-button': { Icon: 'close', name: 'Close' },

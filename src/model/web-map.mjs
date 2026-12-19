@@ -104,20 +104,17 @@ export const PLANE_CLASS = 'pr-group';
    content draw nothing of their own. */
 export const HELD = { rest: null, content: null, convex: 'convex', dipped: 'dipped', focus: 'focus', quiet: 'quiet', held: 'held', signal: 'signal', lift: 'lift', raised: 'raised', selected: 'selected' };
 
-/* Glyphs: core's icons. Core's sprite draws the baseline's check, close and search, 2px at every size
-   (call 4A); a `path` is a baseline glyph core has no icon for yet, 2pt thick at every size (hub.css, .a-model-glyph path). `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
-export const GLYPHS = { plus: { file: 'plus' }, close: { sprite: 'close' }, copy: { file: 'copy' }, check: { sprite: 'check' },
-  /* the baseline's alert is a bar and a dot (build.js GLYPH.alert); core's sprite is circled */
-  alert: { path: 'M12 5.5v7.7M12 18v.01' }, chevron: { sprite: 'chevron' }, info: { path: 'M12 11.3v6.7M12 6.5v.01' }, /* the baseline's info: a stem and a dot (build.js GLYPH.info) */
-  search: { sprite: 'search' }, calendar: { file: 'calendar' },
-  /* core's icon set has none of these yet: drawn as the baseline draws them (build.js GLYPH) */
-  minus: { path: 'M5.3 12h13.4' }, 'chevron-right': { path: 'M10 7l5 5-5 5' }, upload: { path: 'M12 19.2V7.2M7.7 11.5L12 7.2l4.3 4.3' },
-  eye: { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z' },
-  'eye-off': { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM4.6 18.2L19.4 5.8' },
-  square: { path: 'M8.8 4.8h6.4a4 4 0 0 1 4 4v6.4a4 4 0 0 1-4 4H8.8a4 4 0 0 1-4-4V8.8a4 4 0 0 1 4-4z' },
-  /* navigation (05 Navigation): the rail's ring, the burger's bars, pagination's back chevron, the anchor's arrow */
-  ring: { path: 'M12 6.24a5.76 5.76 0 1 1 0 11.52 5.76 5.76 0 0 1 0-11.52z' }, bars: { path: 'M6.24 9h11.52M6.24 12.6h11.52M6.24 16.2h11.52' },
-  'chevron-left': { path: 'M14 7l-5 5 5 5' }, external: { path: 'M9 7h8v8M17 7L7 17' },
+/* Glyphs: core's icons. `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/; a `path` is drawn here, 2pt
+   thick at every size (hub.css, .a-model-glyph path). */
+export const GLYPHS = {
+  /* the baseline's own glyphs, from core's sprite (call 4A, R-65: 1.5x their box, 2px strokes) */
+  plus: { sprite: 'plus' }, close: { sprite: 'close' }, copy: { sprite: 'copy' }, check: { sprite: 'check' },
+  alert: { sprite: 'alert' }, info: { sprite: 'info' }, chevron: { sprite: 'chevron' }, search: { sprite: 'search' },
+  calendar: { sprite: 'calendar' }, minus: { sprite: 'minus' }, 'chevron-right': { sprite: 'chevron-right' },
+  'chevron-left': { sprite: 'chevron-left' }, upload: { sprite: 'upload' }, eye: { sprite: 'eye' }, 'eye-off': { sprite: 'eye-off' },
+  square: { sprite: 'square' }, ring: { sprite: 'ring' }, bars: { sprite: 'bars' },
+  /* drawn by the builder outside its glyph set, so R-65 leaves them as they were: the anchor's arrow, the rating's star */
+  external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */

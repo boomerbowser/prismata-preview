@@ -104,12 +104,12 @@ export const PLANE_CLASS = 'pr-group';
    content draw nothing of their own. */
 export const HELD = { rest: null, content: null, convex: 'convex', dipped: 'dipped', focus: 'focus', quiet: 'quiet', held: 'held', signal: 'signal', lift: 'lift', raised: 'raised', selected: 'selected' };
 
-/* Glyphs: core's icons, except the few the baseline draws its own way: those are its strokes
-   (build.js GLYPH), 2pt thick at every size (hub.css, .a-model-glyph path). `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
-export const GLYPHS = { plus: { file: 'plus' }, close: { path: 'M7.76 7.76l8.48 8.48M16.24 7.76l-8.48 8.48' }, copy: { file: 'copy' }, check: { path: 'M5.74 12.94l3.4 3.4M11.07 15.92l6.18-7.36' },
+/* Glyphs: core's icons. Core's sprite draws the baseline's check, close and search, 2px at every size
+   (call 4A); a `path` is a baseline glyph core has no icon for yet, 2pt thick at every size (hub.css, .a-model-glyph path). `sprite` is a symbol in assets/icons.svg; `file` an icon in assets/icons/. */
+export const GLYPHS = { plus: { file: 'plus' }, close: { sprite: 'close' }, copy: { file: 'copy' }, check: { sprite: 'check' },
   /* the baseline's alert is a bar and a dot (build.js GLYPH.alert); core's sprite is circled */
   alert: { path: 'M12 5.5v7.7M12 18v.01' }, chevron: { sprite: 'chevron' }, info: { path: 'M12 11.3v6.7M12 6.5v.01' }, /* the baseline's info: a stem and a dot (build.js GLYPH.info) */
-  search: { path: 'M15.84 9.84a6 6 0 1 1-12 0 6 6 0 0 1 12 0zM14.96 15.5l3.68 3.68' }, calendar: { file: 'calendar' },
+  search: { sprite: 'search' }, calendar: { file: 'calendar' },
   /* core's icon set has none of these yet: drawn as the baseline draws them (build.js GLYPH) */
   minus: { path: 'M5.3 12h13.4' }, 'chevron-right': { path: 'M10 7l5 5-5 5' }, upload: { path: 'M12 19.2V7.2M7.7 11.5L12 7.2l4.3 4.3' },
   eye: { path: 'M2.4 12c2.4-3.2 5.6-4.8 9.6-4.8s7.2 1.6 9.6 4.8c-2.4 3.2-5.6 4.8-9.6 4.8S4.8 15.2 2.4 12zM12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z' },

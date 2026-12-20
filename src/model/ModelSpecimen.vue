@@ -7,6 +7,7 @@
  * data-subpart), so tools/verify-specimens.mjs can
  * compare the page with the model. */
 import { h } from 'vue';
+import CHART_GEO from './chart-geometry.json';
 import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, NATIVE, DRAWN_AS, METER, SHELL_AS, shareOf, content, showsPlaceholder } from './web-map.mjs';
 
 export default {
@@ -319,7 +320,66 @@ export default {
       }
     }
 
+    // A chart is a drawing: its parts stand where the board draws them (tools/chart-geometry.mjs
+    // reads 08 Charts), each part one element in the model's order, wearing core's materials
+    // (Resin, Haze, Frost) and core's tokens for its ink. A hover face or a focus ring the board
+    // draws is drawn where it stands, beside the part the state names.
+    function chartFlat(G) {
+      const LEAF = ['frame', 'shell', 'pad', 'face', 'sheen', 'well', 'track', 'thumb', 'mark', 'label', 'symbol', 'divider', 'scrim'];
+      const geo = G.leaves.slice(), items = [];
+      let gi = 0, gid = 0;
+      const box = (g) => ({ position: 'absolute', left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px', opacity: g.opacity });
+      const radius = (g) => (g.r === 'round' ? '50%' : g.r ? g.r + 'px' : undefined);
+      const svg = (g) => {
+        const id = `a-g-${C.id}-${st}-${gid++}`, kids = [];
+        if (g.gradient) kids.push(h('defs', null, [h('linearGradient', { id, x1: g.gradient.from[0], y1: g.gradient.from[1], x2: g.gradient.to[0], y2: g.gradient.to[1] }, g.gradient.stops.map(([o, c]) => h('stop', { offset: o + '%', 'stop-color': c })))]));
+        kids.push(h('path', { d: g.d, fill: g.gradient ? `url(#${id})` : g.fill || 'none', stroke: g.stroke ? g.stroke[0] : 'none', 'stroke-width': g.stroke ? g.stroke[1] : undefined, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        return h('svg', { width: g.w, height: g.h, viewBox: `0 0 ${g.w || 1} ${g.h || 1}`, overflow: 'visible', 'aria-hidden': 'true' }, kids);
+      };
+      const deco = (g) => {
+        const style = Object.assign(box(g), { borderRadius: radius(g), pointerEvents: 'none' });
+        if (g.name === 'Focus core') Object.assign(style, { border: 'var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary))' });
+        else if (g.name === 'Focus halo') Object.assign(style, { boxShadow: 'var(--pr-focus-ring)' });
+        else if (g.gradient) style.background = `linear-gradient(180deg, ${g.gradient.stops.map(([o, c]) => `${c} ${o}%`).join(', ')})`;
+        else if (g.fill) style.background = g.fill;
+        // a raised Haze the hover draws is core's raised Haze
+        if (g.name === 'Haze raised') { delete style.background; return h('span', { class: 'pr-haze raised a-chart-layer', 'aria-hidden': 'true', style }); }
+        return h('span', { class: `a-chart-layer a-chart-${g.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, 'aria-hidden': 'true', style });
+      };
+      const leaf = (p, g) => {
+        const base = { 'data-part': p.name, 'data-prismata-state': heldFor(p.name, false) || undefined };
+        if (!g) return h('span', Object.assign({ class: 'a-chart-missing' }, base));
+        const style = Object.assign(box(g), { borderRadius: radius(g) });
+        const mat = g.name === 'Resin' ? 'pr-resin panel' : g.name === 'Frost' ? 'pr-frost' : /^Haze/.test(g.name) ? 'pr-haze' : '';
+        if (mat) return h('div', Object.assign({ class: `${mat} a-chart-material`, style }, base));
+        if (g.text != null) return h('span', Object.assign({ class: 'a-chart-text', style: Object.assign(style, { fontSize: g.size + 'px', fontWeight: g.weight, color: g.ink, textAlign: g.align, lineHeight: g.h + 'px', whiteSpace: 'nowrap' }) }, base), g.text);
+        if (g.d) return h('span', Object.assign({ class: 'a-chart-shape', style }, base), [svg(g)]);
+        // the gauge's half ring is drawn by hub.css (an oval clipped in the board)
+        if (C.id === 'gauge' && /Ring track|Value arc/.test(p.name)) return h('span', Object.assign({ class: 'a-chart-mark', style, 'aria-hidden': 'true' }, base));
+        if (g.gradient) style.background = `linear-gradient(90deg, ${g.gradient.stops.map(([o, c]) => `${c} ${o}%`).join(', ')})`;
+        else if (g.fill) style.background = g.fill;
+        if (g.stroke) style.boxShadow = `inset 0 0 0 ${g.stroke[1]}px ${g.stroke[0]}`;
+        return h('span', Object.assign({ class: 'a-chart-mark', style, 'aria-hidden': 'true' }, base));
+      };
+      const take = () => { while (gi < geo.length && geo[gi].layer) items.push(deco(geo[gi++])); return geo[gi++]; };
+      (function walk(ps) {
+        for (const p of ps || []) {
+          if (!on(p)) continue;
+          const n = typeof p.repeats === 'number' ? p.repeats : 1;
+          for (let k = 0; k < n; k++) {
+            if (LEAF.includes(p.kind)) items.push(leaf(p, take()));
+            else items.push(h('span', { class: 'a-chart-group', 'data-part': p.name, 'data-prismata-state': heldFor(p.name, false) || undefined, hidden: '' }));
+            walk(p.parts);
+          }
+        }
+      })(C.parts);
+      while (gi < geo.length) { if (geo[gi].layer) items.push(deco(geo[gi])); gi++; }
+      return h('div', { class: 'a-chart', 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, role: 'img', 'aria-label': (items.find((v) => v.props && v.props['data-part'] === 'Chart title') || {}).children || C.name, style: { position: 'relative', width: G.w + 'px', height: G.h + 'px' } }, items);
+    }
+
     return () => {
+      const G = (CHART_GEO[C.id] || {})[st];
+      if (G && G.light) return chartFlat(G.light);
       const parts = C.parts.filter(on);
       if (!C.parts.length) return h('p', { class: 'a-model-hidden', 'data-part': '(nothing drawn)' }, 'Nothing of its own is drawn');
       if (!parts.length) return h('p', { class: 'a-model-hidden', 'data-part': '(not shown)' }, 'Not shown');

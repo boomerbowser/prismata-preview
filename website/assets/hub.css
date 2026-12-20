@@ -1756,3 +1756,13 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=theme-provider] [data-part=Light] .a-model-ground { background: #F8F6FF; }
 .a-states [data-component=theme-provider] [data-part=Light] [data-part=Sample] { background: #FFFFFF; }
 .a-states [data-component=theme-provider] [data-part=Light] .a-model-sample-label { color: #1C152F; }
+/* spacing pass (Meridian, 20 Dec 2026: follow the spacing guide, centre what belongs centred) */
+.a-model-clip { overflow: hidden; }
+.a-states [data-component=badge] > .a-model-host-label { position: absolute; inset-inline-start: 72px; inset-block-start: 27.5px; white-space: nowrap; font-size: 16px; font-weight: 600; color: var(--pr-text); }
+.a-states [data-component=carousel][data-state=scrolling] [data-part=Frame] > .a-model-slide-title { inline-size: max-content; }
+.a-states [data-component=carousel][data-state=scrolling] [data-part=Frame] > .a-model-slide-title:nth-of-type(2) { inset-inline-start: 264px; }
+.a-states [data-component=delta-badge] > .pr-status { align-items: stretch; }
+.a-states [data-component=delta-badge] > .pr-status > .a-model-fill { block-size: 32px; }
+.a-states [data-component=global-styles] > [data-part=Document] { isolation: isolate; }
+.a-states [data-component=carousel][data-state=scrolling] [data-part="Next slide"] { inset-inline-start: calc(100% - 104px); }
+.a-states [data-component=carousel][data-state=scrolling] [data-part=Frame] > .a-model-slide-title:nth-of-type(2) { inset-inline-start: calc(100% - 84px); }

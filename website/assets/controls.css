@@ -79,7 +79,6 @@ input[type=file]::file-selector-button{min-height:44px;padding:10px 16px;border:
 .palette-card::before{display:block;}
 
 /* Broad Resin frame, soft inset fill, and one shared plane for grouped actions. */
-.pr-button{padding:15px 24px;}
 .export-controls .pr-button{padding-inline:14px;}
 .pr-field-shell{box-shadow:inset 0 2px 1px var(--pr-rim),0 3px 5px var(--pr-control-edge),0 12px 24px var(--pr-shadow-contact);}
 :is(.pr-tag,.pr-resin-haze){padding:17px 24px;}

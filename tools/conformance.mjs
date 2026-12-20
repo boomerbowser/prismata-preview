@@ -9,8 +9,10 @@
  * Sections (each writes <out>/<section>.json; the summary is <out>/summary.json):
  *   values   For every palette and mode, the button's state values core resolves
  *            (shadow lists, offsets, the sheen's opacity, the convex fill, the bulge, the pad
- *            squeeze) against the record's (baseline/handoff/reference/<palette>.css), and the
- *            box-shadow the browser computes for each state against the same list.
+ *            squeeze) against the record's (baseline/handoff/reference/<palette>.css, with R-44's
+ *            dark boost, which that file leaves out), and the box-shadow the browser computes for
+ *            each state against the same list. Shadow lists are compared as the boards paint
+ *            them: in Sketch's order, and from the shell's outer edge (see asDrawn).
  *   depth    The all-palettes button board read as baseline/tools/read-depth-palettes.mjs reads
  *            it (L* top minus bottom on the ring and the pad, as each state's change from
  *            default), from Chromium's own pixels, against the ruled reading
@@ -110,9 +112,16 @@ function reference(palette) {
     out[mode] = {}; for (const m of block.matchAll(/(--pr-button-[a-z-]+):\s*([\s\S]*?);/g)) out[mode][m[1]] = m[2].trim();
     if (mode === 'dark' && R44 && R44.palettes.includes(palette))
       for (const name of ['--pr-button-hover-shadow', '--pr-button-hover-face-shadow', '--pr-button-pressed-shadow']) out[mode][name] = boosted(out[mode][name], R44.boost);
+    for (const [name, v] of Object.entries(out[mode])) if (/shadow$/.test(name)) out[mode][name] = asDrawn(v, name !== '--pr-button-hover-face-shadow');
   }
   return out;
 }
+/* What CSS must write to paint the boards' layers. Sketch paints the record's list last-on-top
+   and CSS first-on-top, so the order reverses. The shell's rim is a 1px border in CSS (Sketch
+   strokes it inside the shape), which starts inset shadows 1px in; a -1px spread puts them back
+   at the outer edge. The face has no border. */
+const asDrawn = (list, rimmed) => splitTop(list.replace(/\/\*[\s\S]*?\*\//g, '')).reverse()
+  .map((l) => (rimmed && /^inset\b/.test(l) ? l.replace(/^(inset\s+\S+\s+\S+\s+\S+)/, '$1 -1px') : l)).join(', ');
 
 /* ---- the page: core and nothing else -------------------------------------------------------- */
 const PAGE = '.conformance.html';

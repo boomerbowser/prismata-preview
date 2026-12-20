@@ -55,6 +55,8 @@ export default {
       return false;
     };
 
+    // a state that draws skeleton bones sweeps them as core's skeleton group does
+    const bonesOn = (ps) => (ps || []).some((q) => (!q.when || q.when.includes(st)) && (((q.drawnAs || q.name) === 'Bone') || bonesOn(q.parts)));
     // an instance of the button pattern
     function button(inst, whole, extra) {
       const pat = props.patterns[inst.pattern];
@@ -246,10 +248,12 @@ export default {
           // no material, a dashed outline that shows the layout
           if (/^Region \//.test(p.drawnAs || '') || (p.name === 'Viewport' && p.surface !== 'frost')) return h('div', Object.assign({ class: `a-model-outline a-model-${p.name === 'Viewport' ? 'viewport' : p.drawnAs.slice(9).toLowerCase().replace(/[^a-z]+/g, '-')}` }, base), kidsOf(p).filter(Boolean));
           // a frame drawn only to clip what it holds, with no material of its own (a collapse part-way)
-          if (p.drawnAs === 'Clip' && !p.surface) return h('div', Object.assign({ class: 'a-model-clip' }, base), kidsOf(p).filter(Boolean));
+          if (p.drawnAs === 'Clip' && !p.surface) { const cring = heldFor(p.name, false) === 'held' ? [h('span', { class: 'pr-loading-ring a-model-frame-ring', 'aria-hidden': 'true' })] : []; return h('div', Object.assign({ class: 'a-model-clip', 'aria-busy': cring.length ? 'true' : undefined }, base), kidsOf(p).filter(Boolean).concat(cring)); }
           const cells = (p.parts || []).some((q) => /^Cell /.test(q.name)) ? ' a-model-cells' : '';
           const fc = p.surface === 'resin' ? 'pr-resin panel' : FRAME_CLASS[p.surface] || 'pr-frost';
-          return h('div', Object.assign({ class: `${fc} a-model-frame${cells} ${cls}`.trim() }, base), kidsOf(p).filter(Boolean));
+          // a frame the held state names (a status bar syncing) carries core's ring, shown because it is busy
+          const fring = heldFor(p.name, false) === 'held' ? [h('span', { class: 'pr-loading-ring a-model-frame-ring', 'aria-hidden': 'true' })] : [];
+          return h('div', Object.assign({ class: `${fc} a-model-frame${cells} ${cls}`.trim(), 'aria-busy': fring.length ? 'true' : undefined }, base), kidsOf(p).filter(Boolean).concat(fring));
         }
         // a dialog's Haze is core's own reading surface, which keeps the dialog from drawing a second one
         case 'pad': if ((parent.get(p) || {}).surface === 'dialog') return h('div', Object.assign({ class: 'pr-dialog-reading a-model-fill' }, base), kidsOf(p));
@@ -264,7 +268,7 @@ export default {
         case 'symbol': return h('span', Object.assign({ class: 'a-model-icon' }, base), [glyph(content(C.id, p.name, st) ?? p.drawnAs)]);
         case 'mark':
           if (p.name === 'Unread mark') return h('span', Object.assign({ class: 'pr-unread-mark', role: 'img', 'aria-label': 'Unread' }, base));
-          if (p.drawnAs === 'Bone') return h('span', Object.assign({ class: 'pr-skeleton-item a-model-bone', 'aria-hidden': 'true' }, base));
+          if ((p.drawnAs || p.name) === 'Bone') return h('span', Object.assign({ class: 'pr-skeleton-item a-model-bone', 'aria-hidden': 'true' }, base));
           if (METER[p.name] && C.id === 'meter-group') return h('span', Object.assign({ class: 'pr-meter-segment', style: { '--pr-meter-value': METER[p.name] + '%' } }, base));
           if (p.drawnAs === 'Mark / star') {
             // as build.js ratingCell draws it: the first n filled in the primary, a half star after
@@ -454,7 +458,7 @@ export default {
       if (parts.every((p) => p.pattern)) return h('div', { class: 'a-model-column', 'data-part': '(column)' }, parts.map((p) => button(p, !p.when)));
       const signal = Object.values(changes).map((x) => x.signal).find(Boolean);
       // anything else, laid out as the model says: layered over the first part, or in a column
-      return h('div', { class: [`a-model-${C.layout.direction}`, C.id === 'skeleton' && st === 'loading' ? 'pr-skeleton' : ''].filter(Boolean).join(' '), style: C.role === 'status' && signal ? { '--a-signal-ink': `var(--pr-${signal}-ink)` } : undefined, 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, 'data-empty': showsPlaceholder(C.id, st) ? '' : undefined, 'data-quiet': HELD[family] === 'quiet' && !Object.values(changes).some((x) => x.family === 'quiet') ? '' : undefined, role: (ROLE[C.role] || {}).attrs?.role, 'aria-label': content(C.id, 'name', st) || C.name }, parts.flatMap(draw).filter(Boolean));
+      return h('div', { class: [`a-model-${C.layout.direction}`, (C.id === 'skeleton' && st === 'loading') || bonesOn(C.parts) ? 'pr-skeleton' : ''].filter(Boolean).join(' '), style: C.role === 'status' && signal ? { '--a-signal-ink': `var(--pr-${signal}-ink)` } : undefined, 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, 'data-empty': showsPlaceholder(C.id, st) ? '' : undefined, 'data-quiet': HELD[family] === 'quiet' && !Object.values(changes).some((x) => x.family === 'quiet') ? '' : undefined, role: (ROLE[C.role] || {}).attrs?.role, 'aria-label': content(C.id, 'name', st) || C.name }, parts.flatMap(draw).filter(Boolean));
     };
   },
 };

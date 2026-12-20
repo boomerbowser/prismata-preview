@@ -598,7 +598,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-model-plane { overflow: visible; }
 .a-model-chip { min-inline-size: 88px; justify-content: center; padding: 0 16px; }
 .a-model-chip:has([data-part=Remove]) { padding-inline-end: 11px; gap: 8px; }
-.a-model-chip[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
+.a-model-chip:not(.pr-applied)[data-prismata-state=selected] { background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); }
 .a-model-chip[data-prismata-state=selected] .a-model-label { color: var(--pr-on-primary-soft, var(--pr-text)); }
 .a-model-star[data-prismata-state] { --a: 0; }
 .a-model-chip .a-model-glyph svg { inline-size: 14px; block-size: 14px; }

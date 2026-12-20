@@ -38,9 +38,22 @@ export default {
       if (ch && ch.tint === 'selected') return 'selected'; // dipped with R-31's tint: core's selected
       if (ch && ch.family) return HELD[ch.family];
       if (ch && ch.signal) return 'signal';
-      return whole ? HELD[family] : null;
+      if (!whole) return null;
+      // the whole state's family, unless the state names other parts for it
+      const own = [...parent.keys()].find((q) => q.name === partName);
+      return !own || familyAt(own) ? HELD[family] : null;
     };
     const signalFor = (partName) => (changes[partName] || {}).signal || null;
+    // Where the state's family lands: on the part the state names, or on its descendants (a
+    // held ring in the one field or button the board draws it in, a focus ring on the one
+    // option). A state that names no part for its family holds the whole component.
+    const familyAt = (p) => {
+      const named = Object.keys(changes).filter((k) => (HELD[changes[k].family] && HELD[changes[k].family] === HELD[family]) || (HELD[family] === 'signal' && changes[k].signal));
+      if (!HELD[family]) return false;
+      if (!named.length) return true;
+      for (let q = p; q; q = parent.get(q)) if (named.includes(q.name)) return true;
+      return false;
+    };
 
     // an instance of the button pattern
     function button(inst, whole, extra) {
@@ -54,7 +67,8 @@ export default {
         if (p.kind === 'label') kids.push(h('span', { 'data-subpart': p.name }, inst.name === 'Button' ? v : content(C.id, inst.name, st)));
       }
       const labelled = kids.some((k) => k.props['data-subpart'] === 'Label');
-      const held = heldFor(inst.name, whole);
+      let held = heldFor(inst.name, whole);
+      if (held && held === HELD[family] && !familyAt(inst)) held = null;
       const attrs = Object.assign({}, ROLE.action.attrs, {
         class: ['pr-button', VARIANT_CLASS[inst.variant || pat.defaultVariant], labelled ? '' : 'icon-only'].filter(Boolean).join(' '),
         'data-part': inst.name, tabindex: '-1', inert: '',
@@ -165,7 +179,7 @@ export default {
         const onNow = has('Check') || has('Dot') || has('Tint') || has('Dash') || (rule.attrs.role === 'switch' && st === 'on');
         if (onNow) attrs.checked = '';
         if (has('Dash')) { attrs['aria-checked'] = 'mixed'; attrs.indeterminate = true; }
-        if (HELD[family] === 'focus' || HELD[family] === 'convex') attrs['data-prismata-state'] = HELD[family];
+        if ((HELD[family] === 'focus' || HELD[family] === 'convex') && familyAt(p)) attrs['data-prismata-state'] = HELD[family];
       } else if (rule.attrs.type === 'range') {
         const v = p.name === 'End' ? (st === 'collapsed' ? 50 : 75) : C.id === 'range-slider' ? (st === 'collapsed' ? 50 : 30) : C.id === 'color-slider' ? 60 : 60;
         attrs.value = v; attrs.min = 0; attrs.max = 100;
@@ -176,11 +190,12 @@ export default {
         if (!own && HELD[family] && HELD[family] !== 'quiet' && !(C.id === 'range-slider' && family === 'dipped')) attrs['data-prismata-state'] = HELD[family];
       } else if (rule.element === 'button') {
         attrs['aria-pressed'] = String(carried.some((q) => q.name === 'Ring'));
-        attrs.style = { '--a-swatch': ['#6E5BFFB3', '#6E5BFF', '#00A3A3', '#F25F5C', '#F2C14ECC'][C.id === 'color-swatch' ? 0 : num(p.name) + 1] };
+        attrs.style = { '--a-swatch': C.id === 'variant-selector' ? ['#2F3A56', '#C8A27A', '#7A9E87'][num(p.name)] : ['#6E5BFFB3', '#6E5BFF', '#00A3A3', '#F25F5C', '#F2C14ECC'][C.id === 'color-swatch' ? 0 : num(p.name) + 1] };
       } else if (C.id === 'pin-input') {
         attrs.value = has('Text') ? content(C.id, 'Digit', st, num(parentOf(p))) : '';
       } else {
-        const v = has('Value') ? content(C.id, 'Value', st) : '';
+        // the value's words, found as a label's are (a form's second field holds its own)
+        const vp = carried.find((q) => q.name === 'Value' || q.name === 'Quantity'), v = vp ? words(vp, 0) ?? '' : '';
         if (showsPlaceholder(C.id, st)) { attrs.placeholder = v; attrs.value = ''; } else attrs.value = v;
         if (rule.element === 'textarea' || rule.element === 'div') { kids = attrs.value ? [attrs.value] : []; delete attrs.value; if (has('Selection')) { const t = kids[0] || '', w = content(C.id, 'Selected', st) || '', i = t.indexOf(w); kids = i < 0 ? [h('mark', { class: 'a-model-selection' }, t)] : [t.slice(0, i), h('mark', { class: 'a-model-selection' }, w), t.slice(i + w.length)]; } }
         if (rule.element === 'select') { kids = [h('option', null, attrs.value || attrs.placeholder)]; delete attrs.value; delete attrs.placeholder; }
@@ -234,12 +249,13 @@ export default {
         }
         // a dialog's Haze is core's own reading surface, which keeps the dialog from drawing a second one
         case 'pad': if ((parent.get(p) || {}).surface === 'dialog') return h('div', Object.assign({ class: 'pr-dialog-reading a-model-fill' }, base), kidsOf(p));
-          return h('div', Object.assign({ class: (p.surface === 'stone' ? 'pr-stone' : p.surface === 'bubble' ? 'pr-bubble own' : 'pr-haze') + ' a-model-fill' + (p.form === 'raised' ? ' raised' : p.form === 'dipped' ? ' dipped' : '') }, base), kidsOf(p));
+          // a fill the held state names carries core's loading ring (a filter group while it loads)
+          return h('div', Object.assign({ class: (p.surface === 'stone' ? 'pr-stone' : p.surface === 'bubble' ? 'pr-bubble own' : 'pr-haze') + ' a-model-fill' + (p.form === 'raised' ? ' raised' : p.form === 'dipped' ? ' dipped' : '') }, base), kidsOf(p).concat((changes[p.name] || {}).family === 'held' ? [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' })] : []));
         case 'label':
           // a held file row: core's ring before the name (build.js fileRow)
           if (p.name === 'Name' && HELD[family] === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
           // a held row (the tree's loading child): core's ring before its words
-          if ((changes[parentOf(p)] || {}).family === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
+          if ((changes[parentOf(p)] || {}).family === 'held' && (parent.get(p) || {}).kind === 'segment') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
           return h(p.type === 'label' ? 'strong' : 'span', Object.assign({ class: ['a-model-label'].concat(((n) => (n === 'item' ? [] : ['a-model-' + n]))((p.drawnAs || p.name).toLowerCase().replace(/[^a-z]+/g, '-'))).join(' ') }, base), words(p, k));
         case 'symbol': return h('span', Object.assign({ class: 'a-model-icon' }, base), [glyph(content(C.id, p.name, st) ?? p.drawnAs)]);
         case 'mark':
@@ -293,7 +309,7 @@ export default {
           if (at >= 0) {
             const leads = ['Search', 'Swatch'], after = kids.slice(at + 1), trail = after.filter((v) => !leads.includes(v.props['data-part']));
             // held: core's loading ring where the leading glyph stands (the baseline's held field)
-            const lead = HELD[family] === 'held' ? [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' })] : after.filter((v) => leads.includes(v.props['data-part']));
+            const lead = HELD[family] === 'held' && familyAt(p) ? [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' })] : after.filter((v) => leads.includes(v.props['data-part']));
             // the caret the model draws in focus, at the start of the value (a native caret shows only with real focus)
             const caret = /(^| )Caret( |$)/.test(kids[at].props['data-part'] || '') ? [h('span', { class: 'a-model-caret', 'aria-hidden': 'true' })] : [];
             if (caret.length) lead.push(...caret);

@@ -177,9 +177,60 @@ body { margin: 0; color: var(--pr-text); }
 .a-specimen[data-topic=elevation] { flex-direction: column; align-items: flex-start; gap: 8px; }
 .a-block { width: calc(50% - 8px); height: 72px; }
 .a-caption { width: 100%; font-size: 13px; font-weight: 750; }
-.a-range { flex: 1; accent-color: var(--pr-primary); }
-.a-range-value { font-weight: 750; }
-.a-specimen[data-topic=overlays] { gap: 8px; }
+.a-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.a-stack-layer { font-size: 13px; font-weight: 750; color: var(--pr-muted); }
+.a-stack-layer:nth-child(2) { margin-inline-start: 16px; }
+.a-stack .a-pill { margin-inline-start: 32px; }
+.a-type-icon { width: 30px; height: 30px; color: var(--pr-text); fill: none; stroke: currentColor; }
+.a-specimen[data-topic=tokens] { flex-direction: column; align-items: flex-start; gap: 16px; }
+.a-token { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; font-size: 13px; font-weight: 750; }
+.a-token code { font-size: 13px; }
+.a-token-swatch { width: 16px; height: 16px; border-radius: 50%; background: var(--pr-primary); }
+
+/* Studies (Meridian, 20 December 2026): each Foundations page ends with live examples, each
+   a Frost frame holding core's own materials and controls. Two a row; one on a phone. */
+.a-studies { margin-block-start: 48px; }
+.a-study-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-block-start: 16px; }
+.a-study { margin: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; min-width: 0; }
+.a-study-wide { grid-column: 1 / -1; }
+.a-study figcaption h3 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 750; }
+.a-study figcaption p { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: var(--pr-muted); }
+.a-study-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; min-height: 120px; padding: 16px; }
+.a-study-plastic { width: 100%; padding: 24px; border-radius: 20px; display: flex; justify-content: center; }
+.a-study-panel { padding: 24px; display: flex; justify-content: center; }
+.a-study-read { display: flex; flex-direction: column; gap: 8px; padding: 24px; max-width: 260px; }
+.a-study-read span { color: var(--pr-muted); font-size: 15px; line-height: 1.5; }
+.a-study-measure { font-size: 13px; font-weight: 750; color: var(--pr-muted); }
+.a-study-chip { display: inline-grid; place-items: center; min-width: 96px; min-height: 64px; padding: 16px; box-sizing: border-box; font-size: 13px; font-weight: 750; border-radius: 20px; }
+.a-study-chip.pr-resin { border-radius: 999px; min-height: 48px; }
+.a-study-plate { display: inline-grid; place-items: center; min-width: 112px; min-height: 72px; padding: 16px; box-sizing: border-box; font-size: 13px; font-weight: 750; }
+.a-study-overlays, .a-study-palettes { align-items: flex-start; }
+.a-study-overlay, .a-study-atmosphere { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.a-study-scene { position: relative; width: 132px; height: 88px; border-radius: 16px; overflow: hidden; isolation: isolate; }
+.a-study-scene > .pr-overlay { position: absolute; inset: 0; }
+.a-study-disc { position: absolute; width: 56px; height: 56px; border-radius: 50%; inset-inline-start: 16px; inset-block-start: 12px; background: var(--pr-decorative); }
+.a-study-disc.two { inset-inline-start: 64px; inset-block-start: 32px; background: var(--pr-companion); }
+.a-study-name { font-size: 13px; font-weight: 750; }
+.a-study-palette { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.a-study-swatches { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; }
+.a-study-swatches.dark { background: #111; }
+.a-study-swatches i { width: 20px; height: 20px; border-radius: 50%; }
+.a-study-type { flex-direction: column; align-items: stretch; }
+.a-study-type-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.a-study-type-sample { font-weight: 700; letter-spacing: -0.02em; }
+.a-study-icons { gap: 24px; }
+.a-study-icon-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.a-study-icon { width: 30px; height: 30px; fill: none; stroke: currentColor; color: var(--pr-text); }
+.a-study-levels { flex-direction: column; align-items: stretch; gap: 16px; }
+.a-study-level { display: grid; grid-template-columns: 40px 160px 1fr; align-items: center; gap: 16px; }
+.a-study-level-example { display: flex; justify-content: center; }
+.a-study-level-example .pr-field-shell { width: 160px; }
+.a-study-level-text { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.a-study-level-text span { color: var(--pr-muted); }
+.a-study-nest { padding: 16px; display: flex; }
+.a-study-skeleton { display: flex; flex-direction: column; gap: 12px; width: 240px; }
+.a-study-skeleton .pr-skeleton-item { display: block; height: 16px; border-radius: 8px; }
+.a-study-skeleton .pr-skeleton-item.short { width: 60%; }
 
 /* Platforms: three cards a row; the plate on raised Haze inside its Frost. */
 .a-platforms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -363,6 +414,10 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
   .a-body.a-layout-doc.has-rail { grid-template-columns: 232px minmax(0, 1fr); }
   .hub-rail { display: none; }
   .a-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a-study-grid { grid-template-columns: minmax(0, 1fr); }
+  .a-study-level { grid-template-columns: 40px 1fr; }
+  .a-study-level-example { grid-column: 2; justify-content: flex-start; }
+  .a-study-level-text { grid-column: 2; }
   .a-platforms, .a-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .a-states { padding: 32px; }
 }

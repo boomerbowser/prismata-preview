@@ -1449,8 +1449,11 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=authored-bubble] > [data-part=Frame] { inline-size: 320px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .a-states [data-component=authored-bubble] [data-part=Frame] > .a-model-fill { padding: 16px 24px; border-radius: 6px 18px 18px 18px; }
 .a-states [data-component=authored-bubble] [data-part=Frame] > .pr-bubble { align-self: flex-end; border-radius: 18px 6px 18px 18px; }
-.a-states [data-component=authored-bubble] [data-part=Frame] > :is(.a-model-delivery, .a-model-icon, .a-model-progress-track) { align-self: flex-end; }
+.a-states [data-component=authored-bubble] [data-part=Frame] > :is(.a-model-delivery, .a-model-icon, .a-model-progress-track, .a-model-progress-arc) { align-self: flex-end; }
 .a-states [data-component=authored-bubble][data-state=failed] .a-model-delivery { color: var(--pr-danger-ink); font-weight: 700; }
+/* pending: the 12pt ring stands 16pt before "Sending…", on its line (212,80 in the board's 320pt frame) */
+.a-states [data-component=authored-bubble] [data-part=Frame] { position: relative; }
+.a-states [data-component=authored-bubble] [data-part=Frame] > :is(.a-model-progress-track, .a-model-progress-arc) { position: absolute; inset-inline-start: 212px; inset-block-start: 80px; inline-size: 12px; block-size: 12px; margin: 0; }
 /* calendar: Frost 372 wide; the month and core's arrows on top; a raised Haze grid of 44pt days */
 .a-states [data-component=calendar] > [data-part=Frame] { display: grid; grid-template-columns: 1fr 44px 44px; column-gap: 16px; align-items: center; inline-size: 372px; padding: 16px 16px 16px 24px; row-gap: 16px; }
 .a-states [data-component=calendar] [data-part=Frame] > [data-part=Grid] { grid-column: 1 / -1; margin-inline-start: -8px; display: grid; grid-template-columns: repeat(7, 44px); row-gap: 2px; padding: 16px; justify-items: center; align-items: center; }
@@ -1836,6 +1839,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=audio-player] > [data-part=Bar].a-model-frame { inset-block-start: 112px; inset-inline: 32px; }
 .a-states [data-component=audio-player] > [data-part=Menu].a-model-frame { inset-block-start: 236px; inset-inline-end: 0; inline-size: 200px; }
 .a-states [data-component] .a-model-stage, .a-states [data-component=video-player] > .a-model-floating-video { background: linear-gradient(135deg, var(--pr-chart-series-1), var(--pr-chart-series-3)); }
+.a-states [data-component=video-player][data-held=quiet] { opacity: 1; }
 .a-states [data-component=video-player][data-held=quiet] > [data-part=Stage] { opacity: 0.55; }
 .a-states [data-component=audio-player] [data-part=Card] > [data-part=Fill] { display: grid; }
 .a-states [data-component] [data-part=Bar].a-model-frame > .pr-button { align-self: center; block-size: 44px; min-block-size: 44px; }

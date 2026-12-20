@@ -1748,3 +1748,5 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=drag-handle][data-state=dragging] [data-part=Frame]::after { content: ''; position: absolute; inset-block-start: 16px; inset-inline: 16px; block-size: 56px; border: 1.5px dashed var(--pr-outline); border-radius: 18px; pointer-events: none; z-index: -1; }
 .a-states :is([data-component=terminal] > [data-part=Terminal], [data-component=drag-handle] > [data-part=Frame], [data-component=resizable] > [data-part=Region], [data-component=direction-provider] > [data-part=Frame], [data-component=global-styles] > [data-part=Document], [data-component=drop-indicator] > [data-part=Frame], [data-component=click-away], [data-component=skip-link], [data-component=shared-element-transition]) { max-inline-size: 100%; }
 .a-states [data-component=resizable] > [data-part=Region] { grid-template-columns: minmax(0, 140px) 20px minmax(0, 128px); }
+.a-states [data-component=click-away] { inline-size: 360px; }
+.a-states [data-component=click-away] > .a-model-outside { inset-inline-start: auto; inset-inline-end: 0; inline-size: min(140px, calc(100% - 216px)); }

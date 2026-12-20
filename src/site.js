@@ -10,13 +10,14 @@
 export const SECTIONS = [
   ['foundations', 'Foundations', [
     ['foundations.html', 'Overview', 'What every Prismata screen is made of, on every platform.'],
-    ['docs/principles.html', 'Principles', 'What the system is for, and the decisions everything else follows from.'],
-    ['docs/materials.html', 'Materials', 'Plastic, Frost, Resin, Haze and Stone, and where each may sit.'],
-    ['docs/colors.html', 'Colour', 'Eight palettes, each in light and dark, and the contrast every pair clears.'],
+    ['docs/principles.html', 'Principles', 'What the system is for, the decisions everything follows from, and accessibility.'],
+    ['docs/materials.html', 'Materials', 'Plastic, Frost, Resin, Haze and Stone, where each may sit, and the overlays.'],
+    ['docs/colors.html', 'Colour', 'Eight palettes, each in light and dark, the contrast every pair clears, and the atmosphere.'],
+    ['docs/typography.html', 'Typography & Icons', 'Manrope in six steps, and Prismata\'s own icons on one construction.'],
+    ['docs/elevation.html', 'Elevation', 'How far each part lifts out or sinks in, and how states bend it.'],
     ['docs/motion.html', 'Motion', 'Every press, hover and arrival, long enough to see.'],
+    ['docs/spacing.html', 'Spacing', 'The room every element keeps, and the layout shell.'],
     ['docs/tokens.html', 'Tokens', 'The DTCG source, its generated forms and every published value.'],
-    ['docs/icons.html', 'Icons', 'Prismata\'s own 117 icons on one construction, and Lucide\'s beside them.'],
-    ['docs/accessibility.html', 'Accessibility', 'Focus, forced colours, reduced effects and what the checks do not cover.'],
   ]],
   ['components', 'Components', [
     ['docs/components.html', 'Overview', 'How each component wears the materials, state by state.'],

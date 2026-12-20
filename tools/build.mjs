@@ -130,23 +130,84 @@ const plain = (markup) => unescape(markup.replace(/<[^>]+>/g, '')).trim();
 /* Each chapter's second-level headings, so a page elsewhere can link to a
    section by its title and the link fails the build if the title moves. */
 const chapterHeadings = {};
-for (const name of readdirSync(SPEC).filter((file) => file.endsWith('.md')).sort()) {
-  const stem = name.slice(0, -3);
-  const path = `docs/${stem}.html`;
-  const { title, html } = renderSpecification(readFileSync(resolve(SPEC, name), 'utf8'), CORE);
-  chapterHeadings[path] = [...html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
+const chapters = Object.fromEntries(readdirSync(SPEC).filter((file) => file.endsWith('.md')).sort()
+  .map((name) => [name.slice(0, -3), { name, ...renderSpecification(readFileSync(resolve(SPEC, name), 'utf8'), CORE) }]));
+
+/* A chapter as its opening (the h1 and what precedes its first section) and its sections. */
+function split(html) {
+  const at = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/gs)].map((m) => ({ index: m.index, text: plain(m[2]) }));
+  const opening = html.slice(0, at.length ? at[0].index : html.length);
+  const sections = at.map((h, i) => ({ text: h.text, html: html.slice(h.index, i + 1 < at.length ? at[i + 1].index : html.length) }));
+  return { opening, sections };
+}
+/* A chapter folded into another page: its title becomes a section, its sections step down. */
+const fold = (html) => html.replace(/<(\/?)h([1-5])\b/g, (_, close, n) => `<${close}h${+n + 1}`);
+
+/* The Foundations pages (Meridian, 20 December 2026): Atmosphere is part of Colour, Overlays of
+   Materials and Accessibility of Principles; Typography and Icons are one page; Elevation and
+   Spacing have their own. Each page ends with Studies, the site's live examples (FoundationStudies). */
+const MOVED = ['The type scale', 'Elevation hierarchy', 'Spacing and the layout shell'];
+const FOUNDATIONS = [
+  { path: 'docs/principles.html', studies: 'principles', parts: [['principles'], ['accessibility', 'fold']] },
+  { path: 'docs/materials.html', studies: 'materials', parts: [['materials', { drop: MOVED }]] },
+  { path: 'docs/colors.html', studies: 'colour', parts: [['colors']] },
+  { path: 'docs/typography.html', studies: 'typography', title: 'Typography & Icons', parts: [['materials', { only: ['The type scale'] }], ['icons', 'fold']] },
+  { path: 'docs/elevation.html', studies: 'elevation', title: 'Elevation', parts: [['materials', { only: ['Elevation hierarchy'] }]] },
+  { path: 'docs/spacing.html', studies: 'spacing', title: 'Spacing', parts: [['materials', { only: ['Spacing and the layout shell'] }]] },
+  { path: 'docs/motion.html', studies: 'motion', parts: [['motion']] },
+];
+const FOLDED = new Set(['accessibility', 'icons']); // they live inside Principles and Typography & Icons now
+const escapeText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function compose({ title, parts }) {
+  const sources = [], pieces = [];
+  let name = title;
+  parts.forEach(([stem, how], i) => {
+    const chapter = chapters[stem]; sources.push(chapter.name);
+    const { opening, sections } = split(chapter.html);
+    if (how === 'fold') { pieces.push(fold(chapter.html)); return; }
+    const keep = sections.filter((s) => (!how || !how.drop || !how.drop.includes(s.text)) && (!how || !how.only || how.only.includes(s.text)));
+    if (i === 0) {
+      name = name || chapter.title;
+      pieces.push(title && how && how.only ? `<h1 id="top">${escapeText(title)}</h1>` : opening);
+    }
+    pieces.push(...keep.map((s) => s.html));
+  });
+  return { title: name, html: pieces.join(''), sources };
+}
+
+/* What a page's studies draw from the installed tokens (src/pages/FoundationStudies.vue). */
+function studiesData(topic) {
+  if (topic === 'colour') return { palettes: Object.entries(tokens.palettes).map(([key, p]) => ({ key, name: p.name || key.charAt(0).toUpperCase() + key.slice(1),
+    light: ['primary', 'companion', 'decorative'].map((r) => p.modes.light[r]), dark: ['primary', 'companion', 'decorative'].map((r) => p.modes.dark[r]) })) };
+  if (topic === 'typography') return { type: Object.entries(tokens.typography.scale).map(([role, spec]) => ({ role, size: Math.round(tokens.typography.readingSize * spec.ratio), leading: spec.leading })) };
+  return {};
+}
+
+const specPages = [
+  ...Object.entries(chapters).filter(([stem]) => !FOLDED.has(stem) && !FOUNDATIONS.some((f) => f.parts[0][0] === stem && f.path === `docs/${stem}.html`) && !(stem === 'materials'))
+    .map(([stem, c]) => ({ path: `docs/${stem}.html`, title: c.title, html: c.html, sources: [c.name] })),
+  ...FOUNDATIONS.map((f) => ({ path: f.path, studies: f.studies, ...compose(f) })),
+];
+/* Links into a chapter that now lives inside another page follow it there (the ids travel with it). */
+const MOVED_TO = { 'accessibility.html': 'principles.html', 'icons.html': 'typography.html' };
+for (const p of specPages) p.html = p.html.replace(/href="((?:\.\.\/docs\/|docs\/)?)(accessibility|icons)\.html/g, (_, dir, stem) => `href="${dir}${MOVED_TO[`${stem}.html`]}`);
+for (const p of specPages) chapterHeadings[p.path] = [...p.html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
+for (const p of specPages) {
+  const headings = [...p.html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
+  if (p.studies) headings.push({ id: 'studies', text: 'Studies' });
   await write({
-    title,
+    title: p.title,
     entry: 'src/entry-doc.js',
     styles: MOTION_STYLES,
     page: {
-      path, kind: 'spec', layout: 'doc', skip: 'Skip to specification', version: VERSION,
-      footerLink: [`${CORE}/docs/${name}`, 'Specification source'],
-      headings: [...html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) })),
+      path: p.path, kind: 'spec', layout: 'doc', skip: 'Skip to specification', version: VERSION,
+      footerLink: [`${CORE}/docs/${p.sources[0]}`, 'Specification source'],
+      headings, studies: p.studies || null,
+      data: p.studies ? studiesData(p.studies) : undefined,
       /* How many nodes the browser steps over without reading them. */
-      nodes: parseFragment(html).childNodes.length,
+      nodes: parseFragment(p.html).childNodes.length,
     },
-  }, { html });
+  }, { html: p.html });
 }
 
 /* ---- 2. The front page ---------------------------------------------------- */
@@ -251,14 +312,14 @@ await write({
     data: {
       palettes: Object.entries(tokens.palettes).map(([key, p]) => ({ key, light: { primary: p.modes.light.primary }, dark: { primary: p.modes.dark.primary } })),
       topics: [
-        ['materials', 'Materials', 'Plastic, Frost, Resin, Haze and Stone, and where each may sit.', 'docs/materials.html'],
-        ['colour', 'Colour', 'Eight palettes, each in light and dark.', 'docs/colors.html'],
-        ['type', 'Type', 'Manrope, in six steps from caption to display.', section('docs/materials.html', 'The type scale')],
-        ['elevation', 'Elevation', 'How far each part lifts out or sinks in.', section('docs/materials.html', 'Elevation hierarchy')],
+        ['principles', 'Principles', 'What the system is for, and the rules everything follows.', 'docs/principles.html'],
+        ['materials', 'Materials', 'Plastic, Frost, Resin, Haze and Stone, and the overlays.', 'docs/materials.html'],
+        ['colour', 'Colour', 'Eight palettes in light and dark, and the atmosphere.', 'docs/colors.html'],
+        ['typography', 'Typography & Icons', 'Manrope in six steps, and one grid for every icon.', 'docs/typography.html'],
+        ['elevation', 'Elevation', 'How far each part lifts out or sinks in.', 'docs/elevation.html'],
         ['motion', 'Motion', 'Every press, hover and arrival, long enough to see.', 'docs/motion.html'],
-        ['spacing', 'Spacing', 'The room every element keeps.', section('docs/materials.html', 'Spacing and the layout shell')],
-        ['atmosphere', 'Atmosphere', 'How much of the palette colours the page.', section('docs/colors.html', 'Atmosphere and contrast')],
-        ['overlays', 'Overlays', 'Glimmer, Reverie, Oasis, Aura and Sky.', section('docs/materials.html', 'Overlays')],
+        ['spacing', 'Spacing', 'The room every element keeps.', 'docs/spacing.html'],
+        ['tokens', 'Tokens', 'Every value, in one source and every platform\'s form.', 'docs/tokens.html'],
       ].map(([key, name, line, href]) => ({ key, name, line, href })),
     },
   },

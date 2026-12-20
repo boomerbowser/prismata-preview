@@ -57,6 +57,8 @@ export const DRAWN_AS = {
      Resin shell and tint, in both widths; `within` keeps the rule off the dock's destinations */
   'app-shell': [1, 2, 3].map((n) => ({ within: 'Sidebar', at: [`Destination ${n}`], with: ['Fill', 'Tint'], holds: [], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, selected: n === 1 ? ['expanded', 'collapsed'] : [] })),
   /* gradient text is its glyphs with the palette's gradient clipped to them */
+  /* a filter chip is core's button, pressed (its tint) when applied */
+  'filter-panel': ['Chip S', 'Chip M', 'Chip L', 'Chip Navy', 'Chip Sand'].map((c) => ({ at: [c], with: ['Shell', 'Light', 'Pad', 'Tint', 'Label'], cls: 'pr-button a-model-chip', element: 'button', attrs: { type: 'button', tabindex: '-1' }, pressed: ['Chip M', 'Chip Sand'].includes(c) ? ['applied'] : [] })),
   'gradient-text': [{ at: ['Glyph mask'], with: ['Palette gradient'], cls: 'a-model-gradient-text', element: 'span' }],
   'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'], disabled: ['disabled'] }],
 };
@@ -89,6 +91,11 @@ export const NATIVE = {
   'color-swatch': [{ at: 'Swatch', whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } }],
   'color-swatch-picker': ['Swatch 1', 'Swatch 2', 'Swatch 3', 'Swatch 4'].map((at) => ({ at, whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } })),
   'form-field': [field('text', { with: ['Value'] })], fieldset: [field('text', { with: ['Value'] })],
+  /* commerce: core's fields, radios and swatches */
+  'quantity-stepper': [field('text', { with: ['Quantity'], attrs: { type: 'text', inputmode: 'numeric' } })], 'coupon-input': [field('text')], 'address-form': [field('text')],
+  'sort-select': [field('text', { attrs: { role: 'combobox', inputmode: 'none' } })],
+  'payment-method': [{ at: 'Radio', whole: true, element: 'input', attrs: { type: 'radio' } }], 'shipping-selector': [{ at: 'Radio', whole: true, element: 'input', attrs: { type: 'radio' } }],
+  'variant-selector': ['Swatch 1', 'Swatch 2', 'Swatch 3'].map((at) => ({ at, whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } })),
 };
 
 /* A frame is the class core draws its surface with. A Haze fill is .pr-haze, raised where the
@@ -100,7 +107,7 @@ export const PLACE = { dialog: { Frame: 'centre' }, 'command-palette': { Frame: 
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
 /* components whose shells are core's buttons, status and controls rather than fields (06 Data display) */
-export const SHELL_AS = new Set(['lightbox', 'toolbar', 'resizable', 'pressable', 'focusable', 'badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge']);
+export const SHELL_AS = new Set(['lightbox', 'toolbar', 'resizable', 'pressable', 'focusable', 'badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge', 'discount-badge']);
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
 
 /* A component built on a shared plane (a Plane part of the button pattern, with segments)
@@ -122,12 +129,38 @@ export const GLYPHS = {
   square: { sprite: 'square' }, ring: { sprite: 'ring' }, bars: { sprite: 'bars' },
   home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' }, pause: { sprite: 'pause' }, play: { sprite: 'play' }, grip: { sprite: 'grip' }, refresh: { sprite: 'refresh' }, settings: { sprite: 'settings' },
   /* drawn by the builder outside its glyph set, so R-65 leaves them as they were: the anchor's arrow, the rating's star */
+  heart: { sprite: 'heart' }, 'heart-filled': { sprite: 'heart-filled' }, 'star-filled': { sprite: 'star-filled' },
   external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 const ROWS = [["Summary", "Ana", "Live"], ["Plan", "Rui", "Draft"], ["Budget", "Joana", "Live"]];
 export const CONTENT = {
+  /* commerce (09 Media and commerce, the Commerce page): the words the baseline draws */
+  price: { Price: '€38.40', 'Was price': '€48.00', 'Column price': ['€38.40', '€124.00', '€9.90'] },
+  'price-range': { 'Price range': '€24.00 – €48.00' },
+  'discount-badge': { 'Badge count': '−20%' },
+  'quantity-stepper': { Quantity: '2', name: 'Quantity' },
+  'variant-selector': { Option: ['S', 'M', 'L', 'XL'], name: 'Size and colour' },
+  'stock-indicator': { Price: '€38.40', Stock: { 'in-stock': 'In stock', low: 'Only 3 left', 'out-of-stock': 'Out of stock', backorder: 'Ships in 3 weeks' } },
+  'product-card': { 'Product name': 'Linen overshirt', Price: { unavailable: 'Sold out', '*': '€38.40' }, name: 'Linen overshirt' },
+  'product-gallery': { name: 'Product images' },
+  'cart-item': { 'Item name': 'Linen overshirt', 'Item detail': { removed: 'Removed · Undo', '*': 'Size M · Qty 2' }, 'Line total': '€76.80', name: 'Linen overshirt' },
+  'cart-summary': { Subtotal: 'Subtotal', 'Subtotal value': '€76.80', Delivery: 'Delivery', 'Delivery value': '€4.00', Total: 'Total', 'Total value': '€80.80', Checkout: { updating: 'Updating', '*': 'Checkout' }, 'Empty title': 'Your basket is empty', 'Empty body': 'Saved items wait in your wishlist' },
+  'coupon-input': { Label: 'Discount code', Value: { applying: 'SPRING20', applied: 'SPRING20', invalid: 'SPRING20', '*': 'Enter a code' }, Apply: 'Apply', Text: { applied: '20% off applied', '*': 'This code has expired' } },
+  'checkout-steps': { Step: [{ 'Step label': 'Basket' }, { 'Step label': 'Delivery' }, { 'Step label': 'Payment' }], name: 'Checkout' },
+  'payment-method': { Option: [{ 'Option title': 'Card', 'Option detail': 'Ending 4242' }, { 'Option title': 'Bank transfer', 'Option detail': 'Two working days' }], Text: 'Check the card number', name: 'Payment' },
+  'shipping-selector': { Option: [{ 'Option title': 'Standard', 'Option detail': '3–5 working days', 'Option price': '€4.00' }, { 'Option title': 'Express', 'Option detail': 'Next working day', 'Option price': '€12.00' }], name: 'Delivery' },
+  'address-form': { Field: { invalid: [{ Label: 'Street', Value: '12 Rua Augusta' }, { Label: 'Postcode', Value: '11OO', Text: 'Use the form 1234-567' }], '*': [{ Label: 'Street', Value: '12 Rua Augusta' }, { Label: 'Postcode', Value: '1100-048' }] }, Submit: { submitting: 'Saving', '*': 'Save address' } },
+  'order-summary': { 'Order title': 'Order 10482', Status: { pending: 'Pending', shipped: 'Shipped', cancelled: 'Cancelled', '*': 'Paid' }, 'Item count': '2 items', 'Item total': '€76.80', Total: 'Total', 'Total value': '€80.80' },
+  'delivery-estimate': { Estimate: { loading: 'Checking delivery…', unavailable: 'Does not deliver to 1100', '*': 'Arrives Tue 9 Dec' } },
+  'wishlist-button': { 'Wishlist icon': { saved: 'heart-filled', '*': 'heart' }, 'Wishlist name': 'Save for later' },
+  review: { 'Review title': 'Wears well', 'Review body': { expanded: 'Soft, holds its shape after washing, and the sleeves are long enough. Runs a little large; I took a size down.', '*': 'Soft, holds its shape after washing, and the sleeves…' }, Author: 'Mia C. · 2 Dec', Expand: 'Read more' },
+  'rating-summary': { Average: '4.6', Count: '128 reviews', Row: [{ Stars: '5', Share: '72%' }, { Stars: '4', Share: '18%' }, { Stars: '3', Share: '6%' }, { Stars: '2', Share: '2%' }, { Stars: '1', Share: '2%' }], 'Empty title': 'No reviews yet', 'Empty body': 'Be the first to review it' },
+  'filter-panel': { 'Size Group title': 'Size', 'Colour Group title': 'Colour', 'Chip S Label': 'S', 'Chip M Label': 'M', 'Chip L Label': 'L', 'Chip Navy Label': 'Navy', 'Chip Sand Label': 'Sand', 'Applied note': '2 filters applied · Clear' },
+  'sort-select': { Value: 'Sort: Popular', Option: [{ Text: 'Popular' }, { Text: 'Price: low first' }, { Text: 'Newest' }], name: 'Sort' },
+  'compare-table': { Corner: '', Header: ['Overshirt', 'Field shirt'], 'Row 1 Row label': 'Fabric', 'Row 1 Cell': ['Linen', 'Linen'], 'Row 2 Row label': 'Fit', 'Row 2 Cell 1': 'Relaxed', 'Row 2 Cell 2': 'Slim', 'Row 3 Row label': 'Price', 'Row 3 Cell': ['€38.40', '€44.00'], name: 'Compare' },
+  'recently-viewed': { Card: [{ 'Product name': 'Overshirt', Price: '€38.40' }, { 'Product name': 'Tote bag', Price: '€44.00' }], Empty: 'Items you view appear here', name: 'Recently viewed' },
   /* media (09 Media and commerce, the Media page): the words and glyphs the baseline draws */
   'video-player': { 'Big play icon': 'play', 'Big play name': 'Play', 'Play icon': { playing: 'pause', 'captions-on': 'pause', 'settings-open': 'pause', ended: 'refresh', '*': 'play' }, 'Play name': 'Play', Captions: 'CC', 'Settings icon': 'settings', 'Settings name': 'Settings', 'Time readout': { idle: '0:00 / 3:24', '*': '1:18 / 3:24' }, Caption: 'We shipped it on Friday.', Row: ['Quality', 'Speed', 'Captions'], name: 'Launch film' },
   'audio-player': { 'Track title': 'Field notes, ep. 12', 'Track artist': 'Meridian Radio', 'Play icon': { playing: 'pause', 'settings-open': 'pause', ended: 'refresh', '*': 'play' }, 'Play name': 'Play', 'Settings icon': 'settings', 'Settings name': 'Settings', 'Time readout': { idle: '0:00 / 3:24', '*': '1:18 / 3:24' }, Row: ['Speed 1×', 'Sleep timer'], name: 'Field notes' },

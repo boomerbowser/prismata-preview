@@ -37,6 +37,7 @@ const DRAWN = {
   'data-display': { document: '06 Data display and typography', page: 'Data display', board: /^Data display \/ Prism \/ Light$/, cell: 'Comp' },
   typography: { document: '06 Data display and typography', page: 'Typography', board: /^Typography \/ Prism \/ Light$/, cell: 'Comp' },
   charts: { document: '08 Charts', page: 'Charts', board: /^Charts \/ Prism \/ Light$/, cell: 'Comp' },
+  commerce: { document: '09 Media and commerce', page: 'Commerce', board: /^Commerce \/ Prism \/ Light$/, cell: 'Comp' },
   media: { document: '09 Media and commerce', page: 'Media', board: /^Media \/ Prism \/ Light$/, cell: 'Comp' },
   utility: { document: '07 Layout and utility', page: 'Utility', board: /^Utility \/ Prism \/ Light$/, cell: 'Comp' },
   layout: { document: '07 Layout and utility', page: 'Layout', board: /^Layout \/ Prism \/ Light$/, cell: 'Comp' },

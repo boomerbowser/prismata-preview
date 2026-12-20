@@ -51,7 +51,7 @@ function onPickerKey(event) {
 const LEVELS = ['dipped', 'flat', 'content', 'panel', 'float'];
 const step = (level) => LEVELS.indexOf(level);
 const METERS = {
-  read: [['panel', 'The card is a Frost panel', 'frame'], ['content', 'What you read is raised', 'read']],
+  read: [['content', 'What you read is raised']],
   field: [['float', 'The field floats'], ['dipped', 'Where you type sinks in']],
   press: [['float', 'A button swells on hover'], ['dipped', 'and sinks when pressed']],
 };
@@ -96,17 +96,17 @@ onMounted(() => { held.value = !actions.value?.matches(':hover'); });
     <figure class="a-depth" aria-labelledby="depth-caption">
       <figcaption id="depth-caption" class="visually-hidden">How deep each part of a Prismata card sits, and why.</figcaption>
       <div class="a-card pr-frost">
-        <p class="a-tag" aria-hidden="true"><span class="a-meter" :data-step="step('content')"><i /><i /><i /><i /><i /></span>Raised: to read</p>
+        <p class="a-tag" aria-hidden="true"><span class="a-elev" :data-step="step('content')" aria-hidden="true"><i /><i /><i /></span>Raised: to read</p>
         <div class="a-card-read pr-haze raised">
           <h2>Share this palette</h2>
           <p>{{ paletteName }}<template v-if="mode">, {{ mode }}</template>. Anyone with the link can view it.</p>
         </div>
-        <p class="a-tag" aria-hidden="true"><span class="a-meter" :data-step="step('dipped')"><i /><i /><i /><i /><i /></span>Sinks in: to type</p>
+        <p class="a-tag" aria-hidden="true"><span class="a-elev" :data-step="step('dipped')" aria-hidden="true"><i /><i /><i /></span>Sinks in: to type</p>
         <label class="a-card-field">
           <span class="visually-hidden">Name or email</span>
           <span class="pr-field-shell block"><input v-model="name" class="pr-input" type="text" autocomplete="off" placeholder="Add a name or email"></span>
         </label>
-        <p class="a-tag" aria-hidden="true"><span class="a-meter" :data-step="step('float')"><i /><i /><i /><i /><i /></span>Floats: to press</p>
+        <p class="a-tag" aria-hidden="true"><span class="a-elev" :data-step="step('float')" aria-hidden="true"><i /><i /><i /></span>Floats: to press</p>
         <div
           ref="actions" class="a-card-actions"
           @pointerenter="release" @pointerleave="hold" @focusin="release" @focusout="hold"
@@ -122,7 +122,7 @@ onMounted(() => { held.value = !actions.value?.matches(':hover'); });
       <ul class="a-meters">
         <li v-for="(rows, part) in METERS" :key="part" :class="`a-meters-${part}`">
           <span v-for="[level, text] in rows" :key="text" class="a-meter-row">
-            <span class="a-meter" :data-step="step(level)" aria-hidden="true"><i /><i /><i /><i /><i /></span>{{ text }}
+            <span class="a-elev" :data-step="step(level)" aria-hidden="true"><i /><i /><i /></span>{{ text }}
           </span>
         </li>
       </ul>

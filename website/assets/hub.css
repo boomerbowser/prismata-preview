@@ -132,13 +132,26 @@ body { margin: 0; color: var(--pr-text); }
 .a-meters-press { grid-row: 3; }
 .a-meter-row { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.45; font-weight: 750; white-space: nowrap; }
 .a-meter-row::before { content: ''; width: 24px; height: 1px; margin-inline-start: -32px; background: var(--pr-edge); }
+/* a topic card has no figure to lead from: the leader would run into its edge */
+.a-specimen .a-meter-row::before { content: none; }
 /* A depth meter: five rising steps, filled up to the part's level. */
-.a-meter { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; flex: none; }
-.a-meter i { width: 6px; background: var(--pr-edge); }
-.a-meter i:nth-child(1) { height: 6px; } .a-meter i:nth-child(2) { height: 10px; } .a-meter i:nth-child(3) { height: 14px; }
-.a-meter i:nth-child(4) { height: 18px; } .a-meter i:nth-child(5) { height: 22px; }
-.a-meter[data-step="0"] i:nth-child(-n+1), .a-meter[data-step="1"] i:nth-child(-n+2), .a-meter[data-step="2"] i:nth-child(-n+3),
-.a-meter[data-step="3"] i:nth-child(-n+4), .a-meter[data-step="4"] i { background: var(--pr-text); }
+/* Elevation, seen from the side: the line is the page (level with the label
+   and its leader), the pill is the part.
+   It rises with its level (0 sinks in, 1 the page, 2 raised, 3 panel, 4 floats),
+   casts a softer shadow the higher it sits, and sinks into a cup below the line. */
+.a-elev { position: relative; width: 40px; height: 32px; flex: none; }
+.a-elev i { position: absolute; display: block; }
+.a-elev i:nth-child(1) { left: 0; right: 0; top: 15px; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--pr-muted) 55%, transparent); }
+.a-elev i:nth-child(2) { left: 9px; top: 16px; width: 22px; height: 4px; border-radius: 50%; background: var(--pr-primary); filter: blur(2px); opacity: 0; }
+.a-elev i:nth-child(3) { left: 10px; width: 20px; height: 8px; border-radius: 4px; background: var(--pr-primary); }
+.a-elev[data-step="4"] i:nth-child(3) { top: -4px; } .a-elev[data-step="4"] i:nth-child(2) { opacity: .45; }
+.a-elev[data-step="3"] i:nth-child(3) { top: 1px; } .a-elev[data-step="3"] i:nth-child(2) { opacity: .32; }
+.a-elev[data-step="2"] i:nth-child(3) { top: 4px; } .a-elev[data-step="2"] i:nth-child(2) { opacity: .2; }
+.a-elev[data-step="1"] i:nth-child(3) { top: 7px; }
+.a-elev[data-step="0"] i:nth-child(1) { background: linear-gradient(90deg, color-mix(in srgb, var(--pr-muted) 55%, transparent) 0 8px, transparent 8px 32px, color-mix(in srgb, var(--pr-muted) 55%, transparent) 32px); }
+.a-elev[data-step="0"] i:nth-child(2) { opacity: 1; filter: none; left: 8px; top: 15px; width: 20px; height: 6px; border-radius: 0 0 6px 6px; background: none; border: 2px solid color-mix(in srgb, var(--pr-muted) 55%, transparent); border-top: 0; }
+.a-elev[data-step="0"] i:nth-child(3) { top: 13px; background: none; box-shadow: inset 0 0 0 2px var(--pr-primary); }
+@media (forced-colors: active) { .a-elev i:nth-child(1), .a-elev i:nth-child(3) { background: CanvasText; } .a-elev i:nth-child(2) { display: none; } }
 
 /* ---- Foundations, Platforms, Get started (full-width pages) ------------- */
 

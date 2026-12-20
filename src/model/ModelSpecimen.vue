@@ -225,6 +225,8 @@ export default {
           // a layout component's outline (07 Layout: "Region / Cell") and the viewport it sits in:
           // no material, a dashed outline that shows the layout
           if (/^Region \//.test(p.drawnAs || '') || (p.name === 'Viewport' && p.surface !== 'frost')) return h('div', Object.assign({ class: `a-model-outline a-model-${p.name === 'Viewport' ? 'viewport' : p.drawnAs.slice(9).toLowerCase().replace(/[^a-z]+/g, '-')}` }, base), kidsOf(p).filter(Boolean));
+          // a frame drawn only to clip what it holds, with no material of its own (a collapse part-way)
+          if (p.drawnAs === 'Clip' && !p.surface) return h('div', Object.assign({ class: 'a-model-clip' }, base), kidsOf(p).filter(Boolean));
           const cells = (p.parts || []).some((q) => /^Cell /.test(q.name)) ? ' a-model-cells' : '';
           const fc = p.surface === 'resin' ? 'pr-resin panel' : FRAME_CLASS[p.surface] || 'pr-frost';
           return h('div', Object.assign({ class: `${fc} a-model-frame${cells} ${cls}`.trim() }, base), kidsOf(p).filter(Boolean));

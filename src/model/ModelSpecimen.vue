@@ -90,16 +90,17 @@ export default {
     // Parts core draws as one element (web-map DRAWN_AS): the element stands at the first, carries
     // the others, and holds the siblings that stand inside it.
     const merged = new Map();
-    (function walk(ps) {
+    (function walk(ps, up) {
       const live = (ps || []).filter(on);
       for (const rule of DRAWN_AS[C.id] || []) {
+        if (rule.within && rule.within !== up) continue; // a rule for one holder's parts (the app shell's sidebar, not its dock)
         const p = live.find((q) => rule.at.includes(q.name)); if (!p) continue;
         const own = subtree(p, []), carried = own.concat(live.filter((q) => q !== p)).filter((q) => rule.with.includes(q.name));
         const held = live.filter((q) => q !== p && (rule.holds || []).includes(q.name));
         merged.set(p, { rule, carried, held }); carried.concat(held).forEach((q) => skip.add(q));
       }
-      for (const p of live) walk(p.parts);
-    })(C.parts);
+      for (const p of live) walk(p.parts, p.name);
+    })(C.parts, null);
     function oneElement(p, { rule, carried, held }) {
       const names = [p.name].concat(carried.map((q) => q.name)), sig = names.map((n) => (changes[n] || {}).signal).find(Boolean);
       const share = rule.role === 'progressbar' ? shareOf(st) : null;
@@ -214,6 +215,9 @@ export default {
       switch (p.kind) {
         case 'scrim': return h('div', Object.assign({ class: 'pr-overlay a-model-scrim', 'aria-hidden': 'true' }, base));
         case 'frame': {
+          // a layout component's outline (07 Layout: "Region / Cell") and the viewport it sits in:
+          // no material, a dashed outline that shows the layout
+          if (/^Region \//.test(p.drawnAs || '') || (p.name === 'Viewport' && p.surface !== 'frost')) return h('div', Object.assign({ class: `a-model-outline a-model-${p.name === 'Viewport' ? 'viewport' : p.drawnAs.slice(9).toLowerCase().replace(/[^a-z]+/g, '-')}` }, base), kidsOf(p).filter(Boolean));
           const cells = (p.parts || []).some((q) => /^Cell /.test(q.name)) ? ' a-model-cells' : '';
           const fc = p.surface === 'resin' ? 'pr-resin panel' : FRAME_CLASS[p.surface] || 'pr-frost';
           return h('div', Object.assign({ class: `${fc} a-model-frame${cells} ${cls}`.trim() }, base), kidsOf(p).filter(Boolean));
@@ -248,11 +252,16 @@ export default {
           if (/^Tag/.test(p.name)) return h('span', Object.assign({}, base, { class: `${cls} a-model-tag`.trim() }), inner);
           // a segment of a plane is one of core's buttons in its .pr-group
           // the dock's destinations are core's dock buttons: plain, pressed when selected
-          if (C.id === 'dock') return h('button', Object.assign({ type: 'button', tabindex: '-1', inert: '', 'aria-pressed': String(base['data-prismata-state'] === 'selected') }, base), inner);
+          if (C.id === 'dock' || ((parent.get(p) || {}).parts || []).some((q) => q.drawnAs === 'Stone')) return h('button', Object.assign({ type: 'button', tabindex: '-1', inert: '', 'aria-pressed': String(base['data-prismata-state'] === 'selected') }, base), inner);
           if ((parentOf(p) === undefined || parentOf(p) === 'Plane') && C.parts[0] && C.parts[0].name === 'Plane') return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base), [h('span', { class: 'pr-button-face' }, inner)]);
           return h('button', Object.assign({ type: 'button', class: `pr-bare a-model-item ${cls}`.trim(), tabindex: '-1', inert: '' }, base), inner.length ? inner : content(C.id, p.name, st, k));
         }
         case 'shell': {
+          // a shell with a Stone backing is core's dock (the app shell's, when narrow)
+          const stone = (p.parts || []).find((q) => q.drawnAs === 'Stone');
+          if (stone) return h('div', Object.assign({}, base, { class: 'pr-dock', 'data-part': [p.name].concat((p.parts || []).filter((q) => q.kind === 'sheen').map((q) => q.name)).join(' + '), role: 'group', 'aria-label': content(C.id, 'name', st) || C.name }), [h('div', { class: 'pr-dock-inner', 'data-part': stone.name }, (p.parts || []).filter((q) => on(q) && q !== stone && q.kind !== 'sheen').flatMap(draw).filter(Boolean))]);
+          // the overflow list's trigger while its menu is open: core's quiet button, dipped
+          if (p.name === 'Open trigger') return h('button', Object.assign({}, base, { type: 'button', class: 'pr-button quiet', tabindex: '-1', inert: '', 'aria-expanded': 'true', 'data-prismata-state': 'dipped' }), [h('span', { class: 'pr-button-face' }, kidsOf(p).filter(Boolean))]);
           const whole = heldFor(p.name, false) || HELD[family] || undefined, sig = (changes.Well || {}).signal;
           const kind = C.id === 'chip' ? 'pr-resin-haze a-model-chip' : ['angle-slider', 'knob'].includes(C.id) ? 'pr-field-shell a-model-dial' : 'pr-field-shell block';
           // The well spans the shell, as the baseline draws it: a glyph before the value and the

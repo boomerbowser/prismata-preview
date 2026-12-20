@@ -53,6 +53,9 @@ export const DRAWN_AS = {
   /* bottom navigation: core's stacked entries on their Haze fills; selected dips under the tint,
      pressed dips without it */
   'bottom-navigation': [1, 2, 3].map((n) => ({ at: [`Destination ${n}`], with: ['Chosen', 'Fill', 'Tint'], cls: 'pr-nav-item stacked a-model-tile', element: 'a', attrs: { href: '#', tabindex: '-1' }, selected: n === 1 ? ['at-rest', 'pressed', 'focus-visible'] : n === 2 ? ['selected'] : [], clsIn: n === 2 ? { pressed: 'stacked a-model-tile a-model-pressed' } : {} })),
+  /* the app shell's sidebar holds core's navigation entries (07 Layout): the first selected, its
+     Resin shell and tint, in both widths; `within` keeps the rule off the dock's destinations */
+  'app-shell': [1, 2, 3].map((n) => ({ within: 'Sidebar', at: [`Destination ${n}`], with: ['Fill', 'Tint'], holds: [], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, selected: n === 1 ? ['expanded', 'collapsed'] : [] })),
   'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'], disabled: ['disabled'] }],
 };
 export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);
@@ -113,12 +116,28 @@ export const GLYPHS = {
   calendar: { sprite: 'calendar' }, minus: { sprite: 'minus' }, 'chevron-right': { sprite: 'chevron-right' },
   'chevron-left': { sprite: 'chevron-left' }, upload: { sprite: 'upload' }, eye: { sprite: 'eye' }, 'eye-off': { sprite: 'eye-off' },
   square: { sprite: 'square' }, ring: { sprite: 'ring' }, bars: { sprite: 'bars' },
+  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' },
   /* drawn by the builder outside its glyph set, so R-65 leaves them as they were: the anchor's arrow, the rating's star */
   external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 export const CONTENT = {
+  /* layout (07 Layout and utility): the words the baseline draws */
+  'app-shell': { 'Sidebar Destination': ['Home', 'Files', 'Team'], 'Dock Destination': ['Home', 'Search', 'Library'], Title: 'Reports', 'Content title': 'Q4 report', 'Content body': 'On the Plastic', name: 'App' },
+  container: { 'Content title': 'A readable width', 'Content body': 'Centred, at most 240 here, 24 in', name: 'Container' },
+  grid: { Cell: ['2 of 3', '1 of 3', '1 of 3', '2 of 3'], name: 'Grid' },
+  'simple-grid': { Item: ['Item 1', 'Item 2', 'Item 3', 'Item 4', 'Item 5'], name: 'Simple grid' },
+  stack: { Item: ['Title', 'Body', 'Actions'], name: 'Stack' },
+  group: { 'Control 1': 'Edit', 'Control 2': 'Share', 'Control 3': 'Publish', name: 'Actions' },
+  divider: { Above: 'Sign in with email', Below: 'Continue with a passkey', 'Divider label': 'or', 'Leading item': 'Edit', 'Trailing item': 'Share' },
+  'aspect-ratio': { Ratio: '16 : 9', name: 'Aspect ratio' },
+  'scroll-area': { Row: { 'at-start': ['Report 1', 'Report 2', 'Report 3', 'Report 4'], scrolling: ['Report 4', 'Report 5', 'Report 6', 'Report 7'], 'at-end': ['Report 7', 'Report 8', 'Report 9', 'Report 10'] }, name: 'Reports' },
+  center: { Control: 'Continue', name: 'Center' },
+  space: { 'Above Label': 'Above', 'Below Label': 'Below', 'Dimension value': '24pt', name: 'Space' },
+  'app-bar': { Title: 'Reports', 'Line under the bar': 'Revenue grew in every region', name: 'Reports' },
+  masonry: { name: 'Masonry' },
+  'overflow-list': { 'Item 1': 'Design', 'Item 2': 'Build', 'Item 3': 'Ship', 'Overflow trigger': '+1', 'Overflow label': '+1', Row: 'Ship', name: 'Stages' },
   /* navigation (05 Navigation, overlays and feedback): the words the baseline draws */
   anchor: { Link: 'Release notes', External: 'external', name: 'Release notes' },
   'nav-link': { Label: 'Projects', name: 'Projects' },

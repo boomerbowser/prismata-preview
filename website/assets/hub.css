@@ -1036,3 +1036,132 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 [data-component=submenu] [data-part=Submenu] > [data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); background: var(--pr-haze-fill); }
 .a-states[data-component=submenu] [data-state] { flex-wrap: nowrap; }
 [data-component=table-of-contents] [data-part^="Entry 3"] .a-model-label { color: var(--pr-muted); }
+
+/* Layout (07 Layout and utility, the Layout page). Most layout components have no material: the
+   board draws their regions as dashed outlines (1.5pt, the outline colour, 12pt corners; a
+   viewport's and a ratio box's 28pt) with the words they hold in the muted caption. Positions
+   are the board's layer frames, cell by cell: layout numbers, from the drawing. */
+.a-model-outline { box-sizing: border-box; border: 1.5px dashed var(--pr-outline); border-radius: 12px; display: grid; place-items: center; }
+.a-model-outline:is(.a-model-viewport, .a-model-ratio-box) { border-radius: 28px; }
+.a-model-outline > .a-model-region-label { font-size: 13px; line-height: 18px; color: var(--pr-muted); text-align: center; }
+.a-states :is(.a-model-layer, .a-model-row, .a-model-column):is([data-component=app-shell], [data-component=container], [data-component=aspect-ratio], [data-component=scroll-area], [data-component=center], [data-component=space], [data-component=app-bar], [data-component=group], [data-component=overflow-list]) { position: relative; display: block; min-block-size: 0; overflow: visible; border-radius: 0; isolation: isolate; }
+.a-states :is([data-component=app-shell], [data-component=container], [data-component=aspect-ratio], [data-component=scroll-area], [data-component=center], [data-component=space], [data-component=app-bar]) > * { position: absolute; }
+.a-states [data-component] > .a-model-viewport { inset: 0; }
+.a-states [data-component] > :is(.a-model-content-title, [data-part="Content region"]) { font-size: 16px; }
+.a-states [data-component] .a-model-content-title { font-size: 16px; font-weight: 700; line-height: 21px; color: var(--pr-text); }
+.a-states [data-component] .a-model-content-body { font-size: 13px; line-height: 18px; color: var(--pr-muted); margin-block-start: 5px; }
+
+/* the app shell: a 384 x 212 view (narrow 300 x 264) inside its dashed viewport; the Frost
+   sidebar 8pt in, 168 wide (76 collapsed); the Frost app bar beside it, 64 tall; the content
+   24pt into the bar's column, 24pt under it; when narrow the dock 84 tall at the foot */
+.a-states [data-component=app-shell] { inline-size: 384px; max-inline-size: 100%; block-size: 212px; }
+.a-states [data-component=app-shell][data-state=narrow] { inline-size: 300px; block-size: 264px; }
+.a-states [data-component=app-shell] > [data-part=Sidebar] { inset-block-start: 8px; inset-inline-start: 8px; inline-size: 168px; block-size: 196px; display: flex; flex-direction: column; gap: 6px; padding: 18px 16px; }
+.a-states [data-component=app-shell][data-state=collapsed] > [data-part=Sidebar] { inline-size: 76px; }
+.a-states [data-component=app-shell] > [data-part=Sidebar] > .pr-nav-item { inline-size: 136px; min-inline-size: 0; min-block-size: 44px; padding-inline: 20.5px 16px; gap: 20.5px; justify-content: flex-start; font-size: 16px; }
+.a-states [data-component=app-shell][data-state=collapsed] > [data-part=Sidebar] > .pr-nav-item { inline-size: 44px; padding: 0; justify-content: center; }
+.a-states [data-component=app-shell] > [data-part="App bar"] { inset-block-start: 8px; inset-inline: 184px 8px; inline-size: auto; block-size: 64px; display: flex; align-items: center; flex-direction: row; justify-content: space-between; padding: 0 20.5px 0 24px; }
+.a-states [data-component=app-shell] :is(.pr-nav-item, [data-part="App bar"]) .a-model-icon { display: flex; inline-size: 18px; block-size: 18px; }
+.a-states [data-component=app-shell] :is(.pr-nav-item, [data-part="App bar"]) .a-model-icon svg { inline-size: 18px; block-size: 18px; margin: 0; }
+.a-states [data-component=app-shell][data-state=collapsed] > [data-part="App bar"] { inset-inline-start: 92px; }
+.a-states [data-component=app-shell][data-state=narrow] > [data-part="App bar"] { inset-inline-start: 8px; }
+.a-states [data-component=app-shell] [data-part="App bar"] > .a-model-app-bar-title { font-size: 16px; font-weight: 700; }
+.a-states [data-component=app-shell] > [data-part="Content region"] { inset-block-start: 96px; inset-inline-start: 208px; }
+.a-states [data-component=app-shell][data-state=collapsed] > [data-part="Content region"] { inset-inline-start: 116px; }
+.a-states [data-component=app-shell][data-state=narrow] > [data-part="Content region"] { inset-inline-start: 32px; }
+.a-states [data-component=app-shell] > .pr-dock { inset-block-start: 172px; inset-inline-start: 8px; inline-size: calc(100% - 16px); }
+
+/* the container: a 240pt region centred in its 360 x 132 view, 16pt down, its words 24pt in */
+.a-states [data-component=container] { inline-size: 360px; block-size: 132px; }
+.a-states [data-component=container] > .a-model-container { inset-block-start: 16px; inset-inline-start: 60px; inline-size: 240px; block-size: 100px; display: block; padding: 24px; text-align: start; }
+
+/* grid, simple grid and stack: 108pt columns (280 in the stack), 64pt rows (48), 16pt apart */
+.a-states .a-model-row[data-component=grid] { display: grid; grid-template-columns: repeat(3, minmax(0, 108px)); grid-auto-rows: 64px; gap: 16px; align-items: stretch; }
+.a-states [data-component=grid] > :is([data-part="Cell 1"], [data-part="Cell 4"]) { grid-column: span 2; }
+.a-states .a-model-row[data-component=simple-grid] { display: grid; grid-template-columns: repeat(3, minmax(0, 108px)); grid-auto-rows: 64px; gap: 16px; align-items: stretch; }
+.a-states .a-model-column[data-component=stack] { display: grid; grid-template-columns: 280px; grid-auto-rows: 48px; gap: 16px; align-items: stretch; }
+
+/* group: core's buttons 16pt apart and 16pt inside the dashed bound (372 wide; wrapped, 232) */
+.a-states .a-model-row[data-component=group] { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; inline-size: 372px; padding: 16px; }
+.a-states .a-model-row[data-component=group][data-state=wrapped] { inline-size: 232px; }
+.a-states :is([data-component=group], [data-component=overflow-list]) > .a-model-bound { position: absolute; inset: 0; pointer-events: none; }
+.a-states [data-component=overflow-list] > .a-model-bound { block-size: 60px; }
+.a-states [data-component=overflow-list] > [data-part="Open trigger"] { margin-block-start: 2px; }
+
+/* divider: the hairline in the outline colour at 25%, 25pt from the lines either side; labelled,
+   two 128pt hairlines and the caption between; vertical, 44pt tall, 16pt before the next item */
+.a-states .a-model-column[data-component=divider] { display: grid; grid-template-columns: 128px 44px 128px; grid-template-rows: 21px 1px 21px; row-gap: 25px; align-items: center; }
+.a-states [data-component=divider] > .a-model-divider { margin: 0; border: 0; block-size: 1px; background: color-mix(in srgb, var(--pr-outline) 25%, transparent); grid-column: 1 / -1; grid-row: 2; }
+.a-states [data-component=divider][data-state=labelled] > .a-model-divider { grid-column: 1; }
+.a-states [data-component=divider][data-state=labelled] > [data-part="Second hairline"] { grid-column: 3; }
+.a-states [data-component=divider] > .a-model-divider-label { grid-column: 2; grid-row: 2; justify-self: center; font-size: 13px; line-height: 18px; color: var(--pr-muted); }
+.a-states [data-component=divider] > :is([data-part=Above], [data-part=Below]) { grid-column: 1 / -1; font-size: 16px; font-weight: 600; line-height: 21px; color: var(--pr-text); }
+.a-states [data-component=divider] > [data-part=Below] { grid-row: 3; }
+.a-states .a-model-column[data-component=divider][data-state=vertical] { display: flex; flex-direction: row; grid-template: none; align-items: center; block-size: 44px; gap: 0; }
+.a-states [data-component=divider][data-state=vertical] > .a-model-divider { inline-size: 1px; block-size: 44px; margin-inline-end: 16px; }
+.a-states [data-component=divider][data-state=vertical] > [data-part="Leading item"] { inline-size: 60px; }
+.a-states [data-component=divider] > :is([data-part="Leading item"], [data-part="Trailing item"]) { font-size: 16px; font-weight: 600; line-height: 21px; color: var(--pr-text); }
+
+/* aspect ratio: a 16 : 9 box, 256 wide, its 28pt corner */
+.a-states [data-component=aspect-ratio] { inline-size: 256px; block-size: 144px; }
+.a-states [data-component=aspect-ratio] > .a-model-outline { inset: 0; aspect-ratio: 16 / 9; }
+
+/* scroll area: a 280 x 168 viewport, its rows 24pt in and 40pt apart; core's 6pt scrollbar 8pt
+   from the top and right, its thumb at the start, 46pt down while scrolling, at the end */
+.a-states [data-component=scroll-area] { inline-size: 280px; block-size: 168px; }
+.a-states [data-component=scroll-area] > [data-part=Row] { inset-inline-start: 24px; font-size: 16px; font-weight: 600; line-height: 21px; color: var(--pr-text); }
+.a-states [data-component=scroll-area] > .a-model-viewport { border-radius: 12px; }
+.a-states [data-component=scroll-area] > [data-part=Row]:nth-child(2) { inset-block-start: 16px; }
+.a-states [data-component=scroll-area] > [data-part=Row]:nth-child(3) { inset-block-start: 56px; }
+.a-states [data-component=scroll-area] > [data-part=Row]:nth-child(4) { inset-block-start: 96px; }
+.a-states [data-component=scroll-area] > [data-part=Row]:nth-child(5) { inset-block-start: 136px; }
+.a-states [data-component=scroll-area] > :is(.a-model-track, .a-model-thumb) { inset-inline-start: 266px; inline-size: 6px; border-radius: 3px; border: 0; box-shadow: none; }
+.a-states [data-component=scroll-area] > .a-model-track { inset-block-start: 8px; block-size: 152px; background: color-mix(in srgb, var(--pr-muted) 16%, transparent); }
+.a-states [data-component=scroll-area] > .a-model-thumb { inset-block-start: 54px; block-size: 61px; background: color-mix(in srgb, var(--pr-muted) 60%, transparent); }
+.a-states [data-component=scroll-area] > .a-model-thumb[data-at=start] { inset-block-start: 8px; }
+.a-states [data-component=scroll-area] > .a-model-thumb[data-at=end] { inset-block-start: 99px; }
+
+/* center: core's button centred both ways in its 280 x 132 bound */
+.a-states [data-component=center] { inline-size: 280px; block-size: 132px; }
+.a-states [data-component=center] > .a-model-bound { inset: 0; }
+.a-states [data-component=center] > .pr-button { inset: 0; margin: auto; inline-size: max-content; block-size: 44px; }
+
+/* space: a 24pt gap between two 240 x 48 regions, its measure in the danger ink */
+.a-states [data-component=space] { inline-size: 240px; block-size: 120px; }
+.a-states [data-component=space] > .a-model-outline { inline-size: 240px; block-size: 48px; }
+.a-states [data-component=space] > [data-part=Below] { inset-block-start: 72px; }
+.a-states [data-component=space] > .a-model-dimension { inset-block-start: 48px; inset-inline-start: 119px; inline-size: 2px; block-size: 24px; background: var(--pr-danger-ink); }
+.a-states [data-component=space] > [data-part="Dimension value"] { inset-block-start: 51px; inset-inline-start: 132px; font-size: 13px; font-weight: 700; line-height: 18px; color: var(--pr-danger-ink); }
+
+/* app bar: a Frost band 340 x 72 (56 condensed), the title 24pt in (20pt bold; 16 condensed),
+   the search glyph then the account glyph 20.5pt from the end; scrolled, a line passes under it */
+.a-states [data-component=app-bar] { inline-size: 340px; block-size: 72px; }
+.a-states [data-component=app-bar][data-state=scrolled] { block-size: 81px; }
+.a-states [data-component=app-bar] > [data-part=Bar] { inset: 0 0 auto; inline-size: 100%; z-index: 1; block-size: 72px; display: flex; flex-direction: row; align-items: center; gap: 25px; padding: 0 20.5px 0 24px; }
+.a-states [data-component=app-bar][data-state=condensed] > [data-part=Bar] { block-size: 56px; }
+.a-states [data-component=app-bar] .a-model-app-bar-title { font-size: 20px; font-weight: 700; line-height: 26px; margin-inline-end: auto; }
+.a-states [data-component=app-bar][data-state=condensed] .a-model-app-bar-title { font-size: 16px; line-height: 21px; }
+.a-states [data-component=app-bar] [data-part=Bar] > [data-part=Search] { order: 1; }
+.a-states [data-component=app-bar] [data-part=Bar] > [data-part=Account] { order: 2; }
+.a-states [data-component=app-bar] > [data-part="Line under the bar"] { inset-block-start: 60px; inset-inline-start: 24px; font-size: 16px; font-weight: 600; line-height: 21px; color: var(--pr-text); }
+
+/* masonry: three 108pt columns 16pt apart, filled top-down */
+.a-states [data-component=masonry] { display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 16px; block-size: 208px; }
+.a-states [data-component=masonry] { inline-size: 356px; max-inline-size: 100%; }
+.a-states [data-component=masonry] > .a-model-tile { inline-size: calc((100% - 32px) / 3); }
+.a-states [data-component=masonry] > .a-model-tile:nth-child(1) { block-size: 72px; }
+.a-states [data-component=masonry] > .a-model-tile:nth-child(2) { block-size: 120px; }
+.a-states [data-component=masonry] > .a-model-tile:nth-child(3) { block-size: 104px; }
+.a-states [data-component=masonry] > .a-model-tile:nth-child(4) { block-size: 56px; }
+.a-states [data-component=masonry] > .a-model-tile:nth-child(5) { block-size: 56px; }
+.a-states [data-component=masonry] > .a-model-tile:nth-child(6) { block-size: 88px; }
+
+/* overflow list: core's buttons 16pt apart and 8pt inside the bound; the overflow trigger takes
+   what does not fit; open, the trigger dips and its Frost menu opens under the row's end */
+.a-states .a-model-row[data-component=overflow-list] { display: flex; align-items: flex-start; gap: 16px; padding: 8px; inline-size: max-content; block-size: 60px; }
+.a-states .a-model-row[data-component=overflow-list][data-state=menu-open] { block-size: 144px; }
+.a-states [data-component=overflow-list] > [data-part=Menu] { position: absolute; inset-block-start: 64px; inset-inline-end: 8px; inline-size: 200px; block-size: 80px; border-radius: 28px; padding: 29.5px 40px; }
+.a-states [data-component=overflow-list] [data-part=Menu] > [data-part=Row] { font-size: 16px; font-weight: 600; line-height: 21px; color: var(--pr-text); }
+.a-states [data-component=overflow-list] > [data-part="Open trigger"] { inline-size: 64px; }
+.a-states [data-component=app-bar] [data-part=Bar] .a-model-icon { display: flex; inline-size: 18px; block-size: 18px; }
+.a-states [data-component=app-bar] [data-part=Bar] .a-model-icon svg { inline-size: 18px; block-size: 18px; margin: 0; }

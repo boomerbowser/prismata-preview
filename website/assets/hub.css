@@ -563,7 +563,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 /* a helper line under its row, starting under the label (build.js choiceCell: 38pt in) */
 .a-model-row { flex-wrap: wrap; }
 .a-model-row > div.a-model-helper { flex-basis: 100%; padding-inline-start: 38px; }
-.a-model-ring { opacity: 1; animation: pr-loading-turn var(--pr-flow) linear infinite; --pr-loading-ring-size: 20px; }
+.a-model-ring { opacity: 1; animation: pr-loading-turn var(--pr-flow) linear infinite; }
 /* Alignment pass, choices. The segmented control is core's plane; its hairlines are the
    plane's own, so the model's dividers draw nothing here. */
 /* the segments as the baseline draws them (build.js segmentedCell): no pad of their own, the
@@ -653,7 +653,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
    pair when rejected; held, the ring and its words centred on one line. */
 .a-model-dropzone-well, .a-model-upload-zone-well { inline-size: 232px; min-block-size: 120px; border: 1.5px dashed var(--pr-outline); border-radius: calc(var(--pr-radius, 28px) - 7px); background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-dipped); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .a-model-dropzone-well[aria-busy=true], .a-model-upload-zone-well[aria-busy=true] { flex-direction: row; }
-.a-model-well > .pr-loading-ring { opacity: 1; animation: pr-loading-turn var(--pr-flow) linear infinite; --pr-loading-ring-size: 20px; }
+.a-model-well > .pr-loading-ring { opacity: 1; animation: pr-loading-turn var(--pr-flow) linear infinite; }
 [data-held=convex] :is(.a-model-dropzone-well, .a-model-upload-zone-well) { background: var(--pr-primary-soft); }
 .a-model-well[data-prismata-signal=danger] { background: var(--pr-danger-surface); border-color: var(--pr-danger-ink); }
 .a-model-well[data-prismata-signal=danger] :is(.a-model-label, .a-model-icon) { color: var(--pr-danger-ink); }
@@ -1527,9 +1527,14 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=indicator] > [data-part^=Field] > .a-model-icon { grid-area: 1 / 2; justify-self: center; z-index: 1; }
 .a-states [data-component=indicator] > [data-part^=Field] svg { inline-size: 10px; block-size: 10px; margin: 0; }
 .a-states [data-component] [data-part=Alert][data-prismata-signal], .a-states [data-component] [data-part=Failure][data-prismata-signal] { color: var(--a-sig-ink); }
-.a-states [data-component] :is(.a-model-progress-track, .a-model-progress-arc) { display: block; inline-size: 16px; block-size: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--pr-outline) 25%, transparent); }
-.a-states [data-component] .a-model-progress-arc { margin-block-start: -16px; border-color: var(--pr-primary) transparent transparent var(--pr-primary); transform: rotate(-20deg); }
-.a-states [data-component=image] :is(.a-model-progress-track, .a-model-progress-arc) { inline-size: 32px; block-size: 32px; border-width: 3px; }
+/* Held rings are core's .pr-loading-ring (16pt, 2pt stroke, as the boards draw it), shown by core
+   because the arc part is busy. The track part is only the ring's footprint. */
+.a-states [data-component] :is(.a-model-progress-track, .a-model-progress-arc) { display: block; inline-size: 16px; block-size: 16px; }
+.a-states [data-component] .a-model-progress-arc { margin-block-start: -16px; --pr-loading-ring-size: 16px; --pr-loading-ring-stroke: 2px; }
+.a-states [data-component] .a-model-progress-arc > .pr-loading-ring { margin: 0; }
+.a-states [data-component=image] :is(.a-model-progress-track, .a-model-progress-arc) { inline-size: 32px; block-size: 32px; }
+.a-states [data-component=image] .a-model-progress-arc { --pr-loading-ring-size: 32px; --pr-loading-ring-stroke: 4px; }
+.a-states [data-component=indicator] .a-model-progress-arc, .a-states [data-component=authored-bubble] .a-model-progress-arc { --pr-loading-ring-size: 12px; --pr-loading-ring-stroke: 1.5px; }
 .a-states [data-component=image] .a-model-progress-arc { margin-block-start: -40px; }
 .a-states [data-component=indicator] [data-part=Mark] { display: grid; }
 .a-states [data-component=indicator] [data-part=Mark] > * { grid-area: 1 / 1; }
@@ -2014,8 +2019,8 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-model-state] > [data-component=product-gallery] [data-part="Thumbnail 4"] > .a-model-fill { position: absolute; inset-inline-start: 0px; inset-block-start: 0px; inline-size: 60px; block-size: 60px; margin: 0; border-radius: 18px; }
 .a-states [data-model-state] > [data-component=product-gallery] [data-part="Thumbnail 4"] > [data-part="Thumbnail image"] { position: absolute; inset-inline-start: 6px; inset-block-start: 6px; inline-size: 48px; block-size: 48px; margin: 0; display: block; background: linear-gradient(135deg, var(--pr-chart-series-1), var(--pr-chart-series-3)); border-radius: 12px; }
 .a-states [data-model-state] > [data-component=product-gallery][data-state=zoomed] { inline-size: 320px; block-size: 248px; margin: 0; }
-.a-states [data-model-state] > [data-component=product-gallery] > :is([data-part=Page], [data-part=Overlay]) { position: absolute; inset-inline-start: 0px; inset-block-start: 0px; inline-size: 320px; block-size: 248px; margin: 0; }
-.a-states [data-model-state] > [data-component=product-gallery] > [data-part=Viewer] { position: absolute; inset-inline-start: 12px; inset-block-start: 12px; inline-size: 296px; block-size: 224px; margin: 0; display: block; background: linear-gradient(135deg, var(--pr-chart-series-1), var(--pr-chart-series-3)); border-radius: 18px; }
+.a-states [data-model-state] > [data-component=product-gallery] > :is([data-part=Page], [data-part=Overlay]) { position: absolute; inset-inline-start: 0px; inset-block-start: 0px; inline-size: 320px; block-size: 248px; margin: 0; border-radius: 28px; overflow: hidden; }
+.a-states [data-model-state] > [data-component=product-gallery] > [data-part=Viewer] { position: absolute; inset-inline-start: 12px; inset-block-start: 12px; inline-size: 296px; block-size: 224px; margin: 0; display: block; background: linear-gradient(135deg, var(--pr-chart-series-1), var(--pr-chart-series-3)); border-radius: 0; }
 /* a cart item: thumbnail, name, detail and total on a Haze row; updating, a progress ring in place of the total */
 .a-states [data-model-state] > [data-component=cart-item] { position: relative; display: block; inline-size: 352px; block-size: 136px; min-block-size: 0; padding: 0; margin: 0; gap: 0; overflow: visible; }
 .a-states [data-model-state] > [data-component=cart-item] :is(.a-model-frame, .a-model-item, .a-model-region, .a-model-fill, .pr-field-shell) { padding: 0; margin: 0; min-block-size: 0; min-inline-size: 0; gap: 0; inset: auto; }
@@ -2222,7 +2227,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-model-state] > [data-component=order-summary] > [data-part=Frame] { position: absolute; inset-inline-start: 0px; inset-block-start: 0px; inline-size: 336px; block-size: 168px; margin: 0; display: block; border-radius: 34px; }
 .a-states [data-model-state] > [data-component=order-summary] [data-part=Frame] > [data-part=Fill] { position: absolute; inset-inline-start: 16px; inset-block-start: 16px; inline-size: 304px; block-size: 136px; margin: 0; display: block; border-radius: 18px; }
 .a-states [data-model-state] > [data-component=order-summary] [data-part="Order title"] { position: absolute; inset-inline-start: 24px; inset-block-start: 21.5px; inline-size: 140px; block-size: 21px; margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
-.a-states [data-model-state] > [data-component=order-summary] [data-part=Status] { position: absolute; inset-inline-start: 196px; inset-block-start: 23px; inline-size: 84px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-muted); text-align: end; }
+.a-states [data-model-state] > [data-component=order-summary] [data-part=Status] { position: absolute; inset-inline-start: 196px; inset-block-start: 23px; inline-size: 84px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-muted); text-align: start; }
 .a-states [data-model-state] > [data-component=order-summary] [data-part="Progress track"] { position: absolute; inset-inline-start: 160px; inset-block-start: 24px; inline-size: 16px; block-size: 16px; margin: 0; }
 .a-states [data-model-state] > [data-component=order-summary] [data-part="Progress arc"] { position: absolute; inset-inline-start: 160px; inset-block-start: 24px; inline-size: 16px; block-size: 16px; margin: 0; margin: 0; }
 .a-states [data-model-state] > [data-component=order-summary][data-state=pending] [data-part=Status] { position: absolute; inset-inline-start: 192px; inline-size: 88px; margin: 0; }
@@ -2266,7 +2271,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-model-state] > [data-component=review] [data-part=Star]:nth-child(3) { position: absolute; inset-inline-start: 64px; inset-block-start: 16px; inline-size: 16px; block-size: 16px; margin: 0; display: grid; place-items: center; color: var(--pr-primary); }
 .a-states [data-model-state] > [data-component=review] [data-part=Star]:nth-child(4) { position: absolute; inset-inline-start: 84px; inset-block-start: 16px; inline-size: 16px; block-size: 16px; margin: 0; display: grid; place-items: center; color: var(--pr-primary); }
 .a-states [data-model-state] > [data-component=review] [data-part=Star]:nth-child(5) { position: absolute; inset-inline-start: 104px; inset-block-start: 16px; inline-size: 16px; block-size: 16px; margin: 0; display: grid; place-items: center; color: var(--pr-primary); }
-.a-states [data-model-state] > [data-component=review] [data-part=Star]:nth-child(5) { margin: 0; color: var(--pr-outline); fill-opacity: 0.25; }
+.a-states [data-model-state] > [data-component=review] [data-part=Star]:nth-child(5) { margin: 0; color: color-mix(in srgb, var(--pr-muted) 35%, transparent); }
 .a-states [data-model-state] > [data-component=review] [data-part=Star] svg { inline-size: 16px; block-size: 16px; margin: 0; margin: 0; }
 .a-states [data-model-state] > [data-component=review] [data-part="Review title"] { position: absolute; inset-inline-start: 24px; inset-block-start: 40px; inline-size: 272px; block-size: 21px; margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
 .a-states [data-model-state] > [data-component=review] [data-part="Review body"] { position: absolute; inset-inline-start: 24px; inset-block-start: 69px; inline-size: 272px; block-size: 44px; margin: 0; font-size: 16px; font-weight: 400; line-height: 22px; white-space: normal; overflow: hidden; color: var(--pr-text); }
@@ -2370,8 +2375,8 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-model-state] > [data-component=compare-table] :is(.a-model-item, .pr-field-shell)[data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); }
 .a-states [data-model-state] > [data-component=compare-table] > [data-part=Frame] { position: absolute; inset-inline-start: 0px; inset-block-start: 0px; inline-size: 360px; block-size: 224px; margin: 0; display: block; border-radius: 34px; }
 .a-states [data-model-state] > [data-component=compare-table] [data-part=Frame] > [data-part=Fill] { position: absolute; inset-inline-start: 16px; inset-block-start: 16px; inline-size: 328px; block-size: 192px; margin: 0; display: block; border-radius: 18px; }
-.a-states [data-model-state] > [data-component=compare-table] [data-part="Header band"] { position: absolute; inset-inline-start: 8px; inset-block-start: 8px; inline-size: 312px; block-size: 44px; margin: 0; display: block; border-radius: 10px 10px 0 0; background: var(--pr-primary-soft); }
-.a-states [data-model-state] > [data-component=compare-table] [data-part="Sticky column"] { position: absolute; inset-inline-start: 8px; inset-block-start: 52px; inline-size: 120px; block-size: 132px; margin: 0; display: block; border-radius: 0 0 0 10px; background: color-mix(in srgb, var(--pr-surface) 60%, transparent); }
+.a-states [data-model-state] > [data-component=compare-table] [data-part="Header band"] { position: absolute; inset-inline-start: 8px; inset-block-start: 8px; inline-size: 312px; block-size: 44px; margin: 0; display: block; border-radius: 18px; background: var(--pr-primary-soft); }
+.a-states [data-model-state] > [data-component=compare-table] [data-part="Sticky column"] { position: absolute; inset-inline-start: 8px; inset-block-start: 52px; inline-size: 120px; block-size: 132px; margin: 0; display: block; border-radius: 0 0 0 14px; background: color-mix(in srgb, var(--pr-surface) 60%, transparent); }
 .a-states [data-model-state] > [data-component=compare-table] [data-part=Corner] { position: absolute; inset-inline-start: 24px; inset-block-start: 21px; inline-size: 104px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
 .a-states [data-model-state] > [data-component=compare-table] [data-part=Header]:nth-child(4) { position: absolute; inset-inline-start: 144px; inset-block-start: 21px; inline-size: 88px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
 .a-states [data-model-state] > [data-component=compare-table] [data-part=Header]:nth-child(5) { position: absolute; inset-inline-start: 248px; inset-block-start: 21px; inline-size: 88px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
@@ -2389,6 +2394,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-model-state] > [data-component=compare-table] [data-part="Row 3"] > :nth-child(2) { position: absolute; inset-inline-start: 144px; inset-block-start: 153px; inline-size: 72px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
 .a-states [data-model-state] > [data-component=compare-table] [data-part="Row 3"] > :nth-child(3) { position: absolute; inset-inline-start: 248px; inset-block-start: 153px; inline-size: 72px; block-size: 18px; margin: 0; font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap; color: var(--pr-text); }
 .a-states [data-model-state] > [data-component=compare-table] [data-part="Row 3"] > [data-part="Difference mark"] { position: absolute; inset-inline-start: 322px; inset-block-start: 158px; inline-size: 8px; block-size: 8px; margin: 0; display: block; border-radius: 50%; background: var(--pr-primary); }
+.a-states [data-model-state] > [data-component=compare-table][data-state=focus-visible] [data-part="Row 2"] > :nth-child(2)[data-prismata-state=focus] { position: absolute; inset-inline-start: 136px; inset-block-start: 100px; inline-size: 100px; block-size: 36px; margin: 0; padding: 9px 8px; box-sizing: border-box; border-radius: 12px; outline-offset: 3px; }
 /* recently viewed: two product cards on Haze and the next one cut by the Resin container */
 .a-states [data-model-state] > [data-component=recently-viewed] { position: relative; display: block; inline-size: 376px; block-size: 192px; min-block-size: 0; padding: 0; margin: 0; gap: 0; overflow: visible; }
 .a-states [data-model-state] > [data-component=recently-viewed] :is(.a-model-frame, .a-model-item, .a-model-region, .a-model-fill, .pr-field-shell) { padding: 0; margin: 0; min-block-size: 0; min-inline-size: 0; gap: 0; inset: auto; }
@@ -2432,6 +2438,11 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-model-state] > [data-component=checkout-steps] :is([data-part=Done], [data-part=Completed]) { background: none; box-shadow: none; }
 .a-states [data-model-state] > [data-component=payment-method][data-state=invalid] [data-part="Option 1"] > .a-model-fill { box-shadow: inset 0 0 0 1.5px var(--pr-danger-ink); }
 .a-states [data-model-state] > [data-component=checkout-steps]:is([data-state=complete], [data-state=error]) [data-part="Step 1"] > * { color: var(--pr-primary); }
+.a-states [data-model-state] > [data-component=product-card][data-quiet] { opacity: 1; }
+.a-states [data-model-state] > [data-component=cart-item][data-quiet] { opacity: 1; }
+.a-states [data-model-state] > [data-component=shipping-selector][data-quiet] { opacity: 1; }
+.a-states [data-model-state] > [data-component=quantity-stepper][data-quiet] { opacity: 1; }
+.a-states [data-model-state] > [data-component=cart-item][data-state=removed] [data-part="Item detail"] { color: var(--pr-primary); font-weight: 700; }
 @media (max-width: 600px) {
   .a-states [data-model-state] > [data-component=variant-selector] { zoom: 0.86; }
   .a-states [data-model-state] > [data-component=cart-item] { zoom: 0.82; }

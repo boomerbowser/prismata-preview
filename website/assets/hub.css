@@ -1591,3 +1591,4 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states :is([data-component=image-list], [data-component=organization-chart]) .a-model-item { grid-template-columns: 100%; justify-content: stretch; }
 .a-states [data-component=organization-chart] .a-model-item > [data-part=Tint] { z-index: 0; border-radius: 18px; }
 .a-states [data-component=organization-chart] .a-model-connector { background: color-mix(in srgb, var(--pr-outline) 40%, transparent); }
+.a-states [data-component] .a-model-fill[data-prismata-state=focus] { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; box-shadow: var(--pr-focus-ring); }

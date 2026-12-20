@@ -375,7 +375,7 @@ export default {
         else if (g.name === 'Focus halo') Object.assign(style, { boxShadow: 'var(--pr-focus-ring)' });
         // a raised Haze the hover draws is core's raised Haze
         else if (g.name === 'Haze raised') return h('span', { class: 'pr-haze raised a-chart-layer', 'aria-hidden': 'true', style });
-        else pair(style, 'b', g.gradient ? linear(g.gradient, 180) : g.fill, d.gradient ? linear(d.gradient, 180) : d.fill);
+        else { pair(style, 'b', g.gradient ? linear(g.gradient, 180) : g.fill, d.gradient ? linear(d.gradient, 180) : d.fill); pair(style, 's', g.shadow, d.shadow); }
         return h('span', { class: `a-chart-layer a-chart-${g.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, 'aria-hidden': 'true', style });
       };
       const leaf = (p, g, d) => {

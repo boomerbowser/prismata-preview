@@ -76,6 +76,9 @@ for (const f of readdirSync(join(tmp, 'pages'))) {
           if (fills.length && fills[0].fillType === 1) { const g = fills[0].gradient; e.gradient = { from: pt(g.from), to: pt(g.to), stops: g.stops.map((s) => [Math.round(s.position * 100), paint(s.color, mode)]) }; }
           if (borders.length && borders[0].fillType === 1) { const g = borders[0].gradient; e.stroke = [null, borders[0].thickness]; e.strokeGradient = { type: ['linear', 'radial', 'angular'][g.gradientType] || 'linear', stops: g.stops.map((s) => [Math.round(s.position * 1000) / 10, paint(s.color, mode)]) }; }
           else if (borders.length) e.stroke = [paint(borders[0].color, mode), borders[0].thickness];
+          // a hover face's own shadows are what feather it past the mark (a 12pt blur above and below)
+          const shadows = (st.shadows || []).filter((q) => q.isEnabled);
+          if (shadows.length && STATE_LAYERS.has(l.name)) e.shadow = shadows.map((q) => `${q.offsetX}px ${q.offsetY}px ${q.blurRadius}px ${q.spread}px ${paint(q.color, mode)}`).join(', ');
           if (l.attributedString) {
             const a = l.attributedString.attributes[0].attributes, fd = a.MSAttributedStringFontAttribute.attributes;
             e.text = l.attributedString.string; e.size = fd.size; e.weight = Object.values(fd.variation || {})[0] || 400;

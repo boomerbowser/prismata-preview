@@ -274,6 +274,8 @@ export default {
             const lit = (p.parts || []).filter((q) => q.kind === 'sheen' || (q.kind === 'pad' && q.name === 'Pad'));
             const rest = (p.parts || []).filter((q) => on(q) && !lit.includes(q)).flatMap(draw).filter(Boolean);
             const dp = [base['data-part']].concat(lit.map((q) => q.name)).join(' + ');
+            // a tool's own shell inside a plane's segment: the segment is already core's button
+            if ((parent.get(p) || {}).kind === 'segment') return h('span', Object.assign({}, base, { class: 'a-model-tool-shell', 'data-part': dp }), rest);
             if (lit.some((q) => q.kind === 'sheen')) return h('button', Object.assign({}, base, { type: 'button', class: `pr-button ${(p.parts || []).some((q) => q.kind === 'label') ? '' : 'icon-only'} a-model-shell`.trim(), 'data-part': dp, tabindex: '-1', inert: '', 'aria-label': p.name }), [h('span', { class: 'pr-button-face' }, rest)]);
             return h('span', Object.assign({}, base, { class: `${p.surface === 'status' ? 'pr-status' : 'pr-control'} a-model-shell`, 'data-part': dp }), rest);
           }

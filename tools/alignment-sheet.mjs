@@ -132,7 +132,7 @@ for (const id of ids) {
   const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;padding:24px;font:14px system-ui;background:#eee;color:#222}h1{font-size:18px}table{border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #ccc;vertical-align:top;text-align:left}img{background:#f4f4f6}</style><h1>${id}: the baseline (left) and the page (right)</h1><table><tr><th>State</th><th>Baseline</th><th>Page</th></tr>${rows.map((r) => `<tr><td>${r.st}</td><td>${r.base}</td><td><img src="data:image/png;base64,${r.web}"></td></tr>`).join('')}</table>`;
   const file = join(tmp, `${id}.html`);
   writeFileSync(file, html);
-  const sheet = await browser.newPage({ viewport: { width: 1400, height: 800 }, deviceScaleFactor: 1 });
+  const sheet = await browser.newPage({ viewport: { width: 2600, height: 800 }, deviceScaleFactor: 1 });
   await sheet.goto('file://' + file);
   await sheet.screenshot({ path: join(out, `${id}.png`), fullPage: true });
   await sheet.close();

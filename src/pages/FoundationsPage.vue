@@ -30,7 +30,7 @@ const OVERLAYS = ['Glimmer', 'Reverie', 'Oasis', 'Aura', 'Sky'];
           <span class="a-display a-aa">Aa</span><span class="a-type-name">Manrope</span>
         </template>
         <template v-else-if="topic.key === 'elevation'">
-          <span v-for="[level, n, word] in LEVELS" :key="level" class="a-meter-row"><span class="a-meter" :data-step="n"><i /><i /><i /><i /><i /></span>{{ word }}</span>
+          <span v-for="[level, n, word] in LEVELS" :key="level" class="a-meter-row"><span class="a-elev" :data-step="n" aria-hidden="true"><i /><i /><i /></span>{{ word }}</span>
         </template>
         <template v-else-if="topic.key === 'motion'">
           <button class="pr-button primary" type="button" data-prismata-state="convex"><span class="pr-button-face">Hover</span></button>

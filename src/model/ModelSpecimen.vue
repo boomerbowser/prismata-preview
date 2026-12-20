@@ -273,8 +273,9 @@ export default {
         case 'well': {
           if (p.name === 'Symbol well') return h('span', Object.assign({ class: 'pr-symbol-well' }, base), kidsOf(p).filter(Boolean));
           // held: core's loading ring first (components.md); a signal marks the well's edge
+          // a Haze dipped well (the model's surface and level) is core's dipped Haze, as the boards draw it
           const sig = (changes[p.name] || {}).signal, ring = HELD[family] === 'held' ? [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' })] : [];
-          return h('div', Object.assign({ class: `pr-well a-model-well a-model-${C.id}-well`, 'aria-busy': ring.length ? 'true' : undefined, 'data-prismata-signal': sig || undefined }, base), ring.concat(kidsOf(p).filter(Boolean)));
+          return h('div', Object.assign({ class: `${p.surface === 'haze' && p.level === 'dipped' ? 'pr-haze dipped' : 'pr-well'} a-model-well a-model-${C.id}-well`, 'aria-busy': ring.length ? 'true' : undefined, 'data-prismata-signal': sig || undefined }, base), ring.concat(kidsOf(p).filter(Boolean)));
         }
         case 'track': return h('div', Object.assign({ class: 'a-model-track' }, base), kidsOf(p).filter(Boolean));
         case 'thumb': return h('span', Object.assign({ class: 'a-model-thumb', 'aria-hidden': 'true' }, base));

@@ -322,64 +322,73 @@ export default {
 
     // A chart is a drawing: its parts stand where the board draws them (tools/chart-geometry.mjs
     // reads 08 Charts), each part one element in the model's order, wearing core's materials
-    // (Resin, Haze, Frost) and core's tokens for its ink. A hover face or a focus ring the board
-    // draws is drawn where it stands, beside the part the state names.
-    function chartFlat(G) {
+    // (Resin, Haze, Frost) and core's tokens for its ink. Each paint is given for both modes as
+    // the boards draw them (--bl/--bd background, --kl/--kd stroke, --il/--id ink, --cl/--cd a
+    // gradient stop); hub.css picks the mode's. A hover face or a focus ring the board draws is
+    // drawn where it stands, on the part the state names.
+    function chartFlat(G, D) {
       const LEAF = ['frame', 'shell', 'pad', 'face', 'sheen', 'well', 'track', 'thumb', 'mark', 'label', 'symbol', 'divider', 'scrim'];
-      const geo = G.leaves.slice(), items = [];
+      const geo = G.leaves.slice(), dark = D && D.leaves.length === geo.length ? D.leaves : geo, items = [];
       let gi = 0, gid = 0;
       const box = (g) => ({ position: 'absolute', left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px', opacity: g.opacity });
       const radius = (g) => (g.r === 'round' ? '50%' : g.r ? g.r + 'px' : undefined);
-      const svg = (g) => {
+      const pair = (style, v, l, d) => { if (l == null) return style; style['--' + v + 'l'] = l; if (d != null && d !== l) style['--' + v + 'd'] = d; return style; };
+      const linear = (gr, deg) => gr && `linear-gradient(${deg}deg, ${gr.stops.map(([o, c]) => `${c} ${o}%`).join(', ')})`;
+      // an angular gradient, as Sketch draws one: clockwise from nine o'clock
+      const conic = (gr) => gr && `conic-gradient(from -90deg, ${gr.stops.map(([o, c]) => `${c} ${o}%`).join(', ')})`;
+      const svg = (g, d) => {
         const id = `a-g-${C.id}-${st}-${gid++}`, kids = [];
-        if (g.gradient) kids.push(h('defs', null, [h('linearGradient', { id, x1: g.gradient.from[0], y1: g.gradient.from[1], x2: g.gradient.to[0], y2: g.gradient.to[1] }, g.gradient.stops.map(([o, c]) => h('stop', { offset: o + '%', 'stop-color': c })))]));
-        kids.push(h('path', { d: g.d, fill: g.gradient ? `url(#${id})` : g.fill || 'none', stroke: g.stroke ? g.stroke[0] : 'none', 'stroke-width': g.stroke ? g.stroke[1] : undefined, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        if (g.gradient) kids.push(h('defs', null, [h('linearGradient', { id, x1: g.gradient.from[0], y1: g.gradient.from[1], x2: g.gradient.to[0], y2: g.gradient.to[1] }, g.gradient.stops.map(([o, c], k) => h('stop', { offset: o + '%', style: pair({}, 'c', c, d.gradient && d.gradient.stops[k] ? d.gradient.stops[k][1] : c) })))]));
+        const style = {};
+        if (g.gradient) style.fill = `url(#${id})`; else pair(style, 'f', g.fill || 'none', d.fill || 'none');
+        if (g.stroke) pair(style, 'k', g.stroke[0], d.stroke && d.stroke[0]);
+        kids.push(h('path', { d: g.d, style, 'stroke-width': g.stroke ? g.stroke[1] : undefined, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
         return h('svg', { width: g.w, height: g.h, viewBox: `0 0 ${g.w || 1} ${g.h || 1}`, overflow: 'visible', 'aria-hidden': 'true' }, kids);
       };
-      const deco = (g) => {
+      const deco = (g, d) => {
         const style = Object.assign(box(g), { borderRadius: radius(g), pointerEvents: 'none' });
         if (g.name === 'Focus core') Object.assign(style, { border: 'var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary))' });
         else if (g.name === 'Focus halo') Object.assign(style, { boxShadow: 'var(--pr-focus-ring)' });
-        else if (g.gradient) style.background = `linear-gradient(180deg, ${g.gradient.stops.map(([o, c]) => `${c} ${o}%`).join(', ')})`;
-        else if (g.fill) style.background = g.fill;
         // a raised Haze the hover draws is core's raised Haze
-        if (g.name === 'Haze raised') { delete style.background; return h('span', { class: 'pr-haze raised a-chart-layer', 'aria-hidden': 'true', style }); }
+        else if (g.name === 'Haze raised') return h('span', { class: 'pr-haze raised a-chart-layer', 'aria-hidden': 'true', style });
+        else pair(style, 'b', g.gradient ? linear(g.gradient, 180) : g.fill, d.gradient ? linear(d.gradient, 180) : d.fill);
         return h('span', { class: `a-chart-layer a-chart-${g.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, 'aria-hidden': 'true', style });
       };
-      const leaf = (p, g) => {
+      const leaf = (p, g, d) => {
         const base = { 'data-part': p.name, 'data-prismata-state': heldFor(p.name, false) || undefined };
         if (!g) return h('span', Object.assign({ class: 'a-chart-missing' }, base));
         const style = Object.assign(box(g), { borderRadius: radius(g) });
         const mat = g.name === 'Resin' ? 'pr-resin panel' : g.name === 'Frost' ? 'pr-frost' : /^Haze/.test(g.name) ? 'pr-haze' : '';
         if (mat) return h('div', Object.assign({ class: `${mat} a-chart-material`, style }, base));
-        if (g.text != null) return h('span', Object.assign({ class: 'a-chart-text', style: Object.assign(style, { fontSize: g.size + 'px', fontWeight: g.weight, color: g.ink, textAlign: g.align, lineHeight: g.h + 'px', whiteSpace: 'nowrap' }) }, base), g.text);
-        if (g.d) return h('span', Object.assign({ class: 'a-chart-shape', style }, base), [svg(g)]);
-        // the gauge's half ring is drawn by hub.css (an oval clipped in the board)
-        if (C.id === 'gauge' && /Ring track|Value arc/.test(p.name)) return h('span', Object.assign({ class: 'a-chart-mark', style, 'aria-hidden': 'true' }, base));
-        if (g.gradient) style.background = `linear-gradient(90deg, ${g.gradient.stops.map(([o, c]) => `${c} ${o}%`).join(', ')})`;
-        else if (g.fill) style.background = g.fill;
-        if (g.stroke) style.boxShadow = `inset 0 0 0 ${g.stroke[1]}px ${g.stroke[0]}`;
+        if (g.text != null) return h('span', Object.assign({ class: 'a-chart-text', style: pair(Object.assign(style, { fontSize: g.size + 'px', fontWeight: g.weight, textAlign: g.align, lineHeight: g.h + 'px', whiteSpace: 'nowrap' }), 'i', g.ink, d.ink) }, base), g.text);
+        if (g.d) return h('span', Object.assign({ class: 'a-chart-shape', style }, base), [svg(g, d)]);
+        if (g.gradient) pair(style, 'b', linear(g.gradient, 90), d.gradient ? linear(d.gradient, 90) : undefined);
+        else if (g.fill) pair(style, 'b', g.fill, d.fill);
+        // a stroke drawn inside the shape (Sketch's inside border); an angular gradient's ring is a
+        // conic paint masked to the stroke's width
+        if (g.strokeGradient) { pair(style, 'b', conic(g.strokeGradient), d.strokeGradient && conic(d.strokeGradient)); style['--ring'] = g.stroke[1] + 'px'; return h('span', Object.assign({ class: 'a-chart-mark a-chart-ring', style, 'aria-hidden': 'true' }, base)); }
+        if (g.stroke) { pair(style, 'k', g.stroke[0], d.stroke && d.stroke[0]); style['--kw'] = g.stroke[1] + 'px'; }
         return h('span', Object.assign({ class: 'a-chart-mark', style, 'aria-hidden': 'true' }, base));
       };
-      const take = () => { while (gi < geo.length && geo[gi].layer) items.push(deco(geo[gi++])); return geo[gi++]; };
+      const take = () => { while (gi < geo.length && geo[gi].layer) { items.push(deco(geo[gi], dark[gi])); gi++; } return gi < geo.length ? [geo[gi], dark[gi++]] : []; };
       (function walk(ps) {
         for (const p of ps || []) {
           if (!on(p)) continue;
           const n = typeof p.repeats === 'number' ? p.repeats : 1;
           for (let k = 0; k < n; k++) {
-            if (LEAF.includes(p.kind)) items.push(leaf(p, take()));
+            if (LEAF.includes(p.kind)) { const [g, d] = take(); items.push(leaf(p, g, d)); }
             else items.push(h('span', { class: 'a-chart-group', 'data-part': p.name, 'data-prismata-state': heldFor(p.name, false) || undefined, hidden: '' }));
             walk(p.parts);
           }
         }
       })(C.parts);
-      while (gi < geo.length) { if (geo[gi].layer) items.push(deco(geo[gi])); gi++; }
+      while (gi < geo.length) { if (geo[gi].layer) items.push(deco(geo[gi], dark[gi])); gi++; }
       return h('div', { class: 'a-chart', 'data-component': C.id, 'data-state': st, 'data-held': HELD[family] || undefined, role: 'img', 'aria-label': (items.find((v) => v.props && v.props['data-part'] === 'Chart title') || {}).children || C.name, style: { position: 'relative', width: G.w + 'px', height: G.h + 'px' } }, items);
     }
 
     return () => {
       const G = (CHART_GEO[C.id] || {})[st];
-      if (G && G.light) return chartFlat(G.light);
+      if (G && G.light) return chartFlat(G.light, G.dark);
       const parts = C.parts.filter(on);
       if (!C.parts.length) return h('p', { class: 'a-model-hidden', 'data-part': '(nothing drawn)' }, 'Nothing of its own is drawn');
       if (!parts.length) return h('p', { class: 'a-model-hidden', 'data-part': '(not shown)' }, 'Not shown');

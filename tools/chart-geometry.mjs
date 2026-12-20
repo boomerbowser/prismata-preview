@@ -5,7 +5,8 @@
  * draws each one, so a chart's specimen draws the same picture with core's materials and ink.
  * For every chart, state and mode it lists the cell's leaves in drawing order: the frame
  * (relative to the cell), a corner radius, an SVG path for shapes that are not boxes, the
- * fill and stroke as core's token where one matches (light and dark both read), and the words
+ * fill and stroke (a gradient border's stops too) as core's token where one matches, read
+ * from the light and the dark boards each, and the words
  * and type of text. State layers (a hover face, a focus ring) are listed too, marked as such.
  *
  *   node tools/chart-geometry.mjs   (writes src/model/chart-geometry.json)
@@ -71,7 +72,8 @@ for (const f of readdirSync(join(tmp, 'pages'))) {
           if (l._class === 'shapePath' || l._class === 'shapeGroup') e.d = pathOf(l._class === 'shapeGroup' ? l.layers[0] : l);
           if (fills.length && fills[0].fillType === 0) e.fill = paint(fills[0].color, mode);
           if (fills.length && fills[0].fillType === 1) { const g = fills[0].gradient; e.gradient = { from: pt(g.from), to: pt(g.to), stops: g.stops.map((s) => [Math.round(s.position * 100), paint(s.color, mode)]) }; }
-          if (borders.length) e.stroke = [paint(borders[0].color, mode), borders[0].thickness];
+          if (borders.length && borders[0].fillType === 1) { const g = borders[0].gradient; e.stroke = [null, borders[0].thickness]; e.strokeGradient = { type: ['linear', 'radial', 'angular'][g.gradientType] || 'linear', stops: g.stops.map((s) => [Math.round(s.position * 1000) / 10, paint(s.color, mode)]) }; }
+          else if (borders.length) e.stroke = [paint(borders[0].color, mode), borders[0].thickness];
           if (l.attributedString) {
             const a = l.attributedString.attributes[0].attributes, fd = a.MSAttributedStringFontAttribute.attributes;
             e.text = l.attributedString.string; e.size = fd.size; e.weight = Object.values(fd.variation || {})[0] || 400;

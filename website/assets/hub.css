@@ -1854,11 +1854,18 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-chart > .a-chart-shape > svg { display: block; inline-size: 100%; block-size: 100%; margin: 0; overflow: visible; }
 .a-chart > .a-chart-material { box-sizing: border-box; }
 .a-chart > .a-chart-text { overflow: visible; }
-/* the gauge: a half ring clipped at its middle, the value arc 72% of the way in core's primary-to-secondary */
-.a-chart[data-component=gauge] > :is([data-part="Ring track"], [data-part="Value arc"]) { box-shadow: none; clip-path: inset(0 0 50% 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px)); }
-.a-chart[data-component=gauge] > [data-part="Ring track"] { background: color-mix(in srgb, var(--pr-text) 12%, transparent); }
-.a-chart[data-component=gauge] > [data-part="Value arc"] { background: conic-gradient(from -90deg, var(--pr-primary), var(--pr-secondary) 129.6deg, transparent 129.6deg); }
-.a-chart[data-component=gauge][data-state=empty] > [data-part="Value arc"] { background: none; }
+/* each paint in the mode the page is in: the light board's, or the dark board's where it differs */
+.a-chart * { --b: var(--bl); --k: var(--kl); --i: var(--il); --f: var(--fl); --c: var(--cl); }
+:root[data-prismata-mode=dark] .a-chart * { --b: var(--bd, var(--bl)); --k: var(--kd, var(--kl)); --i: var(--id, var(--il)); --f: var(--fd, var(--fl)); --c: var(--cd, var(--cl)); }
+.a-chart > :is(.a-chart-mark, .a-chart-layer) { background: var(--b); }
+.a-chart > .a-chart-mark { box-sizing: border-box; border: var(--kw, 0) solid var(--k, transparent); }
+.a-chart > .a-chart-text { color: var(--i); }
+.a-chart path { fill: var(--f, none); stroke: var(--k, none); }
+.a-chart stop { stop-color: var(--c); }
+/* a ring painted by an angular gradient: the paint masked to the stroke's width */
+.a-chart > .a-chart-ring { border: 0; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring))); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring)), #000 calc(100% - var(--ring))); }
+/* the gauge's ovals are clipped to their upper half, under the board's clipping rectangle */
+.a-chart[data-component=gauge] > :is([data-part="Ring track"], [data-part="Value arc"]) { clip-path: inset(0 0 50% 0); }
 .a-chart[data-held=quiet] { opacity: var(--pr-state-quiet-opacity, 0.55); }
 .a-chart > .pr-haze.raised.a-chart-layer { z-index: 0; }
 /* a chart is a fixed drawing: at a phone's width it is drawn smaller, whole */

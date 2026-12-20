@@ -1847,3 +1847,19 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 }
 .a-states [data-component=video-player] > .a-model-floating-video { inset-inline-start: auto; inset-inline-end: 12px; max-inline-size: calc(100% - 24px); }
 .a-states [data-component=video-player] > [data-part="Pip glyph"] { inset-inline-start: auto; inset-inline-end: 104px; }
+
+/* Charts (08 Charts): each part stands where the board draws it (src/model/chart-geometry.json);
+   a shape's SVG fills its box, and core's materials and focus ring are core's own */
+.a-chart { flex: none; color: var(--pr-text); }
+.a-chart > .a-chart-shape > svg { display: block; inline-size: 100%; block-size: 100%; margin: 0; overflow: visible; }
+.a-chart > .a-chart-material { box-sizing: border-box; }
+.a-chart > .a-chart-text { overflow: visible; }
+/* the gauge: a half ring clipped at its middle, the value arc 72% of the way in core's primary-to-secondary */
+.a-chart[data-component=gauge] > :is([data-part="Ring track"], [data-part="Value arc"]) { box-shadow: none; clip-path: inset(0 0 50% 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px)); }
+.a-chart[data-component=gauge] > [data-part="Ring track"] { background: color-mix(in srgb, var(--pr-text) 12%, transparent); }
+.a-chart[data-component=gauge] > [data-part="Value arc"] { background: conic-gradient(from -90deg, var(--pr-primary), var(--pr-secondary) 129.6deg, transparent 129.6deg); }
+.a-chart[data-component=gauge][data-state=empty] > [data-part="Value arc"] { background: none; }
+.a-chart[data-held=quiet] { opacity: var(--pr-state-quiet-opacity, 0.55); }
+.a-chart > .pr-haze.raised.a-chart-layer { z-index: 0; }
+/* a chart is a fixed drawing: at a phone's width it is drawn smaller, whole */
+@media (max-width: 600px) { .a-chart { zoom: 0.8; } }

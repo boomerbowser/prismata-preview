@@ -100,7 +100,7 @@ export const PLACE = { dialog: { Frame: 'centre' }, 'command-palette': { Frame: 
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
 /* components whose shells are core's buttons, status and controls rather than fields (06 Data display) */
-export const SHELL_AS = new Set(['badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge']);
+export const SHELL_AS = new Set(['toolbar', 'resizable', 'pressable', 'focusable', 'badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge']);
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
 
 /* A component built on a shared plane (a Plane part of the button pattern, with segments)
@@ -120,7 +120,7 @@ export const GLYPHS = {
   calendar: { sprite: 'calendar' }, minus: { sprite: 'minus' }, 'chevron-right': { sprite: 'chevron-right' },
   'chevron-left': { sprite: 'chevron-left' }, upload: { sprite: 'upload' }, eye: { sprite: 'eye' }, 'eye-off': { sprite: 'eye-off' },
   square: { sprite: 'square' }, ring: { sprite: 'ring' }, bars: { sprite: 'bars' },
-  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' }, pause: { sprite: 'pause' }, play: { sprite: 'play' },
+  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' }, pause: { sprite: 'pause' }, play: { sprite: 'play' }, grip: { sprite: 'grip' },
   /* drawn by the builder outside its glyph set, so R-65 leaves them as they were: the anchor's arrow, the rating's star */
   external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
@@ -128,6 +128,27 @@ export const GLYPHS = {
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 const ROWS = [["Summary", "Ana", "Live"], ["Plan", "Rui", "Draft"], ["Budget", "Joana", "Live"]];
 export const CONTENT = {
+  /* utility (07 Layout and utility, the Utility page): the words the baseline draws */
+  'visually-hidden': { 'Spoken name': '“Close dialog”', 'Shown label': 'Close dialog', 'Control icon': 'close', 'Control name': 'Close dialog' },
+  'skip-link': { 'Skip link label': 'Skip to content' },
+  'focus-trap': { 'Inside 1': 'Cancel', 'Inside 2': 'Save', name: 'Dialog' },
+  transition: { 'Subject label': 'Saved' },
+  'animate-on-scroll': { 'Subject label': 'Case study' },
+  'direction-provider': { Message: { rtl: 'مرحبًا بك', '*': 'Welcome' } },
+  'theme-provider': { Light: { '*': { 'Sample label': 'Light' } }, Dark: { '*': { 'Sample label': 'Dark' } } },
+  'reduced-effects': { 'Panel text': 'Quarterly report' },
+  watermark: { 'Document title': 'Budget 2027', Watermark: 'DRAFT' },
+  'click-away': { Trigger: 'Sort', Row: ['Newest', 'Oldest'] },
+  'no-ssr': { 'Widget label': 'Live chart' },
+  'global-styles': { Property: ['--pr-radius: 28px', '--pr-space: 4px rhythm', '--pr-leading: 1.6'] },
+  terminal: { 'Terminal line': ['$ pnpm build', '✓ built in 2.1s', '$ ▍'] },
+  'border-beam': { 'Card label': 'New: palettes' },
+  pressable: { 'Tile label': 'Open report' },
+  focusable: { 'Tile label': 'Ana Silva' },
+  'drag-handle': { Row: [{ 'Row label': 'Draft the brief' }, { 'Row label': 'Review the copy' }] },
+  'drop-indicator': { 'First row Row label': 'Draft the brief', 'Second row Row label': 'Review the copy' },
+  virtualizer: { Row: { scrolling: ['Order 121', 'Order 122', 'Order 123'], '*': ['Order 1', 'Order 2', 'Order 3'] }, 'Fourth row': { scrolling: 'Order 124', '*': 'Order 4' } },
+  toolbar: { Tool: [{ Label: 'Bold' }, { Label: 'Italic' }, { Label: 'Link' }], name: 'Formatting' },
   /* data display (06 Data display and typography): the words the baseline draws */
   card: { 'Card title': 'Quarterly report', 'Card body': 'Revenue grew across every region.', 'Card action': { default: 'Read more', '*': 'Open report' } },
   table: { Header: ['Report', 'Owner', 'Status'], Row: ROWS, 'Empty title': 'No reports yet', 'Empty body': 'New reports appear here.', name: 'Reports' },

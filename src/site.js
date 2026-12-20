@@ -15,7 +15,7 @@ export const SECTIONS = [
     ['docs/colors.html', 'Colour', 'Eight palettes, each in light and dark, and the contrast every pair clears.'],
     ['docs/motion.html', 'Motion', 'Every press, hover and arrival, long enough to see.'],
     ['docs/tokens.html', 'Tokens', 'The DTCG source, its generated forms and every published value.'],
-    ['docs/icons.html', 'Icons', 'About a thousand icons, one stroke, one grid.'],
+    ['docs/icons.html', 'Icons', 'Prismata\'s own 117 icons on one construction, and Lucide\'s beside them.'],
     ['docs/accessibility.html', 'Accessibility', 'Focus, forced colours, reduced effects and what the checks do not cover.'],
   ]],
   ['components', 'Components', [

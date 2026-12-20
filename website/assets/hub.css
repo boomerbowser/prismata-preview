@@ -29,6 +29,8 @@ body { margin: 0; color: var(--pr-text); }
 /* Code: a named monospace stack, so no browser falls back to its default
    serif mono. The record has no code face yet (a baseline need, 6A). */
 .a-page :is(code, kbd, pre, samp) { font-family: var(--a-code-face); font-size: .92em; }
+/* The icon gallery's names fit a card at 12px; .92em of the body would wrap them mid-word. */
+.a-page .icon-pick code { font-size: 12px; }
 
 /* Display type above the record's 32pt is a stand-in size (6A): the record's
    display style (750, leading 1.1, tracking -0.055em) at a site size. */

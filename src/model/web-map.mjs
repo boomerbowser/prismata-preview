@@ -99,6 +99,8 @@ export const FRAME_CLASS = { frost: 'pr-frost', dialog: 'pr-dialog', 'resin-pane
 export const PLACE = { dialog: { Frame: 'centre' }, 'command-palette': { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'menu' } };
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
+/* components whose shells are core's buttons, status and controls rather than fields (06 Data display) */
+export const SHELL_AS = new Set(['badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge']);
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
 
 /* A component built on a shared plane (a Plane part of the button pattern, with segments)
@@ -118,13 +120,50 @@ export const GLYPHS = {
   calendar: { sprite: 'calendar' }, minus: { sprite: 'minus' }, 'chevron-right': { sprite: 'chevron-right' },
   'chevron-left': { sprite: 'chevron-left' }, upload: { sprite: 'upload' }, eye: { sprite: 'eye' }, 'eye-off': { sprite: 'eye-off' },
   square: { sprite: 'square' }, ring: { sprite: 'ring' }, bars: { sprite: 'bars' },
-  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' },
+  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' }, pause: { sprite: 'pause' }, play: { sprite: 'play' },
   /* drawn by the builder outside its glyph set, so R-65 leaves them as they were: the anchor's arrow, the rating's star */
   external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
+const ROWS = [["Summary", "Ana", "Live"], ["Plan", "Rui", "Draft"], ["Budget", "Joana", "Live"]];
 export const CONTENT = {
+  /* data display (06 Data display and typography): the words the baseline draws */
+  card: { 'Card title': 'Quarterly report', 'Card body': 'Revenue grew across every region.', 'Card action': { default: 'Read more', '*': 'Open report' } },
+  table: { Header: ['Report', 'Owner', 'Status'], Row: ROWS, 'Empty title': 'No reports yet', 'Empty body': 'New reports appear here.', name: 'Reports' },
+  'data-table': { Header: ['Report', 'Owner', 'Status'], Row: { filtered: [ROWS[0], ROWS[2]], '*': ROWS }, 'Empty title': 'No reports yet', 'Empty body': 'New reports appear here.', 'Error message': 'Couldn’t load reports', name: 'Reports' },
+  'resizable-table': { Header: ['Report', 'Owner', 'Status'], Row: ROWS, name: 'Reports' },
+  list: { Row: [{ Monogram: 'AS', 'Row label': 'Ana Silva' }, { Monogram: 'RC', 'Row label': 'Rui Costa' }, { Monogram: 'JR', 'Row label': 'Joana Reis' }], 'Empty title': 'No people yet', 'Empty body': 'Invite someone to start.', name: 'People' },
+  'description-list': { Pair: { empty: [{ Term: 'Owner', Value: '—' }, { Term: 'Due', Value: '—' }, { Term: 'Status', Value: '—' }], '*': [{ Term: 'Owner', Value: 'Ana Silva' }, { Term: 'Due', Value: '12 Dec' }, { Term: 'Status', Value: 'In review' }] } },
+  avatar: { Monogram: 'AS', Size: [{ Monogram: 'AS' }, { Monogram: 'AS' }], Name: 'Ana Silva', Role: { error: 'Photo didn’t load: initials shown', '*': 'Design lead' }, name: 'Ana Silva' },
+  'avatar-group': { 'Overflow count': '+5', name: 'Team' },
+  badge: { 'Host label': 'Inbox', 'Badge count': { zero: '0', overflow: '99+', '*': '3' } },
+  'status-badge': { 'Status word': { success: 'Live', attention: 'Review', danger: 'Failed', info: 'New', neutral: 'Draft' }, Symbol: { success: 'check', attention: 'alert', danger: 'close', info: 'info', neutral: 'minus' } },
+  indicator: { 'Host label': 'Messages', Value: 'ana@meridian.co' },
+  image: { 'Fallback text': 'Image unavailable', name: 'Lisbon at dusk' },
+  timeline: { Event: { error: [{ Event: 'Brief approved', When: '2 Dec' }, { Event: 'Design review', When: 'Blocked: assets missing' }, { Event: 'Launch', When: '12 Dec' }], '*': [{ Event: 'Brief approved', When: '2 Dec' }, { Event: 'Design review', When: '6 Dec' }, { Event: 'Launch', When: '12 Dec' }] } },
+  accordion: { Item: [{ Header: 'Shipping', Panel: 'Orders ship within two working days, tracked to your door.' }, { Header: 'Returns' }] },
+  collapse: { Trigger: { collapsed: 'Show details', '*': 'Hide details' }, Content: ['Delivered on 12 December.', 'Signed for by reception.'] },
+  spoiler: { Line: ['The launch moved to Friday so the', 'copy can be checked once more and', 'the assets exported at every size.'], 'Fourth line': 'Ana signs it off on Thursday.', Toggle: { expanded: 'Show less', '*': 'Show more' } },
+  carousel: { 'Slide title': { 'at-end': 'Nova', '*': 'Atlas launch' }, 'Next slide title': 'Orbit', 'Slide body': { 'at-start': 'Slide 1 of 3', 'at-end': 'Slide 3 of 3', '*': 'One slide: no controls' }, Previous: 'chevron-left', Next: 'chevron-right', 'Previous name': 'Previous slide', 'Next name': 'Next slide' },
+  statistic: { Label: 'Revenue', Figure: '€48.2k', 'Note line': 'This quarter', Change: { negative: '−8% this quarter', '*': '+12% this quarter' } },
+  code: { 'Leading prose': 'Run', 'Code text': 'pnpm build', 'Trailing prose': 'to ship it.', 'Code line': ['import { Button }', '  from "@prismata/react";', '<Button>Ship</Button>'] },
+  kbd: { 'Leading prose': 'Press', Key: [{ Key: '⌘' }, { Key: 'K' }], 'Trailing prose': 'to search' },
+  'authored-bubble': { Message: 'See you at 3?', 'Own bubble Message': 'On my way now', 'Second bubble Message': 'Room 2, by the lift', Delivery: { failed: 'Not sent · Tap to retry', '*': 'Sending…' } },
+  caption: { Caption: { overlaid: 'Lisbon at dusk', '*': 'Lisbon at dusk, from the Graça viewpoint' }, name: 'Lisbon at dusk' },
+  calendar: { Month: 'December 2026', Weekday: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], Day: ['7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'], name: 'December 2026' },
+  'data-view': { Item: [{ 'Item title': 'Atlas', 'Item body': 'Updated today' }, { 'Item title': 'Orbit', 'Item body': 'Updated today' }, { 'Item title': 'Nova', 'Item body': 'Updated today' }, { 'Item title': 'Pulse', 'Item body': 'Updated today' }], 'Empty title': 'Nothing to show', 'Empty body': 'Try another filter' },
+  'image-list': { Tile: [{ 'Image caption': 'Lisbon' }, { 'Image caption': 'Porto' }] },
+  'organization-chart': { Root: { collapsed: { 'Node name': 'Ana · +2' }, '*': { 'Node name': 'Ana' } }, Branch: [{ 'Node name': 'Rui' }, { 'Node name': 'Joana' }] },
+  'rolling-number': { Figure: { changing: '1,285', '*': '1,284' }, Label: 'Orders today' },
+  'image-compare': { 'Before label': 'Before', 'After label': 'After', name: 'Compare' },
+  marquee: { Item: ['Atlas', 'Orbit', 'Nova', 'Pulse', 'Vega'], Play: 'play', 'Play name': 'Play' },
+  'overlay-badge': { Monogram: 'AS', Name: 'Ana Silva' },
+  'navigation-tree': { Node: [{ Label: 'Docs' }, { Label: 'Guides' }, { Label: 'API' }, { Label: 'Blog' }], name: 'Docs' },
+  'stat-card': { Label: 'Active users', Figure: { empty: '—', '*': '2,418' }, 'Note line': { empty: 'No data yet', '*': '+4.2% on last week' } },
+  'kpi-tile': { Label: 'Conversion', Figure: '3.8%', Target: 'Target 3.5%' },
+  'trend-indicator': { Figure: '€48.2k', Change: { up: '+12%', down: '−8%', flat: '0%' }, Trend: { flat: 'minus', '*': 'upload' } },
+  'delta-badge': { Delta: { positive: '+4.2%', negative: '−3.1%', neutral: '0.0%' }, Trend: { neutral: 'minus', '*': 'upload' } },
   /* typography (06 Data display and typography): the words the baseline draws */
   title: { Title: 'Quarterly report' },
   text: { 'First line': { truncated: 'Revenue grew across every region, led…', '*': 'Revenue grew across every region,' }, 'Second line': { clamped: 'led by the new Lisbon studio, which…', '*': 'led by the new Lisbon studio.' } },

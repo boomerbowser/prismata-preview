@@ -478,10 +478,17 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
   .a-states > .a-state { align-items: center; text-align: start; }
 }
 .a-model-wellbox { position: relative; display: flex; align-items: center; flex: 1 1 96px; min-inline-size: 0; }
-.a-model-wellbox > :first-child { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding-inline-start: calc(24px + var(--a-lead, 0) * 40px); padding-inline-end: calc(24px + var(--a-trail, 0) * 40px); }
+/* build.js fieldCell: a leading glyph's box (1.5 times the glyph, R-65) stands 16pt in and the
+   text starts 16pt after it (the magnifier's 24pt box: 56pt); the text ends 16pt before the
+   trailing parts, which take 36pt each (52pt for one, 88pt for a stepper's two) */
+.a-model-wellbox > :first-child { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding-inline-start: calc(24px + var(--a-lead, 0) * 32px); padding-inline-end: calc(24px + var(--a-trail, 0) * 36px - min(var(--a-trail, 0), 1) * 8px); }
 .a-model-lead, .a-model-trail { position: absolute; inset-block: 0; display: flex; align-items: center; gap: 16px; pointer-events: none; }
 .a-model-lead { inset-inline-start: 16px; }
-.a-model-trail { inset-inline-end: 16px; }
+/* the trailing 18pt glyph's box (27pt) stands 16pt in, so the glyph itself is 20.5pt in */
+.a-model-trail { inset-inline-end: 20.5px; }
+/* the slots here are the baseline's boxes, so core's R-66 room around a sprite glyph is already
+   in them: without this the 18pt glyph sat 5px low and right of its slot */
+:is(.a-model-lead, .a-model-trail) svg:has(> use[href*="icons.svg#"]) { margin: 0; }
 .a-model-trail .a-model-icon, .a-model-lead .a-model-icon { inline-size: 24px; justify-content: center; }
 .pr-field-shell.block > textarea, .a-model-wellbox > textarea { align-self: stretch; }
 
@@ -548,8 +555,9 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-model-frame > [data-part="Column 2"] { grid-column: 3; grid-row: 1; }
 .a-model-frame:has(> [data-part="Column 1"]) > .a-model-divider { grid-column: 2; grid-row: 1; inline-size: 1px; block-size: auto; margin: 0; border: 0; background: var(--pr-edge); }
 .a-model-frame [data-part^="Column"] { display: grid; }
-.a-model-lead > .pr-loading-ring { --pr-loading-ring-size: 20px; }
-.a-model-wellbox:has(> .a-model-lead > .pr-loading-ring) > :first-child { padding-inline-start: 52px; }
+/* the held field's ring: 16pt (control.states.loading.progress.size), 20pt in, the text at 56 */
+.a-model-lead > .pr-loading-ring { --pr-loading-ring-size: 16px; margin-inline: 4px; }
+.a-model-wellbox:has(> .a-model-lead > .pr-loading-ring) > :first-child { padding-inline-start: 56px; }
 /* a helper line under its row, starting under the label (build.js choiceCell: 38pt in) */
 .a-model-row { flex-wrap: wrap; }
 .a-model-row > div.a-model-helper { flex-basis: 100%; padding-inline-start: 38px; }
@@ -945,22 +953,29 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-part="Step 2"][data-prismata-state=quiet] > * { opacity: .55; }
 .a-states :has(> [data-part="Step 1"]):has([data-part="Step 2"] > [data-part=Done]) [data-part="Second connector"] { background: var(--pr-primary); }
 .a-states [data-part^="Step "] > [data-part=Alert] { z-index: 1; color: var(--pr-danger-ink); }
-/* the command palette: a Resin panel centred over the page, its search well holding the glyph or
-   ring and the query, the group heading, the raised Haze row under the first result, the hints last */
-[data-component=command-palette] [data-part=Frame] { display: grid; grid-template-columns: 44px 1fr; align-items: center; row-gap: 8px; padding: 16px; }
-[data-component=command-palette] [data-part=Frame] > * { grid-column: 1 / -1; }
-[data-component=command-palette] [data-part=Frame] > [data-part=Search] { grid-row: 1; min-height: 44px; border-radius: 999px; }
-[data-component=command-palette] [data-part=Frame] > [data-part="Search symbol"] { grid-row: 1; grid-column: 1; justify-self: center; z-index: 1; }
-[data-component=command-palette] [data-part=Frame] > [data-part=Search] .pr-loading-ring { position: absolute; inset-inline-start: 12px; inset-block-start: 10px; }
-[data-component=command-palette] [data-part=Frame] > [data-part=Search] { position: relative; }
-[data-component=command-palette] [data-part=Frame] > [data-part=Query] { grid-row: 1; grid-column: 2; z-index: 1; }
-[data-component=command-palette] [data-part=Frame] > [data-part=Highlight] { grid-row: 3; min-height: 44px; border-radius: 999px; }
-[data-component=command-palette] [data-part=Frame] > [data-part="Result 1"] { grid-row: 3; padding-inline: 24px; z-index: 1; }
-[data-component=command-palette] [data-part=Frame] > [data-part="Result 2"] { padding-inline: 24px; }
-[data-component=command-palette] [data-part=Frame] > :is([data-part="Group heading"], [data-part="Held note"], [data-part=Empty], [data-part="Shortcut hint"]) { padding-inline: 12px; color: var(--pr-muted); }
-[data-component=command-palette] [data-part=Frame] { min-height: 236px; grid-template-rows: auto auto auto auto 1fr auto; }
-[data-component=command-palette] [data-part=Frame] > [data-part="Shortcut hint"] { grid-row: 6; align-self: end; }
-[data-component=command-palette] [data-part=Frame] > [data-part="Result 2"] { grid-row: 4; }
+/* the command palette as 05 Navigation, overlays and feedback draws it (command-palette): a
+   288 x 224 Resin panel, everything 16pt inside it (15px here, inside its 1px rim). The query well
+   is Haze dipped, a 48pt pill; the magnifier 16pt, 20pt into it, or the held ring 16pt, 16pt in;
+   the query (body, 400) 56pt in after the magnifier and 48pt after the ring. The group heading
+   (caption, 600) 16pt under the well and 8pt in; the raised Haze row 6pt under it, 44pt, a second
+   44pt row below; results (16, 600) 24pt in. A held or empty note 4pt lower than the heading;
+   the hints 8pt in and 16pt from the panel's foot. Layout numbers, from the drawing. */
+[data-component=command-palette] [data-part=Frame] { display: grid; grid-template-columns: 100%; grid-template-rows: 48px 16px auto 6px 44px 44px; align-content: start; align-items: center; row-gap: 0; padding: 15px; block-size: 224px; }
+[data-component=command-palette] [data-part=Frame] > * { grid-column: 1; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Search] { grid-row: 1; align-self: stretch; position: relative; border-radius: 999px; border: 0; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Search symbol"] { grid-row: 1; justify-self: start; margin-inline-start: 20px; inline-size: 16px; block-size: 16px; z-index: 1; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Search symbol"] svg { inline-size: 16px; block-size: 16px; margin: 0; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Search] .pr-loading-ring { position: absolute; inset-inline-start: 16px; inset-block-start: 16px; --pr-loading-ring-size: 16px; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Query] { grid-row: 1; padding-inline: 56px 24px; font-size: 16px; font-weight: 400; line-height: 24px; color: var(--pr-text); z-index: 1; }
+[data-component=command-palette] [data-part=Frame]:has(> [data-part=Search][aria-busy=true]) > [data-part=Query] { padding-inline-start: 48px; }
+[data-component=command-palette] [data-part=Frame] > :is([data-part="Group heading"], [data-part="Held note"], [data-part=Empty]) { grid-row: 3; padding-inline: 8px; font-size: 13px; line-height: 18px; color: var(--pr-muted); }
+[data-component=command-palette] [data-part=Frame] > [data-part="Group heading"] { font-weight: 600; }
+[data-component=command-palette] [data-part=Frame] > :is([data-part="Held note"], [data-part=Empty]) { margin-block-start: 4px; }
+[data-component=command-palette] [data-part=Frame] > [data-part=Highlight] { grid-row: 5; align-self: stretch; border-radius: 999px; }
+[data-component=command-palette] [data-part=Frame] > :is([data-part="Result 1"], [data-part="Result 2"]) { padding-inline: 24px; font-size: 16px; font-weight: 600; line-height: 21px; color: var(--pr-text); z-index: 1; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Result 1"] { grid-row: 5; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Result 2"] { grid-row: 6; }
+[data-component=command-palette] [data-part=Frame] > [data-part="Shortcut hint"] { position: absolute; grid-area: auto; inset-inline-start: 23px; inset-block-end: 15px; font-size: 13px; line-height: 18px; white-space: pre; color: var(--pr-muted); }
 /* the tree: a Resin panel of 36px raised Haze rows, 16px apart; children 20px in beside their guide */
 [data-component=tree-view] [data-part=Tree] { display: flex; flex-direction: column; gap: 16px; padding: 16px; width: 240px; border-radius: 28px; }
 [data-component=tree-view] [data-part=Tree] button { position: relative; width: 100%; min-height: 36px; padding: 0 20px; justify-content: flex-start; gap: 10px; border-radius: 18px; }

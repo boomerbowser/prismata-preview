@@ -93,14 +93,14 @@ export const NATIVE = {
 
 /* A frame is the class core draws its surface with. A Haze fill is .pr-haze, raised where the
    model says so. */
-export const FRAME_CLASS = { frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin' };
+export const FRAME_CLASS = { none: 'a-model-stage', frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin' };
 
 /* Where a layered component's parts sit over its scene (layout, the web's own placing). */
 export const PLACE = { dialog: { Frame: 'centre' }, 'command-palette': { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'menu' } };
 
 /* The button pattern: core's .pr-button and its face span. A variant is a class. */
 /* components whose shells are core's buttons, status and controls rather than fields (06 Data display) */
-export const SHELL_AS = new Set(['toolbar', 'resizable', 'pressable', 'focusable', 'badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge']);
+export const SHELL_AS = new Set(['lightbox', 'toolbar', 'resizable', 'pressable', 'focusable', 'badge', 'calendar', 'code', 'marquee', 'image-compare', 'timeline', 'status-badge', 'delta-badge']);
 export const VARIANT_CLASS = { neutral: '', primary: 'primary', secondary: 'secondary', quiet: 'quiet', danger: 'danger' };
 
 /* A component built on a shared plane (a Plane part of the button pattern, with segments)
@@ -120,7 +120,7 @@ export const GLYPHS = {
   calendar: { sprite: 'calendar' }, minus: { sprite: 'minus' }, 'chevron-right': { sprite: 'chevron-right' },
   'chevron-left': { sprite: 'chevron-left' }, upload: { sprite: 'upload' }, eye: { sprite: 'eye' }, 'eye-off': { sprite: 'eye-off' },
   square: { sprite: 'square' }, ring: { sprite: 'ring' }, bars: { sprite: 'bars' },
-  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' }, pause: { sprite: 'pause' }, play: { sprite: 'play' }, grip: { sprite: 'grip' },
+  home: { sprite: 'home' }, folder: { sprite: 'folder' }, users: { sprite: 'users' }, user: { sprite: 'user' }, pause: { sprite: 'pause' }, play: { sprite: 'play' }, grip: { sprite: 'grip' }, refresh: { sprite: 'refresh' }, settings: { sprite: 'settings' },
   /* drawn by the builder outside its glyph set, so R-65 leaves them as they were: the anchor's arrow, the rating's star */
   external: { path: 'M9 7h8v8M17 7L7 17' },
   star: { path: 'M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z', fill: true } };
@@ -128,6 +128,12 @@ export const GLYPHS = {
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 const ROWS = [["Summary", "Ana", "Live"], ["Plan", "Rui", "Draft"], ["Budget", "Joana", "Live"]];
 export const CONTENT = {
+  /* media (09 Media and commerce, the Media page): the words and glyphs the baseline draws */
+  'video-player': { 'Big play icon': 'play', 'Big play name': 'Play', 'Play icon': { playing: 'pause', 'captions-on': 'pause', 'settings-open': 'pause', ended: 'refresh', '*': 'play' }, 'Play name': 'Play', Captions: 'CC', 'Settings icon': 'settings', 'Settings name': 'Settings', 'Time readout': { idle: '0:00 / 3:24', '*': '1:18 / 3:24' }, Caption: 'We shipped it on Friday.', Row: ['Quality', 'Speed', 'Captions'], name: 'Launch film' },
+  'audio-player': { 'Track title': 'Field notes, ep. 12', 'Track artist': 'Meridian Radio', 'Play icon': { playing: 'pause', 'settings-open': 'pause', ended: 'refresh', '*': 'play' }, 'Play name': 'Play', 'Settings icon': 'settings', 'Settings name': 'Settings', 'Time readout': { idle: '0:00 / 3:24', '*': '1:18 / 3:24' }, Row: ['Speed 1×', 'Sleep timer'], name: 'Field notes' },
+  'media-controls': { 'Play icon': { playing: 'pause', '*': 'play' }, 'Play name': 'Play', 'Time readout': { idle: '0:00 / 3:24', '*': '1:18 / 3:24' }, name: 'Playback' },
+  gallery: { Counter: '3 of 6', name: 'Gallery' },
+  lightbox: { name: 'Lightbox' },
   /* utility (07 Layout and utility, the Utility page): the words the baseline draws */
   'visually-hidden': { 'Spoken name': '“Close dialog”', 'Shown label': 'Close dialog', 'Control icon': 'close', 'Control name': 'Close dialog' },
   'skip-link': { 'Skip link label': 'Skip to content' },

@@ -1750,3 +1750,9 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=resizable] > [data-part=Region] { grid-template-columns: minmax(0, 140px) 20px minmax(0, 128px); }
 .a-states [data-component=click-away] { inline-size: 360px; }
 .a-states [data-component=click-away] > .a-model-outside { inset-inline-start: auto; inset-inline-end: 0; inline-size: min(140px, calc(100% - 216px)); }
+/* the theme provider draws each theme's sample whatever mode the page is in. Core scopes its mode
+   to the root, so a sample's light or dark values are the palette's own (Prism canvas, surface and
+   text in light; its dark ground, Resin and text in dark), written here for the specimen alone */
+.a-states [data-component=theme-provider] [data-part=Light] .a-model-ground { background: #F8F6FF; }
+.a-states [data-component=theme-provider] [data-part=Light] [data-part=Sample] { background: #FFFFFF; }
+.a-states [data-component=theme-provider] [data-part=Light] .a-model-sample-label { color: #1C152F; }

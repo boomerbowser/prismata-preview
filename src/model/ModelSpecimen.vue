@@ -74,8 +74,9 @@ export default {
         'data-part': inst.name, tabindex: '-1', inert: '',
         'data-prismata-state': held || undefined, 'data-prismata-signal': signalFor(inst.name) || undefined,
         'aria-label': labelled ? undefined : (content(C.id, inst.name + ' name', st) || content(C.id, 'name', st) || C.name),
-        // a control drawn at the smallest target (geometry.height: control.minTarget) is that tall
-        style: inst.geometry && inst.geometry.height === 'control.minTarget' ? { blockSize: '44px', minHeight: '44px', paddingBlock: 0, ...(labelled ? {} : { inlineSize: '44px', minWidth: '44px', paddingInline: 0 }) } : inst.layout && inst.layout.height ? { minHeight: inst.layout.height + 'px', minWidth: labelled ? undefined : inst.layout.height + 'px' } : undefined,
+        // a control drawn at the smallest target (geometry.height: control.minTarget) is that tall, and
+        // square only if it never carries a label (a held button keeps its width while it loads)
+        style: inst.geometry && inst.geometry.height === 'control.minTarget' ? { blockSize: '44px', minHeight: '44px', paddingBlock: 0, ...(labelled || (inst.with || {}).Label ? {} : { inlineSize: '44px', minWidth: '44px', paddingInline: 0 }) } : inst.layout && inst.layout.height ? { minHeight: inst.layout.height + 'px', minWidth: labelled ? undefined : inst.layout.height + 'px' } : undefined,
       }, extra || {});
       // held: core's loading ring, first in the button, with aria-busy (components.md)
       if (held === 'held') { attrs['aria-busy'] = 'true'; return h(ROLE.action.element, attrs, [h('span', { class: 'pr-loading-ring', 'aria-hidden': 'true' }), h('span', { class: 'pr-button-face' }, kids)]); }

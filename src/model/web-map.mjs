@@ -92,7 +92,7 @@ export const NATIVE = {
   'color-swatch-picker': ['Swatch 1', 'Swatch 2', 'Swatch 3', 'Swatch 4'].map((at) => ({ at, whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } })),
   'form-field': [field('text', { with: ['Value'] })], fieldset: [field('text', { with: ['Value'] })],
   /* commerce: core's fields, radios and swatches */
-  'quantity-stepper': [field('text', { with: ['Quantity'], attrs: { type: 'text', inputmode: 'numeric' } })], 'coupon-input': [field('text')], 'address-form': [field('text')],
+  'quantity-stepper': [field('text', { with: ['Quantity'], attrs: { type: 'text', inputmode: 'numeric' } })], 'coupon-input': [field('text')], 'address-form': [field('text'), field('text', { at: 'Postcode well' })],
   'sort-select': [field('text', { attrs: { role: 'combobox', inputmode: 'none' } })],
   'payment-method': [{ at: 'Radio', whole: true, element: 'input', attrs: { type: 'radio' } }], 'shipping-selector': [{ at: 'Radio', whole: true, element: 'input', attrs: { type: 'radio' } }],
   'variant-selector': ['Swatch 1', 'Swatch 2', 'Swatch 3'].map((at) => ({ at, whole: true, element: 'button', attrs: { type: 'button', class: 'pr-swatch' } })),

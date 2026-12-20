@@ -58,7 +58,7 @@ export const DRAWN_AS = {
   'app-shell': [1, 2, 3].map((n) => ({ within: 'Sidebar', at: [`Destination ${n}`], with: ['Fill', 'Tint'], holds: [], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, selected: n === 1 ? ['expanded', 'collapsed'] : [] })),
   /* gradient text is its glyphs with the palette's gradient clipped to them */
   /* a filter chip is core's button, pressed (its tint) when applied */
-  'filter-panel': ['Chip S', 'Chip M', 'Chip L', 'Chip Navy', 'Chip Sand'].map((c) => ({ at: [c], with: ['Shell', 'Light', 'Pad', 'Tint', 'Label'], cls: 'pr-button a-model-chip', element: 'button', attrs: { type: 'button', tabindex: '-1' }, pressed: ['Chip M', 'Chip Sand'].includes(c) ? ['applied'] : [] })),
+  'filter-panel': ['Chip S', 'Chip M', 'Chip L', 'Chip Navy', 'Chip Sand'].map((c) => ({ at: [c], with: ['Shell', 'Light', 'Pad', 'Tint', 'Label'], cls: 'pr-button pr-applied a-model-chip', element: 'button', attrs: { type: 'button', tabindex: '-1' }, pressed: ['Chip M', 'Chip Sand'].includes(c) ? ['applied'] : [] })),
   'gradient-text': [{ at: ['Glyph mask'], with: ['Palette gradient'], cls: 'a-model-gradient-text', element: 'span' }],
   'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'], disabled: ['disabled'] }],
 };

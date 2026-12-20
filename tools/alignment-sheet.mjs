@@ -15,7 +15,7 @@
  * Writes validation/alignment/<category>/<component>.png (not committed).
  */
 import { execFileSync } from 'node:child_process'; // unzip, to read the document's pages
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, existsSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,6 +51,9 @@ const ids = model.components.map((c) => c.id).filter((id) => !only.length || onl
 
 // the cells, by name, from the document's page
 const tmp = mkdtempSync(join(tmpdir(), 'pr-align-'));
+// the unzipped pages are this run's alone (a document's pages run to hundreds of MB): gone when it ends
+process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(130));
 execFileSync('unzip', ['-q', '-o', join(BASELINE, `${D.document}.sketch`), 'pages/*', '-d', tmp]);
 const cells = new Map();
 for (const f of readdirSync(join(tmp, 'pages'))) {

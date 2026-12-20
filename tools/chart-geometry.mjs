@@ -12,7 +12,7 @@
  *   node tools/chart-geometry.mjs   (writes src/model/chart-geometry.json)
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,8 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BASELINE = process.env.PRISMATA_BASELINE || resolve(HERE, '../../../core-next/baseline/Prismata Baseline');
 const tmp = mkdtempSync(join(tmpdir(), 'pr-chartgeo-'));
+// the unzipped pages are this run's alone (a document's pages run to hundreds of MB): gone when it ends
+process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
 execFileSync('unzip', ['-q', '-o', join(BASELINE, '08 Charts.sketch'), 'pages/*', '-d', tmp]);
 const STATE_LAYERS = new Set(['Face', 'Focus halo', 'Focus core', 'Haze raised', 'Dipped', 'Selected tint']);
 const SKIP = new Set(['Grain', 'Note', 'Transition note']);

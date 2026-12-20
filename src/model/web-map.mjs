@@ -56,6 +56,8 @@ export const DRAWN_AS = {
   /* the app shell's sidebar holds core's navigation entries (07 Layout): the first selected, its
      Resin shell and tint, in both widths; `within` keeps the rule off the dock's destinations */
   'app-shell': [1, 2, 3].map((n) => ({ within: 'Sidebar', at: [`Destination ${n}`], with: ['Fill', 'Tint'], holds: [], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, selected: n === 1 ? ['expanded', 'collapsed'] : [] })),
+  /* gradient text is its glyphs with the palette's gradient clipped to them */
+  'gradient-text': [{ at: ['Glyph mask'], with: ['Palette gradient'], cls: 'a-model-gradient-text', element: 'span' }],
   'nav-link': [{ at: ['Fill', 'Icon'], with: ['Fill', 'Location dot'], holds: ['Icon', 'Label'], cls: 'pr-nav-item', element: 'a', attrs: { href: '#', tabindex: '-1' }, current: ['current'], disabled: ['disabled'] }],
 };
 export const shareOf = (st) => (st === 'indeterminate' ? null : st === 'complete' ? 100 : st === 'error' ? 45 : 62);
@@ -123,6 +125,24 @@ export const GLYPHS = {
 
 /* The baseline's stand-in content for each component: words and glyphs by part and state. */
 export const CONTENT = {
+  /* typography (06 Data display and typography): the words the baseline draws */
+  title: { Title: 'Quarterly report' },
+  text: { 'First line': { truncated: 'Revenue grew across every region, led…', '*': 'Revenue grew across every region,' }, 'Second line': { clamped: 'led by the new Lisbon studio, which…', '*': 'led by the new Lisbon studio.' } },
+  blockquote: { Quote: ['“Ship it when the copy', 'reads well out loud.”'], Cite: '— Ana Silva, design lead' },
+  mark: { 'Leading text': 'Ship the', 'Marked run': 'release notes', 'Trailing text': 'today.' },
+  prose: { Heading: 'Release notes', Paragraph: ['This release brings the new card and', 'table materials to every palette.'], Item: ['Cards keep their Haze in a frame', 'Tables gain a header band'] },
+  highlight: { 'Leading text': 'Quarterly', 'Matched run': 'report', 'Trailing text': 'for Q3' },
+  'number-formatter': { Figure: '€1,284,500.00' },
+  display: { Statement: 'Ship it Friday' },
+  heading: { 'First-level heading': 'Heading 1', 'Second-level heading': 'Heading 2', 'Third-level heading': 'Heading 3' },
+  lead: { Lead: ['Prismata gives every surface a material', 'and every state a family.'] },
+  'prose-list': { Item: ['Draft the brief', 'Review the copy', 'Export assets'], name: 'Checklist' },
+  'code-block': { 'Code line': ['pnpm add', '  @prismata/core', 'pnpm build'], Copy: { copied: 'Copied', '*': 'Copy' }, 'Copy icon': { copied: 'check', '*': 'copy' } },
+  truncate: { Line: { expanded: ['The launch moved to Friday so the copy', 'can be checked once more, and the'], '*': ['The launch moved to Friday so the copy', 'can be checked once more, and…'] }, 'Third line': 'assets exported at every size we ship.', Toggle: { expanded: 'Show less', '*': 'Show more' } },
+  cite: { Quote: '“Reads well out loud.”', Cite: '— Ana Silva, Design notes' },
+  abbreviation: { 'Leading text': 'Targets meet', Abbreviation: 'WCAG', 'Trailing text': '2.2 at 44pt.', Expansion: 'Web Content Accessibility Guidelines' },
+  'text-balance': { Line: ['Every surface gets', 'its own material'] },
+  'gradient-text': { 'Glyph mask': 'Prismata' },
   /* layout (07 Layout and utility): the words the baseline draws */
   'app-shell': { 'Sidebar Destination': ['Home', 'Files', 'Team'], 'Dock Destination': ['Home', 'Search', 'Library'], Title: 'Reports', 'Content title': 'Q4 report', 'Content body': 'On the Plastic', name: 'App' },
   container: { 'Content title': 'A readable width', 'Content body': 'Centred, at most 240 here, 24 in', name: 'Container' },

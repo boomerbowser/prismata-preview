@@ -118,7 +118,9 @@ export default {
       const self = !(rule.holds || []).includes(p.name) ? [] : p.kind === 'symbol' ? [h('span', { class: 'a-model-icon', 'data-subpart': p.name, 'aria-hidden': 'true' }, [glyph(content(C.id, p.name, st) ?? p.drawnAs)])] : p.kind === 'label' ? [words(p, 0)] : [];
       // the words of a label the element carries (the first page's number, inside its shell)
       const said = carried.filter((q) => q.kind === 'label').map((q) => words(q, 0));
-      const inside = self.concat(said, held.flatMap(draw), p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
+      let inside = self.concat(said, held.flatMap(draw), p.parts ? (p.parts.filter((q) => on(q) && !skip.has(q))).flatMap(draw) : []);
+      // an element that holds nothing else says its own words (a marked run, gradient text)
+      if (!inside.length && content(C.id, p.name, st) != null) inside = [content(C.id, p.name, st)];
       held.forEach((q) => skip.add(q));
       // a button of core's wears its face around what it holds
       if (/\bpr-button\b/.test(rule.cls)) return h(rule.element || 'button', attrs, [h('span', { class: 'pr-button-face' }, inside.filter(Boolean))]);

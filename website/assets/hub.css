@@ -1165,3 +1165,83 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-states [data-component=overflow-list] > [data-part="Open trigger"] { inline-size: 64px; }
 .a-states [data-component=app-bar] [data-part=Bar] .a-model-icon { display: flex; inline-size: 18px; block-size: 18px; }
 .a-states [data-component=app-bar] [data-part=Bar] .a-model-icon svg { inline-size: 18px; block-size: 18px; margin: 0; }
+
+/* Typography (06 Data display and typography, the Typography page): core's type steps, in the
+   text ink; the board's line spacing and positions are layout numbers, from the drawing. */
+.a-states :where(.a-model-column, .a-model-row, .a-model-layer):where([data-component=title], [data-component=text], [data-component=blockquote], [data-component=mark], [data-component=prose], [data-component=highlight], [data-component=number-formatter], [data-component=display], [data-component=heading], [data-component=lead], [data-component=prose-list], [data-component=code-block], [data-component=truncate], [data-component=cite], [data-component=abbreviation], [data-component=text-balance], [data-component=gradient-text])[data-component] { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-block-size: 0; overflow: visible; border-radius: 0; inline-size: max-content; max-inline-size: 100%; color: var(--pr-text); }
+.a-states [data-component] :is(.a-model-title, [data-part="First-level heading"]) { font-size: var(--pr-text-title-size); line-height: var(--pr-text-title-leading); letter-spacing: var(--pr-text-title-tracking); font-weight: 700; color: var(--pr-text); }
+.a-states [data-component] :is(.a-model-heading, [data-part="Second-level heading"], .a-model-figure) { font-size: var(--pr-text-heading-size); line-height: 26px; letter-spacing: var(--pr-text-heading-tracking); font-weight: 700; color: var(--pr-text); }
+.a-states [data-component] [data-part="Third-level heading"] { font-size: var(--pr-text-subheading-size); line-height: var(--pr-text-subheading-leading); letter-spacing: var(--pr-text-subheading-tracking); font-weight: 700; color: var(--pr-text); }
+.a-states [data-component] .a-model-display { font-size: var(--pr-text-display-size); line-height: var(--pr-text-display-leading); letter-spacing: var(--pr-text-display-tracking); font-weight: 700; color: var(--pr-text); }
+.a-states [data-component=heading] > :not(:first-child) { margin-block-start: 11px; }
+.a-states [data-component] .a-model-lead { font-size: var(--pr-text-subheading-size); line-height: 25px; letter-spacing: var(--pr-text-subheading-tracking); font-weight: 600; color: var(--pr-text); }
+.a-states [data-component] :is(.a-model-text, .a-model-quote, .a-model-paragraph, .a-model-result, .a-model-line, .a-model-abbreviation, .a-model-marked, .a-model-match) { font-size: var(--pr-text-body-size); line-height: 24px; font-weight: 400; color: var(--pr-text); padding-block: 0; padding-inline: 0; }
+.a-states [data-component] :is(.a-model-cite, .a-model-expansion) { font-size: var(--pr-text-caption-size); line-height: 18px; color: var(--pr-muted); }
+.a-states [data-component] .a-model-cite { font-weight: 600; }
+.a-states [data-component=number-formatter] .a-model-figure { font-variant-numeric: tabular-nums; }
+
+/* text: two body lines 24pt apart; the underline 1.5pt under the second (44pt down), the strike
+   through it (36pt down), each the second line's measure; muted is the quiet family */
+.a-states [data-component=text] > :is(.a-model-underline, .a-model-strike) { position: absolute; inset-inline-start: 0; inline-size: 214px; block-size: 1.5px; background: var(--pr-text); }
+.a-states [data-component=text] > .a-model-underline { inset-block-start: 44px; }
+.a-states [data-component=text] > .a-model-strike { inset-block-start: 36px; }
+
+/* blockquote: raised Haze 16pt inside its Frost frame (336 wide), the 3pt leading rule in the
+   primary 16pt in, the quote 19pt after it, the cite 10pt under the quote */
+.a-states [data-component=blockquote] > [data-part=Frame] { inline-size: 336px; max-inline-size: 100%; padding: 16px; }
+.a-states [data-component=blockquote] [data-part="Reading fill"] { position: relative; padding: 16px 16px 16px 35px; display: flex; flex-direction: column; align-items: flex-start; }
+.a-states [data-component=blockquote] .a-model-leading-rule { position: absolute; inset-block: 16px; inset-inline-start: 16px; inline-size: 3px; border-radius: 1.5px; background: var(--pr-primary); }
+.a-states [data-component=blockquote] .a-model-cite { margin-block-start: 10px; }
+
+/* a marked run on the primary-soft fill in its ink (mark), a matched run on Haze (highlight), 4pt corners */
+.a-states [data-component=mark], .a-states [data-component=abbreviation] { flex-direction: row; flex-wrap: wrap; column-gap: 0.3em; }
+.a-states :is([data-component=mark], [data-component=highlight]) { anchor-scope: --a-run; }
+.a-states :is([data-component=mark], [data-component=highlight]) :is(.a-model-marked, .a-model-match) { anchor-name: --a-run; position: relative; z-index: 1; padding-inline: 3px; }
+.a-states :is([data-component=mark], [data-component=highlight]) :is(.a-model-mark-fill, .a-model-highlight-fill) { position: absolute; position-anchor: --a-run; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); border-radius: 4px; }
+.a-states [data-component=mark] .a-model-mark-fill { background: var(--pr-primary-soft); }
+.a-states [data-component=mark] .a-model-marked { color: var(--pr-on-primary-soft); }
+.a-states [data-component=highlight] .a-model-highlight-fill { background: color-mix(in srgb, var(--pr-surface) 80%, transparent); }
+.a-states [data-component=highlight] > [data-part=Results] { inline-size: 320px; block-size: 88px; display: flex; flex-direction: row; align-items: center; column-gap: 0.3em; padding-inline: 40px; }
+
+/* prose: the heading, then body at prose leading (29pt), the list's 6pt bullets 4pt in, items 22pt in */
+.a-states [data-component=prose] { inline-size: 320px; }
+.a-states [data-component=prose] .a-model-heading { margin-block-end: 14px; }
+.a-states [data-component=prose] .a-model-paragraph { line-height: 29px; }
+.a-states [data-component=prose] .a-model-paragraph + .a-model-item { margin-block-start: 10px; }
+.a-states :is([data-component=prose], [data-component=prose-list]) .a-model-item { display: flex; align-items: center; gap: 0; padding: 0; min-block-size: 0; background: none; box-shadow: none; font-size: var(--pr-text-body-size); line-height: 29px; color: var(--pr-text); font-weight: 400; }
+.a-states :is([data-component=prose], [data-component=prose-list]) .a-model-bullet { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--pr-muted); margin-inline: 4px 12px; }
+/* the checklist: rows 40pt apart; a 24pt box (outline, 8pt corners), dipped and tinted when done, its text 16pt after */
+.a-states [data-component=prose-list] { gap: 16px; }
+.a-states [data-component=prose-list] .a-model-item { position: relative; line-height: 24px; }
+.a-states [data-component=prose-list] .a-model-bullet { margin-inline: 9px 25px; }
+.a-states [data-component=prose-list] .a-model-item:is([data-part*=Chosen], :has(> .a-model-box)) { padding-inline-start: 40px; }
+.a-states [data-component=prose-list] .a-model-item[data-part*=Chosen]::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 0; inline-size: 24px; block-size: 24px; border-radius: 8px; box-shadow: var(--pr-shadow-dipped); z-index: 0; opacity: 1; display: block; filter: none; backdrop-filter: none; background: transparent; }
+.a-states [data-component=prose-list] .a-model-item[data-part*=Tint]::before { background: color-mix(in srgb, var(--pr-primary-soft) 85%, transparent); }
+.a-states [data-component=prose-list] .a-model-box { position: absolute; inset-inline-start: 0; inline-size: 24px; block-size: 24px; border-radius: 8px; border: 1.5px solid var(--pr-outline); }
+.a-states [data-component=prose-list] .a-model-item > .a-model-icon { position: absolute; z-index: 1; inset-inline-start: 0; inline-size: 24px; block-size: 24px; display: grid; place-items: center; color: var(--pr-text); }
+.a-states [data-component=prose-list] .a-model-item > .a-model-icon svg { inline-size: 12px; block-size: 12px; margin: 0; }
+
+/* code block: Haze 16pt inside its Resin (352 x 152), the code 24pt in and 28pt apart, core's
+   copy button 16pt from the frame's top and end */
+.a-states .a-model-layer[data-component=code-block] { inline-size: 352px; block-size: 152px; max-inline-size: none; }
+.a-states [data-component=code-block] > [data-part=Frame] { position: absolute; inset: 0; inline-size: auto; padding: 16px; }
+.a-states [data-component=code-block] [data-part=Fill] { block-size: 100%; padding: 18px 24px; display: flex; flex-direction: column; gap: 9px; }
+.a-states [data-component=code-block] .a-model-code-line { font: 13px/18.9px ui-monospace, Menlo, monospace; white-space: pre; color: var(--pr-text); }
+.a-states [data-component=code-block] > .pr-button { position: absolute; inset-block-start: 32px; inset-inline-end: 32px; }
+
+/* truncate: two lines (three expanded), the toggle in the primary 10pt under them */
+.a-states [data-component=truncate] .a-model-line { line-height: 26px; }
+.a-states [data-component=truncate] .a-model-toggle { margin-block-start: 8px; font-size: var(--pr-text-body-size); line-height: 21px; font-weight: 700; color: var(--pr-primary); }
+.a-states [data-component=cite] .a-model-cite { margin-block-start: 6px; }
+.a-states [data-component=abbreviation] .a-model-abbreviation { padding-inline: 2px; border-radius: 4px; }
+.a-states [data-component=abbreviation][data-held=focus] .a-model-abbreviation { outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); outline-offset: 3px; border-radius: 4px; box-shadow: var(--pr-focus-ring); }
+.a-states [data-component=abbreviation] .a-model-expansion { flex-basis: 100%; margin-block-start: 16px; }
+.a-states [data-component=text-balance] { inline-size: 260px; }
+.a-states [data-component=text-balance] .a-model-line { font-size: var(--pr-text-heading-size); line-height: 26px; letter-spacing: var(--pr-text-heading-tracking); font-weight: 700; }
+/* gradient text: the display step at 800, the palette's gradient clipped to its glyphs */
+.a-states [data-component=gradient-text] .a-model-gradient-text { font-size: var(--pr-text-display-size); line-height: var(--pr-text-display-leading); letter-spacing: var(--pr-text-display-tracking); font-weight: 800; background: linear-gradient(90deg, var(--pr-primary), var(--pr-secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.a-states [data-component=lead] > .a-model-lead { position: static; display: block; pointer-events: auto; }
+.a-states :is([data-component=prose], [data-component=prose-list]) .a-model-item > .a-model-label { font-size: var(--pr-text-body-size); color: var(--pr-text); }
+.a-states [data-component=prose] .a-model-item > .a-model-label { line-height: 29px; }
+.a-states [data-component=prose-list] .a-model-item[data-prismata-state]:not([data-part*=Tint])::after { display: none; }
+.a-states [data-component=prose-list] .a-model-item[data-prismata-state]:not([data-part*=Tint]) { background: none; box-shadow: none; }

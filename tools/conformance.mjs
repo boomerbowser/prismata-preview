@@ -157,6 +157,7 @@ const setTheme = (palette, mode, extra = {}) => page.evaluate(([palette, mode, e
   const state = globalThis.Prismata.normalize({ palette, mode, ...extra });
   for (const [k, v] of Object.entries(globalThis.Prismata.resolve(state, mode))) root.style.setProperty(k, v);
   root.dataset.prismataMode = mode; root.dataset.prismataOverlay = state.overlay || 'glimmer';
+  root.dataset.effects = state.reduced ? 'opaque' : 'full';
   return globalThis.Prismata.resolve(state, mode);
 }, [palette, mode, extra]);
 
@@ -248,6 +249,70 @@ if (!only || only === 'depth') {
   save('depth', { sizes: [...sizes].sort(), rows });
   summary.sections.depth = { readings: n, signsAgree: signs, withinTolerance: within, tolerance: DEPTH };
   console.log(`depth: ${n} readings; signs agree in ${signs}; within ±${DEPTH.light} light / ±${DEPTH.dark} dark L* in ${within}`);
+}
+
+/* ---- motion ---------------------------------------------------------------------------------- */
+if (!only || only === 'motion') {
+  const ref = JSON.parse(readFileSync(join(BASELINE, 'handoff/reference/loading-motion.json'), 'utf8'));
+  /* The four small timing tokens run twice as long since R-42 with R-45 (changes-from-3.2.2.json);
+     the reference file still gives 3.2.2's. The loop (flow) keeps its length. */
+  const changes = JSON.parse(readFileSync(join(BASELINE, 'record/changes-from-3.2.2.json'), 'utf8'));
+  const doubled = (k) => (Array.isArray(changes) ? changes : changes.changes || []).some((c) => c.path === `motion.${k}` && /R-42/.test(c.ruling));
+  const want = Object.fromEntries(['press', 'state', 'spatial', 'exit', 'flow'].map((k) => [k, ref.tokens[k] * (doubled(k) ? 2 : 1)]));
+  const rows = [];
+  for (const reduced of [false, true]) {
+    const p = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 800, height: 400 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    await p.goto(`${ORIGIN}/${PAGE}`);
+    rows.push({ reduced, ...(await p.evaluate(async () => {
+      const r = globalThis.Prismata.resolve(globalThis.Prismata.normalize({ palette: 'prism' }), 'light');
+      for (const [k, v] of Object.entries(r)) document.documentElement.style.setProperty(k, v);
+      document.getElementById('stage').innerHTML = '<div class="pr-plastic" style="padding:40px"><button class="pr-button" type="button" aria-busy="true"><span class="pr-loading-ring"></span><span class="pr-button-face">Saving</span></button>'
+        + '<div class="pr-skeleton" style="width:300px;margin-top:24px;display:grid;gap:12px"><span class="pr-skeleton-item" style="height:16px"></span><span class="pr-skeleton-item" style="height:16px"></span></div></div>';
+      await new Promise((f) => setTimeout(f, 400));
+      const anims = document.getAnimations().filter((a) => a.playState === 'running').map((a) => { const t = a.effect.getTiming(), el = a.effect.target;
+        return { name: a.animationName || a.constructor.name, on: `${el.className}${a.effect.pseudoElement || ''}`, duration: t.duration, easing: t.easing, iterations: t.iterations }; });
+      const ring = anims.filter((a) => /pr-loading-ring/.test(a.on));
+      const glint = anims.filter((a) => /pr-skeleton/.test(a.on));
+      return { tokens: { press: r['--pr-press'], state: r['--pr-state'], spatial: r['--pr-spatial'], exit: r['--pr-exit'], flow: r['--pr-flow'] }, ring, glint };
+    })) });
+    await p.close();
+  }
+  const [full, still] = rows;
+  const ms = (v) => parseFloat(v);
+  const checks = [
+    ['the motion tokens are the record\'s, as ruled (R-42, R-45)', Object.keys(want).every((k) => Math.abs(ms(full.tokens[k]) - want[k]) <= 0.01), `${JSON.stringify(full.tokens)} against ${JSON.stringify(want)}`],
+    ['the ring turns once every flow (1200ms), linear, without end', full.ring.length > 0 && full.ring.every((a) => Math.abs(a.duration - ref.tokens.flow) <= 0.01 && a.easing === 'linear' && a.iterations === Infinity), JSON.stringify(full.ring)],
+    ['one glint crosses the skeleton group, not one per shape', full.glint.length === 1, JSON.stringify(full.glint)],
+    ['reduced motion: the ring holds still (R-12)', still.ring.length === 0, JSON.stringify(still.ring)],
+    ['reduced motion: no glint', still.glint.length === 0, JSON.stringify(still.glint)],
+  ].map(([what, ok, got]) => ({ what, ok, got }));
+  save('motion', checks);
+  summary.sections.motion = { checks: checks.length, pass: checks.filter((c) => c.ok).length };
+  console.log(`motion: ${checks.filter((c) => c.ok).length} of ${checks.length}`); for (const c of checks.filter((x) => !x.ok)) console.log(`  ✗ ${c.what}: ${c.got.slice(0, 200)}`);
+}
+
+/* ---- overlays -------------------------------------------------------------------------------- */
+if (!only || only === 'overlays') {
+  const rows = [];
+  for (const reduced of [false, true]) for (const mode of MODES) {
+    await setTheme('prism', mode, { reduced });
+    rows.push(...(await page.evaluate(([reduced, mode]) => ['glimmer', 'reverie', 'oasis', 'aura', 'sky'].map((name) => {
+      // the overlay paints on its ::before; each is held to the token core publishes for it
+      document.getElementById('stage').innerHTML = `<div data-prismata-overlay="${name}" style="position:relative;width:300px;height:200px"><div class="pr-overlay" style="position:absolute;inset:0"></div></div>`
+        + `<div id="probe" style="width:10px;height:10px;background:var(--pr-overlay-${name}${reduced ? '-accessible' : ''})"></div>`;
+      const cs = getComputedStyle(document.querySelector('.pr-overlay'), '::before'), probe = getComputedStyle(document.getElementById('probe'));
+      const paint = (c) => `${c.backgroundImage} | ${c.backgroundColor}`;
+      return { name, mode, reduced, paint: paint(cs), token: paint(probe), blur: cs.backdropFilter };
+    }), [reduced, mode])));
+  }
+  // R-60: without blur or with reduced transparency each overlay is its accessible form, and nothing blurs
+  // Sky is built from the atmosphere, so no single token holds it: it is held to painting something.
+  // Reverie is Frost: its token is the fill, under Frost's grain. Reduced, nothing blurs.
+  const EMPTY = 'none | rgba(0, 0, 0, 0)';
+  const checks = rows.map((r) => ({ ...r, ok: (r.token === EMPTY ? r.paint !== EMPTY : r.paint === r.token || (r.token.startsWith('none | ') && r.paint.endsWith(r.token.slice(7)))) && (!r.reduced || !/blur/.test(r.blur)) }));
+  save('overlays', checks);
+  summary.sections.overlays = { checks: checks.length, pass: checks.filter((c) => c.ok).length };
+  console.log(`overlays: ${checks.filter((c) => c.ok).length} of ${checks.length} paint their token (the accessible form, unblurred, when reduced)`); for (const c of checks.filter((x) => !x.ok)) console.log(`  ✗ ${c.name} ${c.mode} reduced=${c.reduced}: ${c.paint.slice(0, 80)} against ${c.token.slice(0, 80)}, blur ${c.blur}`);
 }
 
 save('summary', summary);

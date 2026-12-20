@@ -1,0 +1,228 @@
+/* Web conformance against the Sketch baseline (Stage 7, B-7).
+ *
+ * Renders core 4.0's own classes in Chromium (Metal, 2x) in every palette and mode, and measures
+ * them against the baseline's record and boards. Nothing here draws Prismata: the page carries
+ * only core's stylesheet, theme and resolver, so what is measured is what a product gets.
+ *
+ *   node tools/conformance.mjs [--out <dir>]          (needs the built site on 4321)
+ *
+ * Sections (each writes <out>/<section>.json; the summary is <out>/summary.json):
+ *   values   For every palette and mode, the button's state values core resolves
+ *            (shadow lists, offsets, the sheen's opacity, the convex fill, the bulge, the pad
+ *            squeeze) against the record's (baseline/handoff/reference/<palette>.css), and the
+ *            box-shadow the browser computes for each state against the same list.
+ *   depth    The all-palettes button board read as baseline/tools/read-depth-palettes.mjs reads
+ *            it (L* top minus bottom on the ring and the pad, as each state's change from
+ *            default), from Chromium's own pixels, against the ruled reading
+ *            (exports/review/depth-reading-palettes.txt, R-51 1a).
+ *   motion   The loading ring and the skeleton's glint sampled at the record's frame times
+ *            (handoff/reference/loading-motion.json, skeleton.json).
+ *   overlays Each overlay's values against the record, and the accessible form (R-60).
+ *
+ * PRISMATA_BASELINE points at core-next's baseline folder (default ../../core-next/baseline), and
+ * PRISMATA_REVIEW at the folder holding depth-reading-palettes.txt (default core's
+ * baseline/exports/review). The baseline's files are read, never written (R-64).
+ */
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ORIGIN = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
+const BASELINE = process.env.PRISMATA_BASELINE || resolve(HERE, '../../../core-next/baseline');
+const REVIEW = process.env.PRISMATA_REVIEW || resolve(HERE, '../../../core/baseline/exports/review');
+const outAt = process.argv.indexOf('--out');
+const OUT = outAt > 0 ? resolve(process.argv[outAt + 1]) : resolve(HERE, '../validation/conformance');
+const only = process.argv.filter((a) => /^--only=/.test(a)).map((a) => a.slice(7))[0];
+mkdirSync(OUT, { recursive: true });
+
+const PALETTES = ['prism', 'fuchsia', 'ember', 'ion', 'harbor', 'cobalt', 'graphite', 'fog'];
+const MODES = ['light', 'dark'];
+const TOL = { px: 0.01, alpha: 1 / 255, channel: 1 }; // P-51 A, 1: exact values (0.01px, 1/255)
+const DEPTH = { light: 1.0, dark: 1.5 }; // P-51 A, 3: |ΔL*| against the ruled reading
+
+/* ---- parsing CSS values into numbers ------------------------------------------------------- */
+const splitTop = (s) => { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; } if (cur.trim()) out.push(cur.trim()); return out; };
+function colour(t) {
+  let m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(t);
+  if (m) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).concat(m[2] ? parseInt(m[2], 16) / 255 : 1);
+  m = /^rgba?\(([^)]*)\)$/.exec(t); if (!m) return null;
+  const parts = m[1].replace('/', ' ').split(/[\s,]+/).filter(Boolean).map(Number);
+  return [parts[0], parts[1], parts[2], parts.length > 3 ? parts[3] : 1];
+}
+/* A shadow list as layers {inset, x, y, blur, spread, c}. Layers with no alpha draw nothing:
+   core keeps them so every state has the same number of layers to animate between. */
+function shadows(s, keepClear = false) {
+  if (!s || s === 'none') return [];
+  return splitTop(s.replace(/\/\*[\s\S]*?\*\//g, '')).map((l) => {
+    const c = /(rgba?\([^)]*\)|#[0-9a-f]{6,8})/i.exec(l); const col = c ? colour(c[1]) : [0, 0, 0, 1];
+    const nums = l.replace(c ? c[1] : '', '').replace('inset', '').trim().split(/\s+/).filter(Boolean).map(parseFloat);
+    return { inset: /\binset\b/.test(l), x: nums[0] || 0, y: nums[1] || 0, blur: nums[2] || 0, spread: nums[3] || 0, c: col };
+  }).filter((l) => keepClear || l.c[3] > 0);
+}
+const sameLayer = (a, b) => a.inset === b.inset && ['x', 'y', 'blur', 'spread'].every((k) => Math.abs(a[k] - b[k]) <= TOL.px)
+  && a.c.slice(0, 3).every((v, i) => Math.abs(v - b.c[i]) <= TOL.channel) && Math.abs(a.c[3] - b.c[3]) <= TOL.alpha + 1e-9;
+const layerText = (l) => `${l.inset ? 'inset ' : ''}${l.x} ${l.y} ${l.blur} ${l.spread} rgba(${l.c.map((v, i) => i < 3 ? Math.round(v) : +v.toFixed(3)).join(',')})`;
+/* Compare two shadow lists: the same layers (as a set), and whether they paint in the same order.
+   An outer shadow paints only outside the border box and an inset one only inside it, so order
+   matters within each kind and not between them. */
+function compareShadows(got, want) {
+  const g = shadows(got), w = shadows(want), left = [...g], missing = [];
+  for (const l of w) { const i = left.findIndex((x) => sameLayer(x, l)); if (i < 0) missing.push(layerText(l)); else left.splice(i, 1); }
+  const sameSet = !missing.length && !left.length;
+  const kind = (list, inset) => list.filter((l) => l.inset === inset);
+  const order = sameSet && [true, false].every((k) => kind(g, k).every((l, i) => sameLayer(l, kind(w, k)[i])));
+  return { sameSet, order, missing, extra: left.map(layerText), layers: [g.length, w.length] };
+}
+/* Any other value: its colours and numbers in order. */
+function tokens(s) {
+  const t = []; const re = /(rgba?\([^)]*\)|#[0-9a-f]{6,8})|(-?\d*\.?\d+)(px|%|deg)?/gi; let m;
+  const clean = String(s).replace(/\/\*[\s\S]*?\*\//g, '');
+  while ((m = re.exec(clean))) t.push(m[1] ? { c: colour(m[1]) } : { n: parseFloat(m[2]), u: m[3] || '' });
+  return t;
+}
+function compareTokens(got, want) {
+  const g = tokens(got), w = tokens(want);
+  if (g.length !== w.length) return { same: false, why: `${g.length} parts against ${w.length}` };
+  for (let i = 0; i < g.length; i++) {
+    if (g[i].c && w[i].c) { if (!(g[i].c.slice(0, 3).every((v, k) => Math.abs(v - w[i].c[k]) <= TOL.channel) && Math.abs(g[i].c[3] - w[i].c[3]) <= TOL.alpha + 1e-9)) return { same: false, why: `colour ${i}` }; }
+    else if (g[i].n != null && w[i].n != null) { if (Math.abs(g[i].n - w[i].n) > TOL.px) return { same: false, why: `number ${i}: ${g[i].n} against ${w[i].n}` }; }
+    else return { same: false, why: `part ${i} differs in kind` };
+  }
+  return { same: true };
+}
+
+/* The record's button values, per palette and mode, as baseline/tools/export-css-reference.mjs
+   writes them. */
+/* The reference file leaves out R-44 (dark Graphite and Fog: the shell's and the face's light and
+   shade at 1.6 times their strength on hover and pressed). build.js draws it (boostLayers), so it
+   is applied here from the same record entry. */
+const SEED = JSON.parse(readFileSync(join(BASELINE, 'record/seed.json'), 'utf8'));
+const R44 = SEED.darkProposals?.ruled?.q9;
+const boosted = (list, k) => splitTop(list.replace(/\/\*[\s\S]*?\*\//g, '')).map((l) => l.replace(/\/\s*([\d.]+)\s*\)/, (_, a) => `/ ${Math.min(1, +(a * k).toFixed(4))})`)).join(', ');
+function reference(palette) {
+  const css = readFileSync(join(BASELINE, 'handoff/reference', `${palette}.css`), 'utf8');
+  const out = {};
+  for (const mode of MODES) {
+    const block = new RegExp(`data-prismata-mode="${mode}"\\]\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css)[1];
+    out[mode] = {}; for (const m of block.matchAll(/(--pr-button-[a-z-]+):\s*([\s\S]*?);/g)) out[mode][m[1]] = m[2].trim();
+    if (mode === 'dark' && R44 && R44.palettes.includes(palette))
+      for (const name of ['--pr-button-hover-shadow', '--pr-button-hover-face-shadow', '--pr-button-pressed-shadow']) out[mode][name] = boosted(out[mode][name], R44.boost);
+  }
+  return out;
+}
+
+/* ---- the page: core and nothing else -------------------------------------------------------- */
+const PAGE = '.conformance.html';
+writeFileSync(join(HERE, '../dist', PAGE), `<!doctype html><html lang="en" data-prismata-mode="light"><head><meta charset="utf-8">
+<link rel="stylesheet" href="vendor/@prismata/core/assets/prismata-theme.css"><link rel="stylesheet" href="vendor/@prismata/core/assets/prismata.css">
+<script src="vendor/@prismata/core/assets/tokens.js"></script><script src="vendor/@prismata/core/assets/prismata.js"></script>
+<style>html,body{margin:0;background:#888}.panel{position:relative;width:1020px;height:580px;overflow:hidden}.disc{position:absolute;border-radius:50%}.panel>.pr-button{position:absolute}</style>
+</head><body><div id="stage"></div></body></html>`);
+
+const browser = await chromium.launch({ args: ['--use-angle=metal'] });
+const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1100, height: 660 } });
+await page.goto(`${ORIGIN}/${PAGE}`);
+await page.evaluate(() => document.fonts.ready);
+const setTheme = (palette, mode, extra = {}) => page.evaluate(([palette, mode, extra]) => {
+  const root = document.documentElement; root.removeAttribute('style');
+  const state = globalThis.Prismata.normalize({ palette, mode, ...extra });
+  for (const [k, v] of Object.entries(globalThis.Prismata.resolve(state, mode))) root.style.setProperty(k, v);
+  root.dataset.prismataMode = mode; root.dataset.prismataOverlay = state.overlay || 'glimmer';
+  return globalThis.Prismata.resolve(state, mode);
+}, [palette, mode, extra]);
+
+/* The all-palettes board's panel (Button / All palettes, document 04): 1020 x 580 of Plastic with
+   two discs behind the buttons, five variants in rows, default / hover / pressed in columns. */
+const VARIANTS = [['neutral', '', 'Continue', 100], ['primary', 'primary', 'Save changes', 196], ['secondary', 'secondary', 'Share', 292], ['quiet', 'quiet', 'Cancel', 388], ['danger', 'danger', 'Delete', 484]];
+const STATES = [['default', null, 140], ['hover', 'convex', 360], ['pressed', 'dipped', 580]];
+const drawPanel = () => page.evaluate(([VARIANTS, STATES]) => {
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `<div class="panel pr-plastic"><span class="disc" style="left:220px;top:120px;width:160px;height:160px;background:var(--pr-decorative)"></span><span class="disc" style="left:690px;top:350px;width:140px;height:140px;background:var(--pr-companion)"></span>${
+    VARIANTS.map(([v, cls, label, y]) => STATES.map(([s, st, x]) => `<button type="button" class="pr-button ${cls}" data-v="${v}" data-s="${s}" ${st ? `data-prismata-state="${st}"` : ''} style="left:${x}px;top:${y}px"><span class="pr-button-face">${label}</span></button>`).join('')).join('')}</div>`;
+}, [VARIANTS, STATES]);
+
+const summary = { when: new Date().toISOString(), chromium: browser.version(), sections: {} };
+const save = (name, data) => writeFileSync(join(OUT, `${name}.json`), JSON.stringify(data, null, 1));
+
+/* ---- values ---------------------------------------------------------------------------------- */
+if (!only || only === 'values') {
+  const rows = []; let n = 0, same = 0, setOnly = 0;
+  for (const palette of PALETTES) {
+    const ref = reference(palette);
+    for (const mode of MODES) {
+      const resolved = await setTheme(palette, mode);
+      await drawPanel(); await page.waitForTimeout(400);
+      const computed = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pr-button[data-v="neutral"]')].map((b) => [b.dataset.s, getComputedStyle(b).boxShadow])));
+      for (const [name, want] of Object.entries(ref[mode])) {
+        const got = resolved[name]; n++;
+        const r = /shadow$/.test(name) ? compareShadows(got, want) : compareTokens(got, want);
+        const ok = r.same ?? (r.sameSet && r.order); if (ok) same++; else if (r.sameSet) setOnly++;
+        rows.push({ palette, mode, name, ok, ...r, got, want });
+      }
+      for (const [state] of STATES) {
+        const name = `--pr-button-${state}-shadow`; n++;
+        const r = compareShadows(computed[state], ref[mode][name]); const ok = r.sameSet && r.order; if (ok) same++; else if (r.sameSet) setOnly++;
+        rows.push({ palette, mode, name: `computed box-shadow, ${state}`, ok, ...r, got: computed[state], want: ref[mode][name] });
+      }
+    }
+  }
+  save('values', rows);
+  summary.sections.values = { checked: n, exact: same, sameLayersOtherOrder: setOnly, differ: n - same - setOnly };
+  console.log(`values: ${same} of ${n} exact; ${setOnly} have the same layers in another order; ${n - same - setOnly} differ`);
+}
+
+/* ---- depth ----------------------------------------------------------------------------------- */
+async function readButtons(png, boxes) {
+  return page.evaluate(async ([b64, boxes]) => {
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = (d, i) => 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+    const Ls = (Y) => (Y > 216 / 24389 ? 116 * Math.cbrt(Y) - 16 : (24389 / 27) * Y);
+    const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+    const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, img.width, img.height).data, W = img.width, SC = 2;
+    const band = (x0, x1, y0, y1) => { let s = 0, n = 0; for (let y = Math.round(y0 * SC); y < Math.round(y1 * SC); y++) for (let xx = Math.round(x0 * SC); xx < Math.round(x1 * SC); xx++) { s += lum(d, (y * W + xx) * 4); n++; } return s / n; };
+    return boxes.map(({ X, Y, w, h, v, s }) => { const r = h / 2; return { v, s,
+      ring: Ls(band(X + r, X + w - r, Y + 1.5, Y + 6)) - Ls(band(X + r, X + w - r, Y + h - 6, Y + h - 1.5)),
+      pad: Ls(band(X + r, X + w - r, Y + 9, Y + 12.5)) - Ls(band(X + r, X + w - r, Y + h - 12.5, Y + h - 9)) }; });
+  }, [png.toString('base64'), boxes]);
+}
+function ruledReading() {
+  const txt = readFileSync(join(REVIEW, 'depth-reading-palettes.txt'), 'utf8'); const out = {};
+  for (const m of txt.matchAll(/^(✗ |  )(\w+) (\w+)\s+(hover|pressed)\s+(ring|pad)\s+light ([+-][\d.]+)\s+dark ([+-][\d.]+) L\*/gm))
+    out[`${m[2].toLowerCase()} ${m[3]} ${m[4]} ${m[5]}`] = { light: +m[6], dark: +m[7], ruledAsDrawn: m[1] === '✗ ' };
+  return out;
+}
+if (!only || only === 'depth') {
+  const ruled = ruledReading(), got = {}, sizes = new Set();
+  for (const palette of PALETTES) for (const mode of MODES) {
+    await setTheme(palette, mode); await drawPanel(); await page.waitForTimeout(600);
+    const panel = page.locator('.panel');
+    const boxes = await page.evaluate(() => { const p = document.querySelector('.panel').getBoundingClientRect();
+      return [...document.querySelectorAll('.panel>.pr-button')].map((b) => { const r = b.getBoundingClientRect(); return { X: r.left - p.left, Y: r.top - p.top, w: r.width, h: r.height, v: b.dataset.v, s: b.dataset.s }; }); });
+    boxes.forEach((b) => sizes.add(`${b.v} ${b.w}x${b.h}`));
+    const png = await panel.screenshot({ animations: 'disabled' });
+    if (palette === 'prism') writeFileSync(join(OUT, `depth-panel-prism-${mode}.png`), png);
+    for (const r of await readButtons(png, boxes)) (got[`${palette} ${r.v}`] ||= {})[`${mode} ${r.s}`] = r;
+  }
+  const rows = []; let n = 0, signs = 0, within = 0;
+  for (const [key, S] of Object.entries(got)) for (const st of ['hover', 'pressed']) for (const part of ['ring', 'pad']) {
+    const want = ruled[`${key} ${st} ${part}`]; if (!want) continue; n++;
+    const d = (m) => S[`${m} ${st}`][part] - S[`${m} default`][part];
+    const web = { light: +d('light').toFixed(1), dark: +d('dark').toFixed(1) };
+    // a reading under the noise floor has no sign to agree with (04-verification §4)
+    const signOk = MODES.every((m) => Math.abs(want[m]) < DEPTH[m] || Math.sign(web[m]) === Math.sign(want[m]));
+    const delta = { light: +(web.light - want.light).toFixed(1), dark: +(web.dark - want.dark).toFixed(1) };
+    const inTol = MODES.every((m) => Math.abs(delta[m]) <= DEPTH[m]);
+    if (signOk) signs++; if (signOk && inTol) within++;
+    rows.push({ key: `${key} ${st} ${part}`, web, baseline: { light: want.light, dark: want.dark }, delta, signOk, inTol, ruledAsDrawn: want.ruledAsDrawn });
+  }
+  save('depth', { sizes: [...sizes].sort(), rows });
+  summary.sections.depth = { readings: n, signsAgree: signs, withinTolerance: within, tolerance: DEPTH };
+  console.log(`depth: ${n} readings; signs agree in ${signs}; within ±${DEPTH.light} light / ±${DEPTH.dark} dark L* in ${within}`);
+}
+
+save('summary', summary);
+await browser.close();

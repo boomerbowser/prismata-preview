@@ -29,3 +29,6 @@ validation/alignment/
 # The built site, and the server bundle the build renders it with.
 dist/
 .ssr/
+
+# Web conformance runs (tools/conformance.mjs); the B-7 report in core quotes them.
+validation/conformance/

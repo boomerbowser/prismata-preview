@@ -1263,7 +1263,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 /* card: 320 wide; its Haze 16pt inside the frame; the words 24pt into the Haze, 16pt down */
 .a-states [data-component=card] > :is([data-part=Panel], [data-part=Frame]) { position: relative; inline-size: 320px; padding: 16px; isolation: isolate; }
 .a-states [data-component=card] [data-part="Reading fill"] { padding: 16px 24px; display: flex; flex-direction: column; align-items: flex-start; }
-.a-states [data-component=card] > [data-part=Frame] { padding: 32px 40px 16px; display: flex; flex-direction: column; align-items: flex-start; }
+.a-states [data-component=card] > [data-part=Frame] { padding: 32px 40px; display: flex; flex-direction: column; align-items: flex-start; }
 .a-states [data-component=card] > [data-part=Frame] > :is(.a-model-fill, [data-part=Tint]) { position: absolute; inset: 16px; z-index: -1; border-radius: 18px; }
 .a-states [data-component=card] > [data-part=Frame] > [data-part=Tint] { background: color-mix(in srgb, var(--pr-primary-soft) 85%, transparent); box-shadow: none; }
 .a-states [data-component=card] > [data-part=Frame] > [data-part=Tint]::before { display: none; }

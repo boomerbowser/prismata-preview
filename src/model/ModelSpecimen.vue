@@ -180,7 +180,10 @@ export default {
         const onNow = has('Check') || has('Dot') || has('Tint') || has('Dash') || (rule.attrs.role === 'switch' && st === 'on');
         if (onNow) attrs.checked = '';
         if (has('Dash')) { attrs['aria-checked'] = 'mixed'; attrs.indeterminate = true; }
-        if ((HELD[family] === 'focus' || HELD[family] === 'convex') && familyAt(p)) attrs['data-prismata-state'] = HELD[family];
+        // focus rings the part the state names, not a control inside it (the board rings the
+        // option, never its radio); convex reaches the control inside the named part
+        if (HELD[family] === 'convex' && familyAt(p)) attrs['data-prismata-state'] = 'convex';
+        if (HELD[family] === 'focus' && (familyAt(p) && (!Object.keys(changes).some((k) => changes[k].family) || names.some((n) => (changes[n] || {}).family)))) attrs['data-prismata-state'] = 'focus';
       } else if (rule.attrs.type === 'range') {
         const v = p.name === 'End' ? (st === 'collapsed' ? 50 : 75) : C.id === 'range-slider' ? (st === 'collapsed' ? 50 : 30) : C.id === 'color-slider' ? 60 : 60;
         attrs.value = v; attrs.min = 0; attrs.max = 100;
@@ -270,6 +273,10 @@ export default {
             const under = (st === 'hover' || st === 'pressed') && k === 3 ? (st === 'hover' ? 'convex' : 'dipped') : undefined;
             return h('span', Object.assign({}, base, { class: 'a-model-star', 'data-on': half ? 'half' : String(k < n), 'data-under': under, 'data-prismata-state': under }), half ? [glyph('star'), h('span', { class: 'a-model-star-half' }, [glyph('star')])] : [glyph('star')]);
           }
+          // A held ring is core's loading ring, not a drawing of one: the arc part holds a
+          // .pr-loading-ring and is busy, so core's [aria-busy=true] > .pr-loading-ring shows and
+          // turns it with its own comet and track. The track part stays as the ring's footprint.
+          if (p.name === 'Progress arc') return h('span', Object.assign({ class: 'a-model-mark a-model-progress-arc', 'aria-hidden': 'true', 'aria-busy': 'true' }, base), [h('span', { class: 'pr-loading-ring' })]);
           return h('span', Object.assign({ class: p.name === 'Arrow' ? 'pr-overlay-arrow a-model-arrow' : `a-model-mark a-model-${p.name.toLowerCase().replace(/\s+/g, '-')}`, 'aria-hidden': 'true' }, base));
         case 'segment': {
           const hold = (p.parts || []).some((q) => anchors.has(q) && anchors.get(q).rule.hold) ? (p.parts.find((q) => anchors.has(q)) && anchors.get(p.parts.find((q) => anchors.has(q))).rule.hold) : null;
@@ -301,12 +308,12 @@ export default {
           }
           // the overflow list's trigger while its menu is open: core's quiet button, dipped
           if (p.name === 'Open trigger') return h('button', Object.assign({}, base, { type: 'button', class: 'pr-button quiet', tabindex: '-1', inert: '', 'aria-expanded': 'true', 'data-prismata-state': 'dipped' }), [h('span', { class: 'pr-button-face' }, kidsOf(p).filter(Boolean))]);
-          const whole = heldFor(p.name, false) || HELD[family] || undefined, sig = (changes.Well || {}).signal;
+          const whole = heldFor(p.name, false) || (familyAt(p) ? HELD[family] : undefined) || undefined, sig = (changes.Well || {}).signal;
           const kind = C.id === 'chip' ? 'pr-resin-haze a-model-chip' : ['angle-slider', 'knob'].includes(C.id) ? 'pr-field-shell a-model-dial' : 'pr-field-shell block';
           // The well spans the shell, as the baseline draws it: a glyph before the value and the
           // parts after it (a stepper, a chevron, the eye) sit over the native control's ends.
           let kids = kidsOf(p).filter(Boolean);
-          const at = kids.findIndex((v) => /(^| )(Well|Flat well)( |$)/.test(String((v.props || {})['data-part'] || '')) && (v.type !== 'div' || /pr-editor/.test(String(v.props.class || ''))));
+          const at = kids.findIndex((v) => /(^| )(Well|Flat well|Postcode well)( |$)/.test(String((v.props || {})['data-part'] || '')) && (v.type !== 'div' || /pr-editor/.test(String(v.props.class || ''))));
           if (at >= 0) {
             const leads = ['Search', 'Swatch'], after = kids.slice(at + 1), trail = after.filter((v) => !leads.includes(v.props['data-part']));
             // held: core's loading ring where the leading glyph stands (the baseline's held field)

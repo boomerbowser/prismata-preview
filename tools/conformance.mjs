@@ -12,7 +12,8 @@
  *            squeeze) against the record's (baseline/handoff/reference/<palette>.css, with R-44's
  *            dark boost, which that file leaves out), and the box-shadow the browser computes for
  *            each state against the same list. Shadow lists are compared as the boards paint
- *            them: in Sketch's order, and from the shell's outer edge (see asDrawn).
+ *            them: in Sketch's order, from the shell's outer edge, and with Sketch's inner blur
+ *            (see asDrawn); gradients are sampled as Sketch mixes them (see compareGradient).
  *   depth    The all-palettes button board read as baseline/tools/read-depth-palettes.mjs reads
  *            it (L* top minus bottom on the ring and the pad, as each state's change from
  *            default), from Chromium's own pixels, against the ruled reading
@@ -120,8 +121,24 @@ function reference(palette) {
    and CSS first-on-top, so the order reverses. The shell's rim is a 1px border in CSS (Sketch
    strokes it inside the shape), which starts inset shadows 1px in; a -1px spread puts them back
    at the outer edge. The face has no border. */
+const SIGMA_PER_BLUR = 0.435; // build.js: Sketch draws a blur radius R as sigma 0.435R, CSS as R/2
 const asDrawn = (list, rimmed) => splitTop(list.replace(/\/\*[\s\S]*?\*\//g, '')).reverse()
-  .map((l) => (rimmed && /^inset\b/.test(l) ? l.replace(/^(inset\s+\S+\s+\S+\s+\S+)/, '$1 -1px') : l)).join(', ');
+  .map((l) => (/^inset\b/.test(l) ? l.replace(/^(inset\s+\S+\s+\S+\s+)([\d.]+)px/, (m, head, b) => `${head}${+(b * 2 * SIGMA_PER_BLUR).toFixed(4)}px${rimmed ? ' -1px' : ''}`) : l)).join(', ');
+/* A gradient as each renderer draws it, sampled down its length: Sketch mixes colour and alpha
+   apart (straight), CSS mixes them premultiplied. Compared premultiplied, within 1/255. */
+function gradientStops(css) { const body = /gradient\(([\s\S]*)\)$/.exec(css.trim())[1]; return splitTop(body).slice(1).map((p) => { const c = /(rgba?\([^)]*\)|#[0-9a-f]{6,8})/i.exec(p); return { c: colour(c[1]), at: parseFloat(p.replace(c[1], '')) / 100 }; }); }
+function sample(stops, t, straight) {
+  let i = stops.findIndex((s) => s.at >= t); if (i <= 0) i = Math.max(1, i < 0 ? stops.length - 1 : 1);
+  const A = stops[i - 1], B = stops[i], u = B.at === A.at ? 0 : Math.min(1, Math.max(0, (t - A.at) / (B.at - A.at)));
+  const a = A.c[3] + (B.c[3] - A.c[3]) * u;
+  const pre = straight ? A.c.slice(0, 3).map((v, k) => (v + (B.c[k] - v) * u) * a) : A.c.slice(0, 3).map((v, k) => v * A.c[3] + (B.c[k] * B.c[3] - v * A.c[3]) * u);
+  return [...pre, a];
+}
+function compareGradient(got, want) {
+  const g = gradientStops(got), w = gradientStops(want); let worst = 0, alpha = 0;
+  for (let k = 0; k <= 200; k++) { const t = k / 200, x = sample(g, t, false), y = sample(w, t, true); worst = Math.max(worst, ...[0, 1, 2].map((j) => Math.abs(x[j] - y[j]))); alpha = Math.max(alpha, Math.abs(x[3] - y[3])); }
+  return { same: worst <= TOL.channel && alpha <= TOL.alpha + 1e-9, why: `premultiplied channel off by ${worst.toFixed(2)}, alpha by ${alpha.toFixed(4)}` };
+}
 
 /* ---- the page: core and nothing else -------------------------------------------------------- */
 const PAGE = '.conformance.html';
@@ -167,7 +184,7 @@ if (!only || only === 'values') {
       const computed = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pr-button[data-v="neutral"]')].map((b) => [b.dataset.s, getComputedStyle(b).boxShadow])));
       for (const [name, want] of Object.entries(ref[mode])) {
         const got = resolved[name]; n++;
-        const r = /shadow$/.test(name) ? compareShadows(got, want) : compareTokens(got, want);
+        const r = /shadow$/.test(name) ? compareShadows(got, want) : /gradient\(/.test(want) ? compareGradient(got, want) : compareTokens(got, want);
         const ok = r.same ?? (r.sameSet && r.order); if (ok) same++; else if (r.sameSet) setOnly++;
         rows.push({ palette, mode, name, ok, ...r, got, want });
       }

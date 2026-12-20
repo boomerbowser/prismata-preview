@@ -291,7 +291,11 @@ export default {
           // a segment of a plane is one of core's buttons in its .pr-group
           // the dock's destinations are core's dock buttons: plain, pressed when selected
           if (C.id === 'dock' || ((parent.get(p) || {}).parts || []).some((q) => q.drawnAs === 'Stone')) return h('button', Object.assign({ type: 'button', tabindex: '-1', inert: '', 'aria-pressed': String(base['data-prismata-state'] === 'selected') }, base), inner);
-          if ((parentOf(p) === undefined || parentOf(p) === 'Plane') && C.parts[0] && C.parts[0].name === 'Plane') return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base), [h('span', { class: 'pr-button-face' }, inner)]);
+          if ((parentOf(p) === undefined || parentOf(p) === 'Plane') && C.parts[0] && C.parts[0].name === 'Plane') {
+            // the model gives a drawn segment's width (Button group: three 68pt cells, the label centred)
+            const w = (p.layout || {}).width;
+            return h('button', Object.assign({ type: 'button', class: 'pr-button a-model-segment', tabindex: '-1', inert: '', role: 'radio', 'aria-checked': String(base['data-prismata-state'] === 'selected') }, base, w ? { style: Object.assign({}, base.style, { inlineSize: `${w}px`, minInlineSize: `${w}px`, paddingInline: 0 }) } : {}), [h('span', { class: 'pr-button-face' }, inner)]);
+          }
           return h('button', Object.assign({ type: 'button', class: `pr-bare a-model-item ${cls}`.trim(), tabindex: '-1', inert: '' }, base), inner.length ? inner : content(C.id, p.name, st, k));
         }
         case 'shell': {
@@ -447,7 +451,9 @@ export default {
           if (p.kind === 'segment') {
             const inner = (p.parts || [])[0], held = heldFor(p.name, false);
             const label = inner && inner.kind === 'symbol' ? glyph(content(C.id, p.name, st)) : h('span', { 'data-subpart': 'Label' }, content(C.id, p.name, st));
-            return h('button', { type: 'button', class: 'pr-button' + (inner && inner.kind === 'symbol' ? ' icon-only' : ''), 'data-part': p.name, tabindex: '-1', inert: '', 'data-prismata-state': held || undefined, 'aria-label': inner && inner.kind === 'symbol' ? p.name : undefined }, [h('span', { class: 'pr-button-face' }, [label])]);
+            // a labelled segment takes the width the model gives it (Button group: three 68pt cells; the split button's action, 120)
+            const w = !(inner && inner.kind === 'symbol') && (p.layout || {}).width;
+            return h('button', { type: 'button', class: 'pr-button' + (inner && inner.kind === 'symbol' ? ' icon-only' : ''), 'data-part': p.name, tabindex: '-1', inert: '', style: w ? { inlineSize: `${w}px`, minInlineSize: `${w}px`, paddingInline: 0 } : undefined, 'data-prismata-state': held || undefined, 'aria-label': inner && inner.kind === 'symbol' ? p.name : undefined }, [h('span', { class: 'pr-button-face' }, [label])]);
           }
           return h('span', { class: 'a-model-text', 'data-part': p.name }, content(C.id, p.name, st));
         });

@@ -7,7 +7,7 @@
  * data-subpart), so tools/verify-specimens.mjs can
  * compare the page with the model. */
 import { h } from 'vue';
-import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, NATIVE, DRAWN_AS, METER, shareOf, content, showsPlaceholder } from './web-map.mjs';
+import { ROLE, VARIANT_CLASS, PLANE_CLASS, HELD, GLYPHS, FRAME_CLASS, PLACE, STAND_IN, NATIVE, DRAWN_AS, METER, SHELL_AS, shareOf, content, showsPlaceholder } from './web-map.mjs';
 
 export default {
   name: 'ModelSpecimen',
@@ -140,8 +140,13 @@ export default {
       if (pn && / \d+$/.test(pn)) {
         const col = gp && / \d+$/.test(gp) && /^Column/.test(gp) ? num(gp) * 2 : 0;
         const v = content(C.id, `${gp ? base(gp) + ' ' : ''}${base(pn)}`, st, num(pn) + col) ?? content(C.id, base(pn), st, num(pn) + col);
+        // a numbered holder's words may be a list (a row's cells, by repeat) or named by part (a row's monogram and label)
+        if (Array.isArray(v)) return v[k || 0];
+        if (v && typeof v === 'object') return v[p.name];
         if (v != null) return v;
       }
+      // words held one level further out (a key's cap, a tile's caption band, a node's fill)
+      if (gp) { const g = content(C.id, base(gp), st, num(gp)); if (g && typeof g === 'object' && !Array.isArray(g) && g[p.name] != null) return g[p.name]; }
       if (pn && content(C.id, `${pn} ${p.name}`, st, k) != null) return content(C.id, `${pn} ${p.name}`, st, k);
       return content(C.id, p.name, st, k) ?? content(C.id, pn, st, k);
     }
@@ -226,7 +231,7 @@ export default {
         }
         // a dialog's Haze is core's own reading surface, which keeps the dialog from drawing a second one
         case 'pad': if ((parent.get(p) || {}).surface === 'dialog') return h('div', Object.assign({ class: 'pr-dialog-reading a-model-fill' }, base), kidsOf(p));
-          return h('div', Object.assign({ class: 'pr-haze a-model-fill' + (p.form === 'raised' ? ' raised' : '') }, base), kidsOf(p));
+          return h('div', Object.assign({ class: (p.surface === 'stone' ? 'pr-stone' : p.surface === 'bubble' ? 'pr-bubble own' : 'pr-haze') + ' a-model-fill' + (p.form === 'raised' ? ' raised' : p.form === 'dipped' ? ' dipped' : '') }, base), kidsOf(p));
         case 'label':
           // a held file row: core's ring before the name (build.js fileRow)
           if (p.name === 'Name' && HELD[family] === 'held') return h('span', Object.assign({ class: 'a-model-label a-model-file' }, base), [h('span', { class: 'pr-loading-ring a-model-ring', 'aria-hidden': 'true' }), words(p, k)]);
@@ -262,6 +267,16 @@ export default {
           // a shell with a Stone backing is core's dock (the app shell's, when narrow)
           const stone = (p.parts || []).find((q) => q.drawnAs === 'Stone');
           if (stone) return h('div', Object.assign({}, base, { class: 'pr-dock', 'data-part': [p.name].concat((p.parts || []).filter((q) => q.kind === 'sheen').map((q) => q.name)).join(' + '), role: 'group', 'aria-label': content(C.id, 'name', st) || C.name }), [h('div', { class: 'pr-dock-inner', 'data-part': stone.name }, (p.parts || []).filter((q) => on(q) && q !== stone && q.kind !== 'sheen').flatMap(draw).filter(Boolean))]);
+          // data display's shells (06): a shell with its light is core's button (a badge's host, a
+          // calendar's arrows, a code block's copy); a status shell is core's status; any other
+          // shell outside a field is core's Resin control (a badge, a handle, a marker)
+          if (SHELL_AS.has(C.id) && !(p.surface === 'field')) {
+            const lit = (p.parts || []).filter((q) => q.kind === 'sheen' || (q.kind === 'pad' && q.name === 'Pad'));
+            const rest = (p.parts || []).filter((q) => on(q) && !lit.includes(q)).flatMap(draw).filter(Boolean);
+            const dp = [base['data-part']].concat(lit.map((q) => q.name)).join(' + ');
+            if (lit.some((q) => q.kind === 'sheen')) return h('button', Object.assign({}, base, { type: 'button', class: `pr-button ${(p.parts || []).some((q) => q.kind === 'label') ? '' : 'icon-only'} a-model-shell`.trim(), 'data-part': dp, tabindex: '-1', inert: '', 'aria-label': p.name }), [h('span', { class: 'pr-button-face' }, rest)]);
+            return h('span', Object.assign({}, base, { class: `${p.surface === 'status' ? 'pr-status' : 'pr-control'} a-model-shell`, 'data-part': dp }), rest);
+          }
           // the overflow list's trigger while its menu is open: core's quiet button, dipped
           if (p.name === 'Open trigger') return h('button', Object.assign({}, base, { type: 'button', class: 'pr-button quiet', tabindex: '-1', inert: '', 'aria-expanded': 'true', 'data-prismata-state': 'dipped' }), [h('span', { class: 'pr-button-face' }, kidsOf(p).filter(Boolean))]);
           const whole = heldFor(p.name, false) || HELD[family] || undefined, sig = (changes.Well || {}).signal;

@@ -34,6 +34,7 @@ const DRAWN = {
   feedback: { document: '05 Navigation, overlays and feedback', page: 'Feedback', board: /^Feedback \/ Prism \/ Light$/, cell: 'Comp' },
   navigation: { document: '05 Navigation, overlays and feedback', page: 'Navigation', board: /^Navigation \/ Prism \/ Light$/, cell: 'Comp' },
   overlays: { document: '05 Navigation, overlays and feedback', page: 'Overlay components', board: /^Overlay components \/ Prism \/ Light$/, cell: 'Comp' },
+  'data-display': { document: '06 Data display and typography', page: 'Data display', board: /^Data display \/ Prism \/ Light$/, cell: 'Comp' },
   typography: { document: '06 Data display and typography', page: 'Typography', board: /^Typography \/ Prism \/ Light$/, cell: 'Comp' },
   layout: { document: '07 Layout and utility', page: 'Layout', board: /^Layout \/ Prism \/ Light$/, cell: 'Comp' },
 };

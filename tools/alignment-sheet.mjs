@@ -38,6 +38,8 @@ const DRAWN = {
   typography: { document: '06 Data display and typography', page: 'Typography', board: /^Typography \/ Prism \/ Light$/, cell: 'Comp' },
   charts: { document: '08 Charts', page: 'Charts', board: /^Charts \/ Prism \/ Light$/, cell: 'Comp' },
   commerce: { document: '09 Media and commerce', page: 'Commerce', board: /^Commerce \/ Prism \/ Light$/, cell: 'Comp' },
+  screens: { document: '10 Blocks and screens', page: 'Screens', board: /^Screens \/ Prism \/ Light$/, cell: 'Comp' },
+  blocks: { document: '10 Blocks and screens', page: 'Blocks', board: /^Blocks \/ Prism \/ Light$/, cell: 'Comp' },
   media: { document: '09 Media and commerce', page: 'Media', board: /^Media \/ Prism \/ Light$/, cell: 'Comp' },
   utility: { document: '07 Layout and utility', page: 'Utility', board: /^Utility \/ Prism \/ Light$/, cell: 'Comp' },
   layout: { document: '07 Layout and utility', page: 'Layout', board: /^Layout \/ Prism \/ Light$/, cell: 'Comp' },
@@ -95,7 +97,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, dev
 await page.addInitScript((mode) => localStorage.setItem('prismata-design-system-v1', JSON.stringify({ palette: 'prism', mode })), MODE);
 for (const id of ids) {
   // the skeleton's still form has no band (R-44), and the board draws the band: let it sweep
-  await page.emulateMedia({ reducedMotion: id === 'skeleton' ? 'no-preference' : 'reduce' });
+  const bones = (ps) => (ps || []).some((q) => (q.drawnAs || q.name) === 'Bone' || bones(q.parts));
+  await page.emulateMedia({ reducedMotion: id === 'skeleton' || bones((model.components.find((c) => c.id === id) || {}).parts) ? 'no-preference' : 'reduce' });
   await page.goto(`${ORIGIN}/components/${id}.html`, { waitUntil: 'load' });
   await page.waitForTimeout(400);
   const rows = [];

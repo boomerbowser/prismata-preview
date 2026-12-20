@@ -100,7 +100,7 @@ export const NATIVE = {
 
 /* A frame is the class core draws its surface with. A Haze fill is .pr-haze, raised where the
    model says so. */
-export const FRAME_CLASS = { none: 'a-model-stage', frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin' };
+export const FRAME_CLASS = { none: 'a-model-stage', frost: 'pr-frost', dialog: 'pr-dialog', 'resin-panel': 'pr-resin panel', resin: 'pr-resin', plastic: 'pr-plastic', stone: 'pr-stone' };
 
 /* Where a layered component's parts sit over its scene (layout, the web's own placing). */
 export const PLACE = { dialog: { Frame: 'centre' }, 'command-palette': { Frame: 'centre' }, drawer: { Panel: 'end' }, 'context-menu': { Panel: 'menu' } };
@@ -145,6 +145,22 @@ export const CONTENT = {
   'stock-indicator': { Price: '€38.40', Stock: { 'in-stock': 'In stock', low: 'Only 3 left', 'out-of-stock': 'Out of stock', backorder: 'Ships in 3 weeks' } },
   'product-card': { 'Product name': 'Linen overshirt', Price: { unavailable: 'Sold out', '*': '€38.40' }, name: 'Linen overshirt' },
   'product-gallery': { name: 'Product images' },
+  // screens (10 Blocks and screens, the Screens page)
+  screen: { 'Screen title': 'Reports', 'Content title': 'Quarterly report', 'Content body': 'Revenue grew across every region.', Error: 'Couldn’t load reports', Retry: 'Try again', name: 'Reports' },
+  'page-header': { 'Page title': 'Reports', 'Action 1': 'New', 'Action 2': 'Share', name: 'Reports' },
+  'view-stack': { 'Screen title': { pushing: 'Q4 report', '*': 'Reports' }, Back: 'chevron-left', 'View title': { pushing: 'Q4 report, the pushed view', '*': 'Reports, the view below' }, name: 'Reports' },
+  'master-detail': { Row: [{ 'Row label': 'Inbox' }, { 'Row label': 'Drafts' }, { 'Row label': 'Sent' }], 'Detail title': { 'empty-selection': 'No selection', '*': 'Inbox' }, 'Detail body': { 'empty-selection': 'Pick a mailbox', '*': '12 unread' }, name: 'Mail' },
+  'split-view': { 'Pane title 1': 'Files', 'Pane title 2': 'Q4 report', name: 'Files and report' },
+  'command-bar': { Bold: 'Bold', Italic: 'Italic', Link: 'Link', Overflow: '+1', name: 'Formatting' },
+  'status-bar': { Status: { busy: 'Syncing 3 files', error: 'Sync failed · Retry', '*': 'All changes saved' }, Position: 'Ln 12, Col 4', name: 'Status' },
+  workspace: { 'Sidebar label': 'Layers', 'Inspector label': 'Inspector', 'Document title': { 'focus-mode': 'Launch plan', '*': 'Plan' }, name: 'Workspace' },
+  'focus-mode': { 'Screen title': 'Launch plan', 'Document title': 'Launch plan', 'Focus toggle': 'square', name: 'Focus mode' },
+  'empty-screen': { Title: 'No projects yet', Body: 'Create one to get started.', Action: 'New project', name: 'Projects' },
+  'error-screen': { Title: 'Payment failed', Body: 'Nothing was charged.', Action: 'Try again', name: 'Payment' },
+  'loading-screen': { name: 'Loading' },
+  'offline-screen': { Title: 'Couldn’t load', Body: 'Check your connection.', Action: 'Try again', name: 'Offline' },
+  'not-found-screen': { Title: 'Page not found', Body: 'It may have moved.', Action: 'Go home', name: 'Not found' },
+  'permission-screen': { Title: 'No access', Body: 'Ask an owner for access.', Action: 'Request access', name: 'Permission' },
   'cart-item': { 'Item name': 'Linen overshirt', 'Item detail': { removed: 'Removed · Undo', '*': 'Size M · Qty 2' }, 'Line total': '€76.80', name: 'Linen overshirt' },
   'cart-summary': { Subtotal: 'Subtotal', 'Subtotal value': '€76.80', Delivery: 'Delivery', 'Delivery value': '€4.00', Total: 'Total', 'Total value': '€80.80', Checkout: { updating: 'Updating', '*': 'Checkout' }, 'Empty title': 'Your basket is empty', 'Empty body': 'Saved items wait in your wishlist' },
   'coupon-input': { Label: 'Discount code', Value: { applying: 'SPRING20', applied: 'SPRING20', invalid: 'SPRING20', '*': 'Enter a code' }, Apply: 'Apply', Text: { applied: '20% off applied', '*': 'This code has expired' } },

@@ -34,6 +34,7 @@ const DRAWN = {
   feedback: { document: '05 Navigation, overlays and feedback', page: 'Feedback', board: /^Feedback \/ Prism \/ Light$/, cell: 'Comp' },
   navigation: { document: '05 Navigation, overlays and feedback', page: 'Navigation', board: /^Navigation \/ Prism \/ Light$/, cell: 'Comp' },
   overlays: { document: '05 Navigation, overlays and feedback', page: 'Overlay components', board: /^Overlay components \/ Prism \/ Light$/, cell: 'Comp' },
+  layout: { document: '07 Layout and utility', page: 'Layout', board: /^Layout \/ Prism \/ Light$/, cell: 'Comp' },
 };
 
 const [category, ...only] = process.argv.slice(2);

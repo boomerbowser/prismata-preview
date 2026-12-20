@@ -102,8 +102,25 @@ for (const id of ids) {
   for (const [, st, cell] of want.filter((w) => w[0] === id)) {
     const fig = page.locator(`[data-model-state="${st}"] > :first-child`);
     const web = join(shots, `${id}--${st}.png`);
-    if (await fig.count()) await fig.screenshot({ path: web }); else continue;
+    if (!(await fig.count())) continue;
     const url = boardUrl(cell.board), f = cell.frame, x = f.x - MARGIN, y = f.y - MARGIN, w = f.width + 2 * MARGIN, h = f.height + 2 * MARGIN;
+    // Like for like: the page's atmosphere is laid out as if the page were this cell's board,
+    // so the specimen sits on the same part of the same gradients the board cell sits on (the
+    // builder paints Plastic with the CSS rule, sized to the board). Translucent materials show
+    // what is behind them, so without this the page reads paler wherever its column falls.
+    await fig.scrollIntoViewIfNeeded();
+    const box = await fig.boundingBox();
+    await page.evaluate(({ f, size, box }) => {
+      const pg = document.querySelector('.a-page'), r = pg.getBoundingClientRect();
+      const n = getComputedStyle(pg).backgroundImage.split(/,\s*(?=(?:radial|linear|conic)-gradient)/).length;
+      const at = `${box.x - r.left - f.x}px ${box.y - r.top - f.y}px`;
+      // the board draws each cell straight on Plastic; the page holds its specimens in a Frost
+      // panel, whose 45% white fill would pale the capture, so the panel steps aside for it
+      if (!document.getElementById('a-sheet-plain')) document.head.insertAdjacentHTML('beforeend', '<style id="a-sheet-plain">.a-states.pr-frost::before,.a-states.pr-frost::after{display:none!important}.a-states.pr-frost{background:none!important;box-shadow:none!important;border-color:transparent!important}</style>');
+      Object.assign(pg.style, { backgroundSize: Array(n).fill(`${size.width}px ${size.height}px`).join(', '), backgroundPosition: Array(n).fill(at).join(', '), backgroundRepeat: 'no-repeat', backgroundAttachment: 'scroll' });
+    }, { f, size: cell.size, box });
+    // the same margin round the specimen as round the cell, so a shadow or a focus ring is not cut
+    await page.screenshot({ path: web, clip: { x: box.x - MARGIN, y: box.y - MARGIN, width: box.width + 2 * MARGIN, height: box.height + 2 * MARGIN } });
     // the export is 1x: shown at 2x, beside the page's 2x capture shown at 2x/2, both at the cell's own scale doubled
     const base = url ? `<div style="width:${w * 2}px;height:${h * 2}px;background:url(${url}) ${-x * 2}px ${-y * 2}px/${cell.size.width * 2}px ${cell.size.height * 2}px no-repeat"></div>` : 'no export';
     rows.push({ st, base, web: readFileSync(web).toString('base64') });

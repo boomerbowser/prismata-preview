@@ -46,6 +46,8 @@ function apply() {
   root.dataset.motion = state.reduceMotion ? 'reduce' : 'full';
   root.dataset.prismataMode = mode;
   root.dataset.effects = state.reduced ? 'opaque' : 'full';
+  // core's stylesheet draws the overlay the preference names (R-20)
+  root.dataset.prismataOverlay = state.overlay || 'glimmer';
   if (state.atmosphereStyle) root.dataset.prismataAtmosphere = state.atmosphereStyle;
   else delete root.dataset.prismataAtmosphere;
   root.style.colorScheme = mode;

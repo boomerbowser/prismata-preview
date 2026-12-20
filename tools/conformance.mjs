@@ -21,12 +21,18 @@
  *   motion   The loading ring and the skeleton's glint sampled at the record's frame times
  *            (handoff/reference/loading-motion.json, skeleton.json).
  *   overlays Each overlay's values against the record, and the accessible form (R-60).
+ *   glass    The all-palettes button board as pixels (P-51 A, item 2): Chromium with the full
+ *            fidelity tier (core's measured bend) against Sketch's own export of the board, in
+ *            levels of 255, over each shell's outer 10pt and its inside (the label left out: that is
+ *            type, not glass). The board is exported from a copy of the document; the baseline is
+ *            never opened or rebuilt (R-64).
  *
  * PRISMATA_BASELINE points at core-next's baseline folder (default ../../core-next/baseline), and
  * PRISMATA_REVIEW at the folder holding depth-reading-palettes.txt (default core's
  * baseline/exports/review). The baseline's files are read, never written (R-64).
  */
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, copyFileSync, mkdtempSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -163,12 +169,15 @@ const setTheme = (palette, mode, extra = {}) => page.evaluate(([palette, mode, e
 
 /* The all-palettes board's panel (Button / All palettes, document 04): 1020 x 580 of Plastic with
    two discs behind the buttons, five variants in rows, default / hover / pressed in columns. */
-const VARIANTS = [['neutral', '', 'Continue', 100], ['primary', 'primary', 'Save changes', 196], ['secondary', 'secondary', 'Share', 292], ['quiet', 'quiet', 'Cancel', 388], ['danger', 'danger', 'Delete', 484]];
+/* Each button at the board's own width: Sketch sizes a label's frame to whole points (Continue's is
+   74pt where Chromium sets 73.4px), which moves a button's far end by up to a point. That is type
+   layout, not material, so the comparison holds the geometry to the board's. */
+const VARIANTS = [['neutral', '', 'Continue', 100, 124], ['primary', 'primary', 'Save changes', 196, 159], ['secondary', 'secondary', 'Share', 292, 97], ['quiet', 'quiet', 'Cancel', 388, 105], ['danger', 'danger', 'Delete', 484, 102]];
 const STATES = [['default', null, 140], ['hover', 'convex', 360], ['pressed', 'dipped', 580]];
 const drawPanel = () => page.evaluate(([VARIANTS, STATES]) => {
   const stage = document.getElementById('stage');
   stage.innerHTML = `<div class="panel pr-plastic"><span class="disc" style="left:220px;top:120px;width:160px;height:160px;background:var(--pr-decorative)"></span><span class="disc" style="left:690px;top:350px;width:140px;height:140px;background:var(--pr-companion)"></span>${
-    VARIANTS.map(([v, cls, label, y]) => STATES.map(([s, st, x]) => `<button type="button" class="pr-button ${cls}" data-v="${v}" data-s="${s}" ${st ? `data-prismata-state="${st}"` : ''} style="left:${x}px;top:${y}px"><span class="pr-button-face">${label}</span></button>`).join('')).join('')}</div>`;
+    VARIANTS.map(([v, cls, label, y, w]) => STATES.map(([s, st, x]) => `<button type="button" class="pr-button ${cls}" data-v="${v}" data-s="${s}" ${st ? `data-prismata-state="${st}"` : ''} style="left:${x}px;top:${y}px;width:${w}px;padding-inline:0"><span class="pr-button-face">${label}</span></button>`).join('')).join('')}</div>`;
 }, [VARIANTS, STATES]);
 
 const summary = { when: new Date().toISOString(), chromium: browser.version(), sections: {} };
@@ -313,6 +322,59 @@ if (!only || only === 'overlays') {
   save('overlays', checks);
   summary.sections.overlays = { checks: checks.length, pass: checks.filter((c) => c.ok).length };
   console.log(`overlays: ${checks.filter((c) => c.ok).length} of ${checks.length} paint their token (the accessible form, unblurred, when reduced)`); for (const c of checks.filter((x) => !x.ok)) console.log(`  ✗ ${c.name} ${c.mode} reduced=${c.reduced}: ${c.paint.slice(0, 80)} against ${c.token.slice(0, 80)}, blur ${c.blur}`);
+}
+
+/* ---- glass ----------------------------------------------------------------------------------- */
+if (!only || only === 'glass') {
+  const doc = join(BASELINE, 'Prismata Baseline', '04 Actions and inputs.sketch');
+  const tmp = mkdtempSync(join(tmpdir(), 'conf-glass-')); const copy = join(tmp, 'doc.sketch'); copyFileSync(doc, copy);
+  execFileSync('unzip', ['-q', '-o', copy, '-d', join(tmp, 'u')]);
+  const pages = readdirSync(join(tmp, 'u', 'pages')).map((f) => JSON.parse(readFileSync(join(tmp, 'u', 'pages', f), 'utf8')));
+  const boards = pages.flatMap((p) => p.layers).filter((b) => /^Button \/ All palettes \/ (Light|Dark)$/.test(b.name));
+  execFileSync('/Applications/Sketch.app/Contents/MacOS/sketchtool', ['export', 'artboards', copy, `--items=${boards.map((b) => b.do_objectID).join(',')}`, '--formats=png', '--scales=2', `--output=${join(tmp, 'png')}`], { stdio: 'ignore' });
+  const pngs = []; (function walk(d) { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (p.endsWith('.png')) pngs.push(p); } })(join(tmp, 'png'));
+  const pngOf = (mode) => readFileSync(pngs.find((p) => p.includes('All palettes') && p.includes(mode === 'dark' ? 'Dark' : 'Light'))).toString('base64');
+  const origin = Object.fromEntries(boards[0].layers.filter((l) => /^Palette \//.test(l.name)).map((l) => [l.name.slice(10).toLowerCase(), [l.frame.x, l.frame.y]]));
+  await page.addScriptTag({ url: `${ORIGIN}/vendor/@prismata/core/assets/core/fidelity.js` });
+  await page.addStyleTag({ url: `${ORIGIN}/vendor/@prismata/core/assets/prismata-fidelity.css` });
+  const rows = [];
+  for (const mode of MODES) {
+    const board = pngOf(mode);
+    for (const palette of PALETTES) {
+      await setTheme(palette, mode); await drawPanel();
+      await page.evaluate(() => { const F = globalThis.PrismataCore.fidelity, st = document.getElementById('stage'); F.applyFidelity(st, 'full'); F.enhance(st); });
+      await page.waitForTimeout(700);
+      const boxes = await page.evaluate(() => { const pr = document.querySelector('.panel').getBoundingClientRect(); return [...document.querySelectorAll('.panel>.pr-button')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height, v: e.dataset.v, s: e.dataset.s, bent: e.hasAttribute('data-pr-bend') }; }); });
+      const web = (await page.locator('.panel').screenshot({ animations: 'disabled' })).toString('base64');
+      const [ox, oy] = origin[palette];
+      const res = await page.evaluate(async ([web, board, boxes, ox, oy]) => {
+        const load = async (b64) => { const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode(); const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0); return { d: x.getImageData(0, 0, img.width, img.height).data, W: img.width }; };
+        const A = await load(web), B = await load(board);
+        return boxes.map((bx) => {
+          const r = bx.h / 2, sum = { rim: [0, 0], outer: [0, 0], inside: [0, 0] };
+          for (let yy = 0; yy < bx.h * 2; yy++) for (let xx = 0; xx < bx.w * 2; xx++) {
+            const px = xx / 2, py = yy / 2, cx = Math.min(Math.max(px, r), bx.w - r), dist = r - Math.hypot(px - cx, py - r);
+            if (dist < 0.5) continue;
+            if (dist > 10 && px > 22 && px < bx.w - 22 && py > 12 && py < bx.h - 12) continue;
+            const ia = ((Math.round(bx.y * 2) + yy) * A.W + Math.round(bx.x * 2) + xx) * 4, ib = ((Math.round((oy + bx.y) * 2) + yy) * B.W + Math.round((ox + bx.x) * 2) + xx) * 4;
+            const d = (Math.abs(A.d[ia] - B.d[ib]) + Math.abs(A.d[ia + 1] - B.d[ib + 1]) + Math.abs(A.d[ia + 2] - B.d[ib + 2])) / 3;
+            const k = dist <= 2 ? 'rim' : dist <= 10 ? 'outer' : 'inside'; sum[k][0] += d; sum[k][1]++;
+            if (k === 'rim') { sum.outer[0] += d; sum.outer[1]++; }
+          }
+          const m = (k) => +(sum[k][0] / Math.max(1, sum[k][1])).toFixed(2);
+          return { v: bx.v, s: bx.s, bent: bx.bent, outer: m('outer'), rim: m('rim'), inside: m('inside') };
+        });
+      }, [web, board, boxes, ox, oy]);
+      for (const x of res) rows.push({ mode, palette, ...x });
+    }
+  }
+  const GLASS = { outer: 1.3, inside: 0.7 }; // P-51 A, item 2 (levels of 255)
+  const mean = (l, k) => +(l.reduce((a, x) => a + x[k], 0) / l.length).toFixed(2);
+  const by = (key) => Object.fromEntries([...new Set(rows.map((x) => x[key]))].map((v) => [v, Object.fromEntries(MODES.map((m) => { const l = rows.filter((x) => x[key] === v && x.mode === m); return [m, { outer: mean(l, 'outer'), rim: mean(l, 'rim'), inside: mean(l, 'inside') }]; }))]));
+  const result = { tolerance: GLASS, bent: rows.filter((x) => x.bent).length, of: rows.length, byMode: Object.fromEntries(MODES.map((m) => { const l = rows.filter((x) => x.mode === m); return [m, { outer: mean(l, 'outer'), rim: mean(l, 'rim'), inside: mean(l, 'inside'), within: l.filter((x) => x.outer <= GLASS.outer && x.inside <= GLASS.inside).length, of: l.length }]; })), byState: by('s'), byVariant: by('v'), rows };
+  save('glass', result);
+  summary.sections.glass = { bent: result.bent, of: result.of, byMode: result.byMode };
+  for (const m of MODES) { const b = result.byMode[m]; console.log(`glass ${m}: outer 10pt ${b.outer} (rim ${b.rim}), inside ${b.inside} levels; ${b.within} of ${b.of} shells within ${GLASS.outer} / ${GLASS.inside}`); }
 }
 
 save('summary', summary);

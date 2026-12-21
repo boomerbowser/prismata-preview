@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseFragment } from 'parse5';
 import { build } from 'vite';
 import { renderSpecification } from './markdown.mjs';
+import { GLYPHS } from '../src/model/web-map.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...parts) => resolve(ROOT, ...parts);
@@ -36,7 +37,19 @@ execFileSync(process.execPath, [at('tools/assemble-site.mjs')], { cwd: ROOT, std
 await build({ root: ROOT, logLevel: 'warn' });
 await build({ root: ROOT, logLevel: 'warn', build: { ssr: true } });
 const site = await import(pathToFileURL(at('.ssr/entry-server.mjs')).href);
-const { CORE, SECTIONS, UNSECTIONED, DESCRIPTION, rootOf, sectionOf } = site;
+const { CORE, SECTIONS, UNSECTIONED, DESCRIPTION, SITE_DEFAULTS, LIBRARIES, rootOf, sectionOf } = site;
+
+/* The site's resting theme, exported by the installed library. */
+{
+  const { runInNewContext } = await import('node:vm');
+  const context = { window: {} };
+  for (const name of ['tokens.js', 'prismata.js']) {
+    runInNewContext(readFileSync(at('node_modules/@prismata/core/assets', name), 'utf8'), context);
+  }
+  mkdirSync(at('dist/assets'), { recursive: true });
+  writeFileSync(at('dist/assets/site-theme.css'),
+    `/* Written by tools/build.mjs: @prismata/core's exportCSS(${JSON.stringify(SITE_DEFAULTS)}). */\n${context.window.Prismata.exportCSS(SITE_DEFAULTS)}\n`);
+}
 const manifest = json('dist/build/manifest.json');
 
 /* The version of Prismata this site was built against: the installed
@@ -55,7 +68,9 @@ const { TIERS } = core('@prismata/core/core/fidelity');
 /* ---- What each page loads ------------------------------------------------ */
 
 /* Loaded by every page. Order matters: tokens define the theme the rest reads. */
-const BASE_STYLES = [`${CORE}/assets/prismata-theme.css`, `${CORE}/assets/prismata.css`, 'assets/site.css', 'assets/hub.css'];
+/* site-theme.css is written below: the theme the site wears before the
+   reader chooses (SITE_DEFAULTS), exported by the library's own resolver. */
+const BASE_STYLES = [`${CORE}/assets/prismata-theme.css`, 'assets/site-theme.css', `${CORE}/assets/prismata.css`, 'assets/site.css', 'assets/hub.css'];
 /* `modality.js` starts by itself and sets `data-prismata-modality` on the
    document, which Prismata's focus rings read: a ring for the keyboard, none
    for a click. A page without it draws a ring on every click. */
@@ -67,7 +82,7 @@ const BASE_SCRIPTS = [`${CORE}/assets/core/modality.js`, `${CORE}/assets/tokens.
 const MOTION = ['assets/vendor/prismata-engines.js?v=modal-cleanup-1', 'assets/motion-catalog.js',
   `${CORE}/assets/core/presets.js`, `${CORE}/assets/motion.js`];
 /* Cache-busted by hand when the pill focus recipe changes. */
-const CONTROLS = 'v=selection-pill-1';
+const CONTROLS = 'v=field-rim-2';
 const MOTION_STYLES = [`${CORE}/assets/motion.css`];
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -112,22 +127,87 @@ const HEADING = /<h2 id="([^"]+)">(.*?)<\/h2>/gs;
 const unescape = (text) => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const plain = (markup) => unescape(markup.replace(/<[^>]+>/g, '')).trim();
 
-for (const name of readdirSync(SPEC).filter((file) => file.endsWith('.md')).sort()) {
-  const stem = name.slice(0, -3);
-  const path = `docs/${stem}.html`;
-  const { title, html } = renderSpecification(readFileSync(resolve(SPEC, name), 'utf8'), CORE);
+/* Each chapter's second-level headings, so a page elsewhere can link to a
+   section by its title and the link fails the build if the title moves. */
+const chapterHeadings = {};
+const chapters = Object.fromEntries(readdirSync(SPEC).filter((file) => file.endsWith('.md')).sort()
+  .map((name) => [name.slice(0, -3), { name, ...renderSpecification(readFileSync(resolve(SPEC, name), 'utf8'), CORE) }]));
+
+/* A chapter as its opening (the h1 and what precedes its first section) and its sections. */
+function split(html) {
+  const at = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/gs)].map((m) => ({ index: m.index, text: plain(m[2]) }));
+  const opening = html.slice(0, at.length ? at[0].index : html.length);
+  const sections = at.map((h, i) => ({ text: h.text, html: html.slice(h.index, i + 1 < at.length ? at[i + 1].index : html.length) }));
+  return { opening, sections };
+}
+/* A chapter folded into another page: its title becomes a section, its sections step down. */
+const fold = (html) => html.replace(/<(\/?)h([1-5])\b/g, (_, close, n) => `<${close}h${+n + 1}`);
+
+/* The Foundations pages (Meridian, 20 December 2026): Atmosphere is part of Colour, Overlays of
+   Materials and Accessibility of Principles; Typography and Icons are one page; Elevation and
+   Spacing have their own. Each page ends with Studies, the site's live examples (FoundationStudies). */
+const MOVED = ['The type scale', 'Elevation hierarchy', 'Spacing and the layout shell'];
+const FOUNDATIONS = [
+  { path: 'docs/principles.html', studies: 'principles', parts: [['principles'], ['accessibility', 'fold']] },
+  { path: 'docs/materials.html', studies: 'materials', parts: [['materials', { drop: MOVED }]] },
+  { path: 'docs/colors.html', studies: 'colour', parts: [['colors']] },
+  { path: 'docs/typography.html', studies: 'typography', title: 'Typography & Icons', parts: [['materials', { only: ['The type scale'] }], ['icons', 'fold']] },
+  { path: 'docs/elevation.html', studies: 'elevation', title: 'Elevation', parts: [['materials', { only: ['Elevation hierarchy'] }]] },
+  { path: 'docs/spacing.html', studies: 'spacing', title: 'Spacing', parts: [['materials', { only: ['Spacing and the layout shell'] }]] },
+  { path: 'docs/motion.html', studies: 'motion', parts: [['motion']] },
+];
+const FOLDED = new Set(['accessibility', 'icons']); // they live inside Principles and Typography & Icons now
+const escapeText = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function compose({ title, parts }) {
+  const sources = [], pieces = [];
+  let name = title;
+  parts.forEach(([stem, how], i) => {
+    const chapter = chapters[stem]; sources.push(chapter.name);
+    const { opening, sections } = split(chapter.html);
+    if (how === 'fold') { pieces.push(fold(chapter.html)); return; }
+    const keep = sections.filter((s) => (!how || !how.drop || !how.drop.includes(s.text)) && (!how || !how.only || how.only.includes(s.text)));
+    if (i === 0) {
+      name = name || chapter.title;
+      pieces.push(title && how && how.only ? `<h1 id="top">${escapeText(title)}</h1>` : opening);
+    }
+    pieces.push(...keep.map((s) => s.html));
+  });
+  return { title: name, html: pieces.join(''), sources };
+}
+
+/* What a page's studies draw from the installed tokens (src/pages/FoundationStudies.vue). */
+function studiesData(topic) {
+  if (topic === 'colour') return { palettes: Object.entries(tokens.palettes).map(([key, p]) => ({ key, name: p.name || key.charAt(0).toUpperCase() + key.slice(1),
+    light: ['primary', 'companion', 'decorative'].map((r) => p.modes.light[r]), dark: ['primary', 'companion', 'decorative'].map((r) => p.modes.dark[r]) })) };
+  if (topic === 'typography') return { type: Object.entries(tokens.typography.scale).map(([role, spec]) => ({ role, size: Math.round(tokens.typography.readingSize * spec.ratio), leading: spec.leading })) };
+  return {};
+}
+
+const specPages = [
+  ...Object.entries(chapters).filter(([stem]) => !FOLDED.has(stem) && !FOUNDATIONS.some((f) => f.parts[0][0] === stem && f.path === `docs/${stem}.html`) && !(stem === 'materials'))
+    .map(([stem, c]) => ({ path: `docs/${stem}.html`, title: c.title, html: c.html, sources: [c.name] })),
+  ...FOUNDATIONS.map((f) => ({ path: f.path, studies: f.studies, ...compose(f) })),
+];
+/* Links into a chapter that now lives inside another page follow it there (the ids travel with it). */
+const MOVED_TO = { 'accessibility.html': 'principles.html', 'icons.html': 'typography.html' };
+for (const p of specPages) p.html = p.html.replace(/href="((?:\.\.\/docs\/|docs\/)?)(accessibility|icons)\.html/g, (_, dir, stem) => `href="${dir}${MOVED_TO[`${stem}.html`]}`);
+for (const p of specPages) chapterHeadings[p.path] = [...p.html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
+for (const p of specPages) {
+  const headings = [...p.html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
+  if (p.studies) headings.push({ id: 'studies', text: 'Studies' });
   await write({
-    title,
+    title: p.title,
     entry: 'src/entry-doc.js',
     styles: MOTION_STYLES,
     page: {
-      path, kind: 'spec', layout: 'doc', skip: 'Skip to specification', version: VERSION,
-      footerLink: [`${CORE}/docs/${name}`, 'Specification source'],
-      headings: [...html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) })),
+      path: p.path, kind: 'spec', layout: 'doc', skip: 'Skip to specification', version: VERSION,
+      footerLink: [`${CORE}/docs/${p.sources[0]}`, 'Specification source'],
+      headings, studies: p.studies || null,
+      data: p.studies ? studiesData(p.studies) : undefined,
       /* How many nodes the browser steps over without reading them. */
-      nodes: parseFragment(html).childNodes.length,
+      nodes: parseFragment(p.html).childNodes.length,
     },
-  }, { html });
+  }, { html: p.html });
 }
 
 /* ---- 2. The front page ---------------------------------------------------- */
@@ -196,25 +276,92 @@ await write({
   },
 });
 
-/* ---- 3. Platforms ---------------------------------------------------------- */
+/* ---- 3. Platforms, Foundations, Get started, the component pages ---------- */
+
+/* The libraries, in the site's order, each with the installed registry's
+   status. A library the registry does not list fails the build. */
+const libraries = LIBRARIES.map((lib) => {
+  const entry = registry.find((item) => item.framework === lib.framework);
+  if (!entry) throw new Error(`${lib.framework} is not in @prismata/core's tokens/libraries.json`);
+  const status = entry.status === 'built' ? (entry.stage ? entry.stage[0].toUpperCase() + entry.stage.slice(1) : 'Built')
+    : entry.status === 'in-development' ? 'In development' : 'Planned';
+  return { ...lib, status, short: lib.name.replace('Prismata ', '') };
+});
+/* A link to a chapter's section by its heading; a heading that has moved
+   fails the build. */
+function section(path, heading) {
+  const found = (chapterHeadings[path] || []).find((item) => item.text === heading);
+  if (!found) throw new Error(`No section "${heading}" in ${path}`);
+  return `${path}#${found.id}`;
+}
 
 await write({
   title: 'Platforms',
   entry: 'src/entry-doc.js',
   page: {
-    path: 'platforms.html', kind: 'platforms', layout: 'doc', skip: 'Skip to the platforms', version: VERSION,
-    footerLink: [`${CORE}/tokens/libraries.json`, 'Library registry'],
+    path: 'platforms.html', kind: 'platforms', layout: 'page', skip: 'Skip to the platforms', version: VERSION,
+    footerLink: [`${CORE}/tokens/libraries.json`, 'Library registry'], data: { libraries },
+  },
+});
+
+await write({
+  title: 'Foundations',
+  entry: 'src/entry-doc.js',
+  page: {
+    path: 'foundations.html', kind: 'foundations', layout: 'page', skip: 'Skip to the foundations', version: VERSION,
     data: {
-      libraries: registry.map((lib) => ({
-        framework: lib.framework, name: lib.name || null,
-        status: lib.status === 'built' ? (lib.stage ? `Built (${lib.stage})` : 'Built') : 'Planned',
-        package: lib.package || null, registry: lib.registry || null,
-        version: (lib.package && published[lib.package]) || null,
-        documentation: lib.documentation || null, repository: lib.repository || null,
-      })),
+      palettes: Object.entries(tokens.palettes).map(([key, p]) => ({ key, light: { primary: p.modes.light.primary }, dark: { primary: p.modes.dark.primary } })),
+      topics: [
+        ['principles', 'Principles', 'What the system is for, and the rules everything follows.', 'docs/principles.html'],
+        ['materials', 'Materials', 'Plastic, Frost, Resin, Haze and Stone, and the overlays.', 'docs/materials.html'],
+        ['colour', 'Colour', 'Eight palettes in light and dark, and the atmosphere.', 'docs/colors.html'],
+        ['typography', 'Typography & Icons', 'Manrope in six steps, and one grid for every icon.', 'docs/typography.html'],
+        ['elevation', 'Elevation', 'How far each part lifts out or sinks in.', 'docs/elevation.html'],
+        ['motion', 'Motion', 'Every press, hover and arrival, long enough to see.', 'docs/motion.html'],
+        ['spacing', 'Spacing', 'The room every element keeps.', 'docs/spacing.html'],
+        ['tokens', 'Tokens', 'Every value, in one source and every platform\'s form.', 'docs/tokens.html'],
+      ].map(([key, name, line, href]) => ({ key, name, line, href })),
     },
   },
 });
+
+await write({
+  title: 'Get started',
+  entry: 'src/entry-doc.js',
+  page: {
+    path: 'get-started.html', kind: 'start', layout: 'page', skip: 'Skip to the steps', version: VERSION,
+    data: { libraries },
+  },
+});
+
+/* The component pages: one for every component core's component model covers (3B; 5A,
+   Meridian, 16 December 2026), its specimens rendered from the model in every state. The
+   approved board drew Button; the other pages are that board with their own component. */
+{
+  const catalogue = json('node_modules/@prismata/core/tokens/catalogue.json');
+  const byId = Object.fromEntries(catalogue.categories.flatMap((category) => category.components).map((c) => [c.id, c]));
+  const MODEL = 'node_modules/@prismata/core/tokens/components';
+  const index = json(MODEL, 'index.json');
+  const patterns = json(MODEL, 'patterns.json').patterns;
+  /* core's icons the specimens draw (src/model/web-map.mjs, GLYPHS), inlined so they take the ink */
+  const icons = Object.fromEntries(Object.values(GLYPHS).filter((g) => g.file).map((g) => g.file).map((n) => [n, readFileSync(at('node_modules/@prismata/core/assets/icons', `${n}.svg`), 'utf8').replace('<svg ', '<svg aria-hidden="true" focusable="false" ')]));
+  const LINES = { button: 'Starts an action. It rests raised, swells when you hover and dips when you press.' };
+  for (const category of index.categories) {
+    for (const model of json(MODEL, category.file).components) {
+      const component = byId[model.id];
+      if (!component) throw new Error(`${model.id} is not in the installed catalogue`);
+      await write({
+        title: component.name,
+        entry: 'src/entry-doc.js',
+        page: {
+          path: `components/${model.id}.html`, kind: 'component', layout: 'doc', skip: `Skip to ${component.name}`, version: VERSION,
+          footerLink: ['docs/catalogue.html', 'The catalogue'],
+          data: { component, line: LINES[model.id] || component.summary || component.anatomy, libraries, model, patterns, icons, base: '../' },
+        },
+      });
+    }
+  }
+}
 
 /* ---- 3b. The verification report --------------------------------------- */
 

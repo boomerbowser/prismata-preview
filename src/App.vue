@@ -1,10 +1,12 @@
 <script setup>
-/* One page: the shell every page shares, around the page's own view.
+/* One page: the shell every page shares, around the page's own view
+ * (design 5, direction A).
  *
- * Three layouts. `home` is the front page, full width. `wide` is an
- * interactive page that needs the whole container beside the section menu.
- * `doc` is a reading column between the section menu and the on-this-page
- * rail, with previous and next beneath it.
+ * Plastic is the ground. The Frost header sits on it, then the page, then the
+ * Frost footer. Three layouts. `home` is the front page, full width. `wide` is
+ * a tool that needs the whole container beside the rail. `doc` is a reading
+ * column beside the rail, with previous and next beneath it, and on a wide
+ * screen the page's own headings on the right.
  */
 import { computed } from 'vue';
 import { providePage } from './composables/page.js';
@@ -17,7 +19,7 @@ import SiteFooter from './shell/SiteFooter.vue';
 import SiteHeader from './shell/SiteHeader.vue';
 
 const props = defineProps({ page: { type: Object, required: true } });
-const { layout, skip, menu, headings = [] } = providePage(props.page);
+const { layout, kind, skip, menu, headings = [] } = providePage(props.page);
 const { view, tail } = useView();
 
 /* A page with fewer than three sections has nothing to navigate. */
@@ -27,17 +29,12 @@ const menuOpen = computed(() => (menu.open ? '' : undefined));
 
 <template>
   <a class="skip" href="#main">{{ skip }}</a>
-  <div class="shell">
+  <div class="a-page pr-plastic" :data-layout="layout" :data-menu-open="menuOpen">
     <SiteHeader />
-    <main v-if="layout === 'home'" id="main" class="doc-body hub-home"><component :is="view" /></main>
-    <div v-else-if="layout === 'wide'" class="site-layout hub-wide" :data-menu-open="menuOpen">
+    <div class="a-body" :class="[`a-layout-${layout}`, { 'has-rail': layout === 'doc' && rail }]">
       <SectionNav />
-      <main id="main" class="site-main"><component :is="view" /></main>
-    </div>
-    <div v-else class="site-layout hub-doc" :class="{ 'has-rail': rail }" :data-menu-open="menuOpen">
-      <SectionNav />
-      <main id="main" class="doc-body"><component :is="view" /><PagePager /></main>
-      <PageRail v-if="rail" :headings="headings" />
+      <main id="main" class="a-main" :class="{ 'doc-body': (layout === 'doc' && kind !== 'component') || layout === 'wide' }"><component :is="view" /><PagePager v-if="layout === 'doc'" /></main>
+      <PageRail v-if="layout === 'doc' && rail" :headings="headings" />
     </div>
     <SiteFooter />
   </div>

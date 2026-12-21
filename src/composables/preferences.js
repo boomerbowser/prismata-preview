@@ -10,6 +10,7 @@
  * record is read once the page has mounted.
  */
 import { reactive, readonly } from 'vue';
+import { SITE_DEFAULTS } from '../site.js';
 
 export const STORAGE_KEY = 'prismata-design-system-v1';
 
@@ -23,7 +24,7 @@ const library = () => globalThis.Prismata;
    it is carried beside the resolver's state and checked against the core's
    own list. The first style is the default. */
 const styles = () => globalThis.PrismataCore?.preferences?.ATMOSPHERE_STYLES ?? [];
-function normalise(value) {
+function normalise(value = SITE_DEFAULTS) {
   const state = library().normalize(value);
   const style = value?.atmosphereStyle;
   if (styles().indexOf(style) > 0) state.atmosphereStyle = style;
@@ -45,6 +46,8 @@ function apply() {
   root.dataset.motion = state.reduceMotion ? 'reduce' : 'full';
   root.dataset.prismataMode = mode;
   root.dataset.effects = state.reduced ? 'opaque' : 'full';
+  // core's stylesheet draws the overlay the preference names (R-20)
+  root.dataset.prismataOverlay = state.overlay || 'glimmer';
   if (state.atmosphereStyle) root.dataset.prismataAtmosphere = state.atmosphereStyle;
   else delete root.dataset.prismataAtmosphere;
   root.style.colorScheme = mode;

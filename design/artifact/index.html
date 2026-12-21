@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismata site: direction A</title>
+<meta name="claude:search" content="A companion page for the redesign of the Prismata Design System website: every page of the chosen direction, A, with its depth meter card, then the card options, A as first refined and the three directions it was chosen from, all drawn in Sketch at desktop and phone sizes in light and dark. A review sheet of exported mock-ups with notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;750;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0c1513);--ink:light-dark(#10201c,#e6f1ee);--muted:light-dark(#4c5f5a,#9db3ad);--line:light-dark(#d5e1de,#22332f);--accent:light-dark(#19846d,#3ccfae);--card:light-dark(#ffffff,#13211e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:0 0 16px}
+h2{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+h3{font-size:18px;margin:24px 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted);max-width:62ch}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin:28px 0 48px}
+.rec strong{color:var(--accent)}
+section{margin:56px 0;padding-top:24px;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.pair.phones{grid-template-columns:repeat(2,minmax(0,320px))}
+figure{margin:0}
+img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.meta{color:var(--muted);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:750}
+ul{padding-left:20px;max-width:75ch}
+li{margin:4px 0}
+.scroll{overflow-x:auto}
+@media(max-width:720px){.pair,.pair.phones{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The Prismata site: direction A, built</h1>
+<p class="lead">Each approved board beside the page as built, at the same size, from the branch build/site-redesign in sites/design-system.</p>
+
+<div class="rec">
+<p>The pages are made only from Prismata 4.0's own classes: Frost for the header, rail, footer and panels, raised Haze to read, a Resin field with a dipped well to type into, and Resin buttons. The depth card's two buttons rest convex and concave, held with core's state attribute, so the bending shows on a phone; a pointer or the keyboard on them lets them answer live.</p>
+<p class="meta">Checked by script: the site's tests and its seven browser checks pass, and no text on these pages sits closer than 8pt to its surface's edge at 1440 or 390, in light or dark. Nothing runs past the screen at 320, 768 or 1024. Built against the 4.0 package from PR #39, which is not merged or published yet, so there is no preview deployment.</p>
+</div>
+
+<section id="built-home">
+<h2>Home</h2>
+<div class="pair"><figure><img src="img/p-home-desktop-light.png" alt="Home, the approved board, desktop, light"><figcaption>Board, light</figcaption></figure><figure><img src="img/built-home-desktop-light.png" alt="Home, as built, desktop, light"><figcaption>Built, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/p-home-desktop-dark.png" alt="Home, the approved board, desktop, dark"><figcaption>Board, dark</figcaption></figure><figure><img src="img/built-home-desktop-dark.png" alt="Home, as built, desktop, dark"><figcaption>Built, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-home-phone-light.png" alt="Home, the approved board, phone, light"><figcaption>Board, phone</figcaption></figure><figure><img src="img/built-home-phone-light.png" alt="Home, as built, phone, light"><figcaption>Built, phone</figcaption></figure></div>
+</section>
+
+<section id="built-button">
+<h2>Button page</h2>
+<div class="pair"><figure><img src="img/p-button-desktop-light.png" alt="Button page, the approved board, desktop, light"><figcaption>Board, light</figcaption></figure><figure><img src="img/built-button-desktop-light.png" alt="Button page, as built, desktop, light"><figcaption>Built, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/p-button-desktop-dark.png" alt="Button page, the approved board, desktop, dark"><figcaption>Board, dark</figcaption></figure><figure><img src="img/built-button-desktop-dark.png" alt="Button page, as built, desktop, dark"><figcaption>Built, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-button-phone-light.png" alt="Button page, the approved board, phone, light"><figcaption>Board, phone</figcaption></figure><figure><img src="img/built-button-phone-light.png" alt="Button page, as built, phone, light"><figcaption>Built, phone</figcaption></figure></div>
+</section>
+
+<section id="built-foundations">
+<h2>Foundations</h2>
+<div class="pair"><figure><img src="img/p-foundations-desktop-light.png" alt="Foundations, the approved board, desktop, light"><figcaption>Board, light</figcaption></figure><figure><img src="img/built-foundations-desktop-light.png" alt="Foundations, as built, desktop, light"><figcaption>Built, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/p-foundations-desktop-dark.png" alt="Foundations, the approved board, desktop, dark"><figcaption>Board, dark</figcaption></figure><figure><img src="img/built-foundations-desktop-dark.png" alt="Foundations, as built, desktop, dark"><figcaption>Built, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-foundations-phone-light.png" alt="Foundations, the approved board, phone, light"><figcaption>Board, phone</figcaption></figure><figure><img src="img/built-foundations-phone-light.png" alt="Foundations, as built, phone, light"><figcaption>Built, phone</figcaption></figure></div>
+</section>
+
+<section id="built-platforms">
+<h2>Platforms</h2>
+<div class="pair"><figure><img src="img/p-platforms-desktop-light.png" alt="Platforms, the approved board, desktop, light"><figcaption>Board, light</figcaption></figure><figure><img src="img/built-platforms-desktop-light.png" alt="Platforms, as built, desktop, light"><figcaption>Built, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/p-platforms-desktop-dark.png" alt="Platforms, the approved board, desktop, dark"><figcaption>Board, dark</figcaption></figure><figure><img src="img/built-platforms-desktop-dark.png" alt="Platforms, as built, desktop, dark"><figcaption>Built, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-platforms-phone-light.png" alt="Platforms, the approved board, phone, light"><figcaption>Board, phone</figcaption></figure><figure><img src="img/built-platforms-phone-light.png" alt="Platforms, as built, phone, light"><figcaption>Built, phone</figcaption></figure></div>
+</section>
+
+<section id="built-get-started">
+<h2>Get started</h2>
+<div class="pair"><figure><img src="img/p-get-started-desktop-light.png" alt="Get started, the approved board, desktop, light"><figcaption>Board, light</figcaption></figure><figure><img src="img/built-get-started-desktop-light.png" alt="Get started, as built, desktop, light"><figcaption>Built, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/p-get-started-desktop-dark.png" alt="Get started, the approved board, desktop, dark"><figcaption>Board, dark</figcaption></figure><figure><img src="img/built-get-started-desktop-dark.png" alt="Get started, as built, desktop, dark"><figcaption>Built, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-get-started-phone-light.png" alt="Get started, the approved board, phone, light"><figcaption>Board, phone</figcaption></figure><figure><img src="img/built-get-started-phone-light.png" alt="Get started, as built, phone, light"><figcaption>Built, phone</figcaption></figure></div>
+</section>
+
+<h1 style="margin-top:96px">Direction A, every page (the approved boards)</h1>
+<p class="lead">The depth meter card is in the home page. On a desktop and a tablet the card sits beside its meter column; on a phone the meters sit inline above each layer.</p>
+
+<div class="rec">
+<p>The rest of direction A is drawn at desktop and phone width, in light and dark. Foundations opens on eight topics, each a Frost tile with a small live specimen of what it covers. Platforms gives each library a card: what it runs on, its name, where it stands, and a link to its docs or a disabled Coming soon. Get started is three steps, with the code on raised Haze and a Copy button, and three doors to what comes next. The footer carries the licence: code is MIT, and documentation, pictures and Sketch files are CC BY 4.0.</p>
+<p class="meta">Every text on all 34 boards sits at least 8pt from the edge of its surface. Still stand-ins: display sizes above 32pt, the site header and footer, and the code face, which the record does not have yet (code is set in Manrope here).</p>
+</div>
+
+<section id="p-home">
+<h2>Home</h2>
+<div class="pair"><figure><img src="img/p-home-desktop-light.png" alt="Home, desktop, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-home-desktop-dark.png" alt="Home, desktop, dark"><figcaption>Dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-home-tablet-light.png" alt="Home, tablet, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-home-tablet-dark.png" alt="Home, tablet, dark"><figcaption>Dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-home-phone-light.png" alt="Home, phone, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-home-phone-dark.png" alt="Home, phone, dark"><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<section id="p-foundations">
+<h2>Foundations</h2>
+<div class="pair"><figure><img src="img/p-foundations-desktop-light.png" alt="Foundations, desktop, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-foundations-desktop-dark.png" alt="Foundations, desktop, dark"><figcaption>Dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-foundations-phone-light.png" alt="Foundations, phone, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-foundations-phone-dark.png" alt="Foundations, phone, dark"><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<section id="p-platforms">
+<h2>Platforms</h2>
+<div class="pair"><figure><img src="img/p-platforms-desktop-light.png" alt="Platforms, desktop, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-platforms-desktop-dark.png" alt="Platforms, desktop, dark"><figcaption>Dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-platforms-phone-light.png" alt="Platforms, phone, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-platforms-phone-dark.png" alt="Platforms, phone, dark"><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<section id="p-get-started">
+<h2>Get started</h2>
+<div class="pair"><figure><img src="img/p-get-started-desktop-light.png" alt="Get started, desktop, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-get-started-desktop-dark.png" alt="Get started, desktop, dark"><figcaption>Dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-get-started-phone-light.png" alt="Get started, phone, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-get-started-phone-dark.png" alt="Get started, phone, dark"><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<section id="p-footer">
+<h2>Footer</h2>
+<div class="pair"><figure><img src="img/p-footer-desktop-light.png" alt="Footer, desktop, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-footer-desktop-dark.png" alt="Footer, desktop, dark"><figcaption>Dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/p-footer-phone-light.png" alt="Footer, phone, light"><figcaption>Light</figcaption></figure><figure><img src="img/p-footer-phone-dark.png" alt="Footer, phone, dark"><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<h2 style="margin-top:72px">Earlier: the card, revised (16 December)</h2>
+
+<p class="lead">You asked to revise the card first. I drew it as two options, each the same card with plain words and a real task (sharing a palette), at a desktop hero's width and a phone's, in light and dark.</p>
+
+<div class="rec">
+<p><strong>Recommended: option 2, the depth meter.</strong> On a desktop the card carries no labels at all; a column beside it reads each part's depth on a five-step meter, from sinks in through flat, raised and panel to floats, the levels the record gives each material at rest. On a phone the meters move inline above each layer. The card stays a clean product moment, and the depth is something you read off it.</p>
+<p class="meta">I also drew a third option, the card exploded into its layers, and dropped it: lifting the Frost frame away from its content puts the Haze plate and the Stone labels over Plastic, which R-10 forbids, and keeping them inside would cut them under the 16pt floor. Every text on both options sits at least 8pt from its surface's edge.</p>
+</div>
+
+<section id="card-2">
+<h2>Option 2: depth meter (recommended)</h2>
+<div class="pair"><figure><img src="img/c2-desktoplight.png" alt="Depth meter card, desktop, light"><figcaption>Desktop, light</figcaption></figure><figure><img src="img/c2-desktopdark.png" alt="Depth meter card, desktop, dark"><figcaption>Desktop, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/c2-phonelight.png" alt="Depth meter card, phone, light"><figcaption>Phone, light</figcaption></figure><figure><img src="img/c2-phonedark.png" alt="Depth meter card, phone, dark"><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<section id="card-1">
+<h2>Option 1: plain words</h2>
+<p>Each layer keeps its small Stone label, now in words a newcomer reads: raised to read, sinks in to type, floats to press.</p>
+<div class="pair"><figure><img src="img/c1-desktoplight.png" alt="Plain-words card, desktop, light"><figcaption>Desktop, light</figcaption></figure><figure><img src="img/c1-desktopdark.png" alt="Plain-words card, desktop, dark"><figcaption>Desktop, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/c1-phonelight.png" alt="Plain-words card, phone, light"><figcaption>Phone, light</figcaption></figure><figure><img src="img/c1-phonedark.png" alt="Plain-words card, phone, dark"><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<h2 style="margin-top:72px">Earlier: direction A as refined (16 December)</h2>
+
+<p class="lead">Design 5, mockup stage. You chose A, The prism (16 December). Its hero object is now one card whose depth says what each part is for, drawn at desktop (1440) and phone (390) width, in light and dark. Drawn in Sketch from the baseline record; these are its exports at 2x.</p>
+
+<div class="rec">
+<p><strong>The example: depth tells you what to do.</strong> One Frost card. You read on raised Haze; you type into a dipped Haze well inside a Resin shell; you act on Resin buttons, which swell (convex) on hover and dip (concave) when pressed. A small Stone label on each layer names its material and its effect. It is one column, so the same card is the desktop hero's object and sits under the headline on a phone.</p>
+<p class="meta">Responsive throughout: on a phone the header becomes the wordmark and a Menu button, the actions go full width, the component tabs scroll sideways and each library in Availability stacks its name, its line and a full-width button. Every text was measured: none sits closer than 8pt to its surface's edge.</p>
+</div>
+
+<section id="a2-home">
+<h2>Home</h2>
+<div class="pair"><figure><img src="img/a2-homedesktoplight.png" alt="Home, desktop, light"><figcaption>Desktop, light</figcaption></figure><figure><img src="img/a2-homedesktopdark.png" alt="Home, desktop, dark"><figcaption>Desktop, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/a2-homephonelight.png" alt="Home, phone, light"><figcaption>Phone, light (the first 844pt is the first screen)</figcaption></figure><figure><img src="img/a2-homephonedark.png" alt="Home, phone, dark"><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<section id="a2-button">
+<h2>Button page</h2>
+<div class="pair"><figure><img src="img/a2-buttondesktoplight.png" alt="Button page, desktop, light"><figcaption>Desktop, light</figcaption></figure><figure><img src="img/a2-buttondesktopdark.png" alt="Button page, desktop, dark"><figcaption>Desktop, dark</figcaption></figure></div>
+<div class="pair phones"><figure><img src="img/a2-buttonphonelight.png" alt="Button page, phone, light"><figcaption>Phone, light</figcaption></figure><figure><img src="img/a2-buttonphonedark.png" alt="Button page, phone, dark"><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<section id="next">
+<h2>Next, on your word</h2>
+<ul>
+<li>The other pages in A: Foundations (Materials, Colour, Type, Motion, Elevation, Spacing, Atmosphere, Overlays), Platforms, Get started, and the footer with the licence (MIT code, CC BY 4.0 documentation, pictures and Sketch files).</li>
+<li>Tablet width (768) beside desktop and phone, and the dark edge read from the file shape by shape.</li>
+</ul>
+</section>
+
+<h2 style="margin-top:72px">Earlier: the three directions (16 December)</h2>
+<section id="a">
+<h2>A · The prism</h2>
+<p>Dark-first, low density. Prismata's materials stacked as one object, the way Fluent and Spectrum render theirs, but live: one pane pressed in, one swelling on hover. Shown in Graphite.</p>
+<p class="meta">Tradeoff: the most memorable first screen, but dark-first undersells light mode, and the object is the heaviest thing to render.</p>
+<div class="pair"><figure><img src="img/a-home-dark.png" alt="Direction A home, dark"><figcaption>Home, dark</figcaption></figure><figure><img src="img/a-home-light.png" alt="Direction A home, light"><figcaption>Home, light</figcaption></figure></div>
+<div class="pair"><figure><img src="img/a-button-dark.png" alt="Direction A Button page, dark"><figcaption>Button page, dark</figcaption></figure><figure><img src="img/a-button-light.png" alt="Direction A Button page, light"><figcaption>Button page, light</figcaption></figure></div>
+</section>
+
+<section id="b">
+<h2>B · Made of glass (recommended)</h2>
+<p>Light-first, medium density. A working product (a side panel, cards, a dialog over Glimmer) made of Prismata surfaces, with a Resin bar to change the palette, the overlay and the atmosphere. Component pages show the component where it lives, with its controls beside it. Shown in Harbor.</p>
+<p class="meta">Tradeoff: the most proof that Prismata works, but the busiest. It must stay a product scene, or it slides toward a component-library showcase.</p>
+<div class="pair"><figure><img src="img/b-home-light.png" alt="Direction B home, light"><figcaption>Home, light</figcaption></figure><figure><img src="img/b-home-dark.png" alt="Direction B home, dark"><figcaption>Home, dark</figcaption></figure></div>
+<div class="pair"><figure><img src="img/b-button-light.png" alt="Direction B Button page, light"><figcaption>Button page, light</figcaption></figure><figure><img src="img/b-button-dark.png" alt="Direction B Button page, dark"><figcaption>Button page, dark</figcaption></figure></div>
+</section>
+
+<section id="c">
+<h2>C · The specimen</h2>
+<p>Editorial, low density. Huge type, a hairline grid, and one specimen a screen at large scale: the record's own button scaled four times, its lit edge, face, shade and rim keyed. Shown in Ember.</p>
+<p class="meta">Tradeoff: the calmest and most "design system", but the least instant wow, and it leans on large specimens being drawn perfectly.</p>
+<div class="pair"><figure><img src="img/c-home-light.png" alt="Direction C home, light"><figcaption>Home, light</figcaption></figure><figure><img src="img/c-home-dark.png" alt="Direction C home, dark"><figcaption>Home, dark</figcaption></figure></div>
+<div class="pair"><figure><img src="img/c-button-light.png" alt="Direction C Button page, light"><figcaption>Button page, light</figcaption></figure><figure><img src="img/c-button-dark.png" alt="Direction C Button page, dark"><figcaption>Button page, dark</figcaption></figure></div>
+</section>
+
+<section id="notes">
+<h2>What every direction keeps</h2>
+<ul>
+<li>Reads as a design system's site: doors (Foundations, Components, Platforms, Get started), never a list of components on the first screen; pictures and live material before values.</li>
+<li>4A: every component page has an Availability block, one row per library with a link button to its own docs, or Coming soon.</li>
+<li>3A: the footer will say code is MIT and documentation, pictures and Sketch files are CC BY 4.0.</li>
+<li>Prismata as drawn: materials framed per R-9 and R-10, buttons dipped when pressed and convex on hover, the dialog a Resin frame over Glimmer.</li>
+</ul>
+<h3>Claude's calls (override any)</h3>
+<ul>
+<li>Resting palettes: A Graphite, B Harbor, C Ember, so you see three; none rests on violet, as the design skills ask. All eight stay one click away and Prism remains Prismata's default.</li>
+<li>Library statuses are my reading today: React alpha, Rust in development, SwiftUI, Compose and Native planned. Docs addresses are filled in at build.</li>
+</ul>
+<h3>Not yet in the baseline (stand-ins)</h3>
+<ul>
+<li>Display type above 32pt (the record's scale stops there): drawn at the record's display weight and tracking.</li>
+<li>A site header: drawn as a Frost bar; the scaled 4x button in C is Sketch's scaling of the record's button.</li>
+</ul>
+<h3>Checked</h3>
+<p class="meta">Every board looked at in light and dark at 1x; overlaps and edges fixed over three passes. Not yet done at mockup stage: a scripted spacing measurement against the floors, 2x detail reads of the dark edges, and phone sizes.</p>
+</section>
+</main>
+</body>
+</html>

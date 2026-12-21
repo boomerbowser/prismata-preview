@@ -58,9 +58,6 @@ input[type=range]::-moz-range-track{height:8px;border:0;border-radius:99px;backg
 input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--pr-primary);}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2px solid var(--pr-rim);background:radial-gradient(circle,var(--pr-primary) 0 3px,var(--pr-surface) 3.5px 7px,transparent 8px),linear-gradient(135deg,var(--pr-control-light),var(--pr-control-color)),var(--pr-resin-fill);box-shadow:inset 0 2px 1px var(--pr-rim),0 2px 4px var(--pr-control-edge),0 5px 10px var(--pr-shadow-cast);}
 :root[dir=rtl] body input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to left,var(--pr-primary) 0 var(--pr-range-progress),var(--pr-primary-soft) var(--pr-range-progress) 100%);}
-.swatch::before{inset:8px;background:transparent;filter:none;}
-.palette-card::before{display:none;}
-.swatch{color:var(--pr-text);text-shadow:0 0 2px var(--pr-surface);}
 [data-effects=opaque] :is(button,a.pr-button,.pr-control,.pr-field-shell,.pr-resin-haze,.pr-status){background:var(--pr-surface);backdrop-filter:none;-webkit-backdrop-filter:none;}
 [data-effects=opaque] :is(button,a.pr-button,.pr-control,.pr-field-shell,.pr-resin-haze,.pr-status)::after{display:none;}
 @media(prefers-reduced-transparency:reduce){:is(button,a.pr-button,.pr-control,.pr-field-shell,.pr-resin-haze,.pr-status){background:var(--pr-surface);backdrop-filter:none;-webkit-backdrop-filter:none}:is(button,a.pr-button,.pr-control,.pr-field-shell,.pr-resin-haze,.pr-status)::after{display:none}}
@@ -74,17 +71,13 @@ nav a.pr-control{display:inline-flex;align-items:center;justify-content:center;p
 nav a.pr-control[aria-current]{text-decoration:none;}
 input[type=file]::file-selector-button{min-height:44px;padding:10px 16px;border:1px solid var(--pr-rim);border-radius:99px;color:var(--pr-text);background:linear-gradient(var(--pr-haze-fill),var(--pr-haze-fill)) padding-box,var(--pr-resin-fill);box-shadow:inset 1px 1px 2px var(--pr-rim),0 4px 8px var(--pr-shadow-contact);margin-inline-end:8px;cursor:pointer;}
 /* Palette colours are specimen content inside the Resin control. */
-.swatch::before{inset:5px;background:var(--swatch);border-radius:inherit;filter:none;}
-
-.palette-card::before{display:block;}
 
 /* Broad Resin frame, soft inset fill, and one shared plane for grouped actions. */
-.export-controls .pr-button{padding-inline:14px;}
 .pr-field-shell{box-shadow:inset 0 2px 1px var(--pr-rim),0 3px 5px var(--pr-control-edge),0 12px 24px var(--pr-shadow-contact);}
 :is(.pr-tag,.pr-resin-haze){padding:17px 24px;}
 .pr-tag{min-height:48px;}
-:is(.pr-dock,.segmented,.suite-tabs){position:relative;isolation:isolate;background:var(--pr-resin-fill);border:1px solid var(--pr-rim);border-radius:999px;padding:9px;gap:4px;box-shadow:var(--pr-shadow-float);backdrop-filter:blur(var(--pr-resin-blur)) saturate(var(--pr-resin-saturation));}
-:is(.pr-dock,.segmented,.suite-tabs)::before{content:'';position:absolute;inset:var(--pr-haze-inset);border-radius:inherit;z-index:-1;background:var(--pr-haze-fill);filter:blur(var(--pr-haze-feather));pointer-events:none;}
+:is(.pr-dock,.suite-tabs){position:relative;isolation:isolate;background:var(--pr-resin-fill);border:1px solid var(--pr-rim);border-radius:999px;padding:9px;gap:4px;box-shadow:var(--pr-shadow-float);backdrop-filter:blur(var(--pr-resin-blur)) saturate(var(--pr-resin-saturation));}
+:is(.pr-dock,.suite-tabs)::before{content:'';position:absolute;inset:var(--pr-haze-inset);border-radius:inherit;z-index:-1;background:var(--pr-haze-fill);filter:blur(var(--pr-haze-feather));pointer-events:none;}
 /* No rule here switches the Stone backing off .pr-dock-inner. components.md
    says .pr-dock-inner shares the Stone recipe, materials.md's prose says the
    same, and materials.md's table puts "a Haze content fill, or Stone if
@@ -93,11 +86,10 @@ input[type=file]::file-selector-button{min-height:44px;padding:10px 16px;border:
    context also blanks .pr-dock-inner.pr-stone, the "Stone on Resin" specimen
    on this site. The two rules that did so were removed 21 September 2026
    (Prismata D-16). */
-:is(.pr-dock,.segmented,.suite-tabs) button{border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:999px;color:var(--pr-text);}
-:is(.pr-dock,.segmented,.suite-tabs) button::before,:is(.pr-dock,.segmented,.suite-tabs) button::after{display:none;}
-:is(.pr-dock,.segmented,.suite-tabs) button:is([aria-pressed=true],[aria-selected=true]){background:var(--pr-primary);color:var(--pr-on-primary);box-shadow:0 3px 7px var(--pr-shadow-contact);}
+:is(.pr-dock,.suite-tabs) button{border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:999px;color:var(--pr-text);}
+:is(.pr-dock,.suite-tabs) button::before,:is(.pr-dock,.suite-tabs) button::after{display:none;}
+:is(.pr-dock,.suite-tabs) button:is([aria-pressed=true],[aria-selected=true]){background:var(--pr-primary);color:var(--pr-on-primary);box-shadow:0 3px 7px var(--pr-shadow-contact);}
 .pr-dock button{min-height:52px;padding:13px 18px;}
-.segmented button{min-height:44px;padding-inline:16px;}
 .suite-tabs{gap:2px;}
 .suite-tabs button{min-height:44px;padding:8px 16px;}
 
@@ -107,24 +99,17 @@ input[type=file]::file-selector-button{min-height:44px;padding:10px 16px;border:
 /* Menu rows are left-aligned, so the label starts at the same place on
    every row whether or not it is selected. */
 :is(.suite-menu,[role=menu]) button{padding-inline-start:24px;}
-.swatch{min-height:28px;}
-.swatch[aria-pressed=true],.palette-card[aria-pressed=true]{color:var(--pr-text);}
-.palette-card[aria-pressed=true]::before{background:var(--pr-haze-fill);}
 @media(max-width:600px){.pr-dock{padding:7px}.pr-dock button{padding:10px 9px;font-size:11px;min-height:44px}.suite-tabs{padding:7px}.suite-tabs button{padding:8px 5px}}
-[data-effects=opaque] :is(.pr-dock,.segmented,.suite-tabs){background:var(--pr-surface);backdrop-filter:none;}
-@media(prefers-reduced-transparency:reduce){:is(.pr-dock,.segmented,.suite-tabs){background:var(--pr-surface);backdrop-filter:none}}
+[data-effects=opaque] :is(.pr-dock,.suite-tabs){background:var(--pr-surface);backdrop-filter:none;}
+@media(prefers-reduced-transparency:reduce){:is(.pr-dock,.suite-tabs){background:var(--pr-surface);backdrop-filter:none}}
 /* Selection is a Highlight ring. Chromium paints an opaque Canvas-coloured
    backplate behind text in forced colours; a Highlight fill puts HighlightText
    on that backplate, and where the palette makes those two the same colour the
    label disappears. CanvasText on Canvas is legible against the backplate by
    construction, so the ring carries the state. This matches what .pr-dock
    already does in prismata.css. */
-@media(forced-colors:active){:is(.pr-dock,.segmented,.suite-tabs){background:Canvas;border:1px solid ButtonText;box-shadow:none;backdrop-filter:none}:is(.pr-dock,.segmented,.suite-tabs)::before{display:none}:is(.pr-dock,.segmented,.suite-tabs) button:is([aria-pressed=true],[aria-selected=true]){background:Canvas!important;color:CanvasText!important;outline:2px solid Highlight;outline-offset:-3px}}
+@media(forced-colors:active){:is(.pr-dock,.suite-tabs){background:Canvas;border:1px solid ButtonText;box-shadow:none;backdrop-filter:none}:is(.pr-dock,.suite-tabs)::before{display:none}:is(.pr-dock,.suite-tabs) button:is([aria-pressed=true],[aria-selected=true]){background:Canvas!important;color:CanvasText!important;outline:2px solid Highlight;outline-offset:-3px}}
 /* Specimen swatches retain their actual colours. */
-button.swatch{min-height:32px;height:32px;}
-button.swatch::before{background:var(--swatch);filter:none;inset:5px;}
-button.palette-card[aria-pressed=true]{color:var(--pr-text);}
-button.palette-card[aria-pressed=true]::before{background:var(--pr-haze-fill);}
 /* Native fields retain their material paint; badges identify entry and requirements. */
 span.pr-field-shell{border-color:var(--pr-rim);}
 span.pr-field-shell::after{background-image:radial-gradient(ellipse at 12% 0%,var(--pr-control-light),transparent 75%),linear-gradient(135deg,var(--pr-control-color),transparent 60%,var(--pr-control-light));background-size:100% 100%,100% 100%;background-position:0 0,0 0;background-repeat:no-repeat;}
@@ -151,7 +136,7 @@ span.pr-status>span{display:inline-grid;place-items:center;min-width:24px;height
 :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,
 span.pr-field-shell:focus-within,
 .suite-switch input:focus-visible+.switch-track,
-:is(.pr-dock,.segmented,.suite-tabs) button:focus-visible{outline:2px solid var(--pr-focus-core);outline-offset:3px;box-shadow:inset 0 2px 1px var(--pr-rim),var(--pr-focus-ring);}
+:is(.pr-dock,.suite-tabs) button:focus-visible{outline:2px solid var(--pr-focus-core);outline-offset:3px;box-shadow:inset 0 2px 1px var(--pr-rim),var(--pr-focus-ring);}
 span.pr-field-shell :is(input,select,textarea):focus-visible{outline:0;box-shadow:none;}
 /* Each indicator is a small Resin shell with its own Haze reading fill. */
 /* Haze filling a Resin frame is recessed. A Haze fill inside a Resin frame is
@@ -221,8 +206,6 @@ span.pr-field-shell :is(input,select,textarea):focus-visible{outline:0;box-shado
 .pr-indicator[data-kind=selection]::before,.pr-indicator[data-kind=selection]::after{content:none;display:none;}
 :is(button[aria-pressed=true],button[aria-selected=true],button[aria-checked=true],[role=tab][aria-selected=true]){font-weight:800;}
 /* Round specimen swatches cannot carry a weight change; they take a ring gap instead. */
-button.swatch>.pr-indicator[data-kind=selection]{display:none;}
-button.swatch[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--pr-surface),0 0 0 2px var(--pr-primary);}
 
 
 span.pr-field-shell:has(> .pr-indicator){padding-inline-end:40px;}
@@ -232,8 +215,6 @@ span.pr-field-shell:focus-within>.pr-indicator::after{content:'●';font-size:9p
 span.pr-field-shell:has(:is([required],[aria-required=true]))>.pr-indicator::after{content:'*';font-size:19px;}
 span.pr-field-shell:has([aria-invalid=true])>.pr-indicator::after{content:'!';font-size:15px;}
 :is(button[aria-pressed],button[aria-selected],button[aria-checked],a.pr-control[aria-current]){text-decoration:none;}
-
-.palette-card[aria-pressed=true] strong::after{content:none;}
 #suite-chip[aria-pressed=true]::after{content:'';}
 .suite-menu button[aria-checked=true]::after{content:none;}
 [data-effects=opaque] .pr-indicator{background:var(--pr-surface);backdrop-filter:none;}
@@ -241,10 +222,10 @@ span.pr-field-shell:has([aria-invalid=true])>.pr-indicator::after{content:'!';fo
 /* Prismata 2.6.0's selection pill keeps its primary fill when effects are opaque:
    it is not a material, and the rule above, loaded after prismata.css at the
    same specificity, painted it with the surface, and the white label on it
-   disappeared (caught by the playground-opaque frame). */
+   disappeared (caught by the opaque frame of the retired Playground). */
 [data-effects=opaque] .pr-indicator.pill{background:var(--pr-primary);}
 @media(prefers-reduced-transparency:reduce){.pr-indicator{background:var(--pr-surface);backdrop-filter:none}.pr-indicator::before{filter:none}}
-@media(forced-colors:active){.pr-indicator{background:Canvas;color:CanvasText;border:1px solid ButtonText;box-shadow:none;backdrop-filter:none}.pr-indicator::before{display:none}:is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,span.pr-field-shell:focus-within,.suite-switch input:focus-visible+.switch-track,:is(.pr-dock,.segmented,.suite-tabs) button:focus-visible{outline:2px solid Highlight;box-shadow:none}}
+@media(forced-colors:active){.pr-indicator{background:Canvas;color:CanvasText;border:1px solid ButtonText;box-shadow:none;backdrop-filter:none}.pr-indicator::before{display:none}:is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,span.pr-field-shell:focus-within,.suite-switch input:focus-visible+.switch-track,:is(.pr-dock,.suite-tabs) button:focus-visible{outline:2px solid Highlight;box-shadow:none}}
 
 /* Pill padding is generous by default; narrow viewports keep the shape but stop
    short labels from wrapping inside the capsule. */

@@ -85,6 +85,11 @@
   ],
   "redirects": [
     {
+      "source": "/playground.html",
+      "destination": "/docs/colors.html",
+      "permanent": true
+    },
+    {
       "source": "/docs/icons.html",
       "destination": "/docs/typography.html#icons",
       "permanent": true

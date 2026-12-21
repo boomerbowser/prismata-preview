@@ -61,11 +61,11 @@
       "status": "pass"
     },
     {
-      "name": "Main preview fits 320px with semantic badges and visible focus",
+      "name": "A required field keeps its badges and visible focus at 320px",
       "status": "pass"
     },
     {
-      "name": "Mirage dialog remains visible across repeated real preview openings",
+      "name": "Overlay dialog remains visible across repeated real preview openings",
       "status": "pass"
     }
   ]

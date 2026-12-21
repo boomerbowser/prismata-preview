@@ -32,7 +32,7 @@ corrected in the library and reaches the site with the next release.
 2. Vite builds each page's browser script into `dist/build/` and copies
    `website/` into `dist/`.
 3. Every page is rendered to HTML from its Vue component and written to the
-   address it has always had (`docs/tokens.html`, `playground.html`). A page
+   address it has always had (`docs/tokens.html`, `motion.html`). A page
    reads complete with scripting off. In the browser, Vue takes over the HTML
    it was sent; there is no client-side router, and every link is a page load.
 4. The search index is written from the rendered pages.
@@ -70,7 +70,7 @@ browser could not take a page over exactly as the build rendered it; build with
 
 The library comes from npm, as it does for any other consumer. The site renders
 only what the published package contains, and states the installed version in
-every footer and on the Playground's canvas; neither is typed by hand.
+every footer; it is never typed by hand.
 
 `vercel.json` declares `installCommand: "npm ci"`, `buildCommand: "npm run build"`
 and `outputDirectory: "dist"`. The deployment installs the library and the

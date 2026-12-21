@@ -20,7 +20,7 @@
 import { chromium } from 'playwright';
 
 const ORIGIN = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
-const PAGES = ['index.html', 'playground.html', 'motion.html', 'docs/materials.html', 'docs/components.html', 'docs/motion.html'];
+const PAGES = ['index.html', 'components/actions.html', 'motion.html', 'docs/materials.html', 'docs/components.html', 'docs/motion.html'];
 
 /* Runs in the page before any of its scripts. */
 const probe = () => {
@@ -60,7 +60,7 @@ for (const path of PAGES) {
 {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await page.addInitScript(probe);
-  await page.goto(`${ORIGIN}/playground.html`, { waitUntil: 'load' });
+  await page.goto(`${ORIGIN}/docs/materials.html`, { waitUntil: 'load' });
   const result = await page.evaluate(async () => {
     const shaders = window.PrismataShaders;
     const log = window.__shaders;

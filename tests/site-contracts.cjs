@@ -38,7 +38,6 @@ const COMPONENT_WIDTHS = new Map([
   [860, 'the documentation shell drops its sidebar'],
   [700, 'the reference image strip goes from three across to two'],
   [450, 'the reference image strip goes to one'],
-  [360, 'the playground stage on the narrowest phones: the dock drops its icons and a specimen card stacks its note'],
 ]);
 
 check('every breakpoint in site.css and hub.css is a token or a named exception', () => {
@@ -97,8 +96,8 @@ check('the halo this site renders is the halo the library exports', () => {
  * colour the day 3.1.0 restored it. The list of variants is therefore read
  * from the installed stylesheet, never written here.
  *
- * A button may also carry classes of the site's own (`hub-playground`,
- * `palette-use`); those must have a rule in the site's stylesheets.
+ * A button may also carry classes of the site's own (`tiny-button`,
+ * `a-swatch`); those must have a rule in the site's stylesheets.
  *
  * Read from the components rather than the built pages, because the built
  * pages are output: fixing them without fixing the source puts the class back

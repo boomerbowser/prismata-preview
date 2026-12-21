@@ -1,7 +1,7 @@
 {
   "scope": "What a reader can do on each page, done in headless Chromium against the built site; not accessibility or cross-browser certification",
-  "cases": 58,
-  "passed": 58,
+  "cases": 37,
+  "passed": 37,
   "failed": 0,
   "consoleErrors": 0,
   "results": [
@@ -50,59 +50,27 @@
       "status": "pass"
     },
     {
-      "name": "playground opens in saved palette",
+      "name": "the palette menu opens on the current palette",
       "status": "pass"
     },
     {
-      "name": "audit rendered",
+      "name": "escape closes the palette menu, focus returns",
       "status": "pass"
     },
     {
-      "name": "config names version",
+      "name": "the palette menu chooses, saves and closes",
       "status": "pass"
     },
     {
-      "name": "dark mode",
+      "name": "the mode switch turns the page",
       "status": "pass"
     },
     {
-      "name": "radius applies",
+      "name": "the next page opens in the chosen palette and mode",
       "status": "pass"
     },
     {
-      "name": "compact",
-      "status": "pass"
-    },
-    {
-      "name": "scene switches",
-      "status": "pass"
-    },
-    {
-      "name": "announces",
-      "status": "pass"
-    },
-    {
-      "name": "dialog opens with copy",
-      "status": "pass"
-    },
-    {
-      "name": "dialog closes, focus returns",
-      "status": "pass"
-    },
-    {
-      "name": "export inspected",
-      "status": "pass"
-    },
-    {
-      "name": "rename",
-      "status": "pass"
-    },
-    {
-      "name": "narrow canvas keeps its indicator",
-      "status": "pass"
-    },
-    {
-      "name": "reset",
+      "name": "the mode switch hands back to the system",
       "status": "pass"
     },
     {
@@ -175,58 +143,6 @@
     },
     {
       "name": "motion mode saves",
-      "status": "pass"
-    },
-    {
-      "name": "the canvas states the installed version",
-      "status": "pass"
-    },
-    {
-      "name": "atmosphere style is worn and saved",
-      "status": "pass"
-    },
-    {
-      "name": "a colour that is not one is refused",
-      "status": "pass"
-    },
-    {
-      "name": "a palette is generated and worn",
-      "status": "pass"
-    },
-    {
-      "name": "the generated palette clears the audit",
-      "status": "pass"
-    },
-    {
-      "name": "a generated palette exports under its own name",
-      "status": "pass"
-    },
-    {
-      "name": "the theme downloads",
-      "status": "pass"
-    },
-    {
-      "name": "fidelity full is the canvas's alone",
-      "status": "pass"
-    },
-    {
-      "name": "fidelity lite is the canvas's alone",
-      "status": "pass"
-    },
-    {
-      "name": "fidelity baseline is the canvas's alone",
-      "status": "pass"
-    },
-    {
-      "name": "reduced transparency renders the canvas at baseline",
-      "status": "pass"
-    },
-    {
-      "name": "the front page wears a generated palette and checks none of the eight",
-      "status": "pass"
-    },
-    {
-      "name": "reset restores the site defaults (Graphite)",
       "status": "pass"
     },
     {

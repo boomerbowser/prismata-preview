@@ -181,15 +181,14 @@ for (const frame of frames) {
         void select.offsetHeight;
         select.style.display = display;
       }
-      /* The Playground's canvas states the installed library's version. That
-         is supposed to change with every release, and a frame that held it
+      /* Every footer states the installed library's version. That is
+         supposed to change with every release, and a frame that held it
          would stop every release at this gate for a label nobody needs to
-         look at. The frames photograph a fixed one; `verify:behaviour` holds
-         the real label to the installed version. */
+         look at. The frames photograph a fixed one. */
       if (pinVersion) {
-        for (const label of document.querySelectorAll('.stage-actions .version')) label.textContent = 'Prismata 0.0.0';
-        /* The front page states it too, in its first screen. */
-        for (const fact of document.querySelectorAll('.frontis-fact')) fact.textContent = fact.textContent.replace(/\d+\.\d+\.\d+[\w.-]*/, '0.0.0');
+        for (const fact of document.querySelectorAll('.a-footer-base p')) {
+          for (const text of fact.childNodes) if (text.nodeType === Node.TEXT_NODE) text.data = text.data.replace(/\d+\.\d+\.\d+[\w.-]*/, '0.0.0');
+        }
       }
       void document.body.offsetHeight;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

@@ -28,7 +28,7 @@ const shortcut = ref('Meta+K');
 const mounted = ref(false);
 const dark = computed(() => mounted.value && preferences.mode === 'dark');
 /* Choosing the mode the system already shows hands the choice back to the
-   system, so the page follows it again (Auto in the Playground). */
+   system, so the page follows it again. */
 function toggleMode() {
   const next = effectiveMode() === 'dark' ? 'light' : 'dark';
   const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

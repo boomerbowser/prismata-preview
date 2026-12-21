@@ -20,7 +20,8 @@
  *            (exports/review/depth-reading-palettes.txt, R-51 1a).
  *   motion   The loading ring and the skeleton's glint sampled at the record's frame times
  *            (handoff/reference/loading-motion.json, skeleton.json).
- *   overlays Each overlay's values against the record, and the accessible form (R-60).
+ *   overlays Each overlay's values against the record, and the accessible form (R-60); then each
+ *            overlay as pixels against its board in document 01 (P-51 A: within 2.0 levels).
  *   glass    The all-palettes button board as pixels (P-51 A, item 2): Chromium with the full
  *            fidelity tier (core's measured bend) against Sketch's own export of the board, in
  *            levels of 255, over each shell's outer 10pt and its inside (the label left out: that is
@@ -119,14 +120,23 @@ function reference(palette) {
     out[mode] = {}; for (const m of block.matchAll(/(--pr-button-[a-z-]+):\s*([\s\S]*?);/g)) out[mode][m[1]] = m[2].trim();
     if (mode === 'dark' && R44 && R44.palettes.includes(palette))
       for (const name of ['--pr-button-hover-shadow', '--pr-button-hover-face-shadow', '--pr-button-pressed-shadow']) out[mode][name] = boosted(out[mode][name], R44.boost);
-    for (const [name, v] of Object.entries(out[mode])) if (/shadow$/.test(name)) out[mode][name] = asDrawn(v, name !== '--pr-button-hover-face-shadow');
+    for (const [name, v] of Object.entries(out[mode])) if (/shadow$/.test(name)) {
+      /* A standalone button has no border: its rim (seed control.shell.rim, the palette's rim
+         role) is the top inset layer of a list whose inner layers start at the outer edge. */
+      const st = /^--pr-button-(default|hover|pressed|loading)-shadow$/.exec(name);
+      if (st) out[mode][`--pr-button-${st[1]}-glass`] = asDrawn(v, false);
+      out[mode][name] = asDrawn(v, name !== '--pr-button-hover-face-shadow');
+    }
+    const rim = SEED.palettes[palette][mode].colours[SEED.control.shell.rim];
+    out[mode].rimLayer = `inset 0 0 0 1px rgba(${rim.rgb.join(', ')}, ${rim.alpha})`;
   }
   return out;
 }
 /* What CSS must write to paint the boards' layers. Sketch paints the record's list last-on-top
-   and CSS first-on-top, so the order reverses. The shell's rim is a 1px border in CSS (Sketch
-   strokes it inside the shape), which starts inset shadows 1px in; a -1px spread puts them back
-   at the outer edge. The face has no border. */
+   and CSS first-on-top, so the order reverses. Where a shell's rim is a 1px border in CSS (Sketch
+   strokes it inside the shape), inset shadows start 1px in and a -1px spread puts them back at
+   the outer edge. A standalone button draws its rim as its list's top layer instead, with no
+   border and no spread. The face has no border. */
 const SIGMA_PER_BLUR = 0.435; // build.js: Sketch draws a blur radius R as sigma 0.435R, CSS as R/2
 const asDrawn = (list, rimmed) => splitTop(list.replace(/\/\*[\s\S]*?\*\//g, '')).reverse()
   .map((l) => (/^inset\b/.test(l) ? l.replace(/^(inset\s+\S+\s+\S+\s+)([\d.]+)px/, (m, head, b) => `${head}${+(b * 2 * SIGMA_PER_BLUR).toFixed(4)}px${rimmed ? ' -1px' : ''}`) : l)).join(', ');
@@ -193,15 +203,17 @@ if (!only || only === 'values') {
       await drawPanel(); await page.waitForTimeout(400);
       const computed = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pr-button[data-v="neutral"]')].map((b) => [b.dataset.s, getComputedStyle(b).boxShadow])));
       for (const [name, want] of Object.entries(ref[mode])) {
+        if (name === 'rimLayer') continue;
         const got = resolved[name]; n++;
-        const r = /shadow$/.test(name) ? compareShadows(got, want) : /gradient\(/.test(want) ? compareGradient(got, want) : compareTokens(got, want);
+        const r = /(shadow|glass)$/.test(name) ? compareShadows(got, want) : /gradient\(/.test(want) ? compareGradient(got, want) : compareTokens(got, want);
         const ok = r.same ?? (r.sameSet && r.order); if (ok) same++; else if (r.sameSet) setOnly++;
         rows.push({ palette, mode, name, ok, ...r, got, want });
       }
       for (const [state] of STATES) {
         const name = `--pr-button-${state}-shadow`; n++;
-        const r = compareShadows(computed[state], ref[mode][name]); const ok = r.sameSet && r.order; if (ok) same++; else if (r.sameSet) setOnly++;
-        rows.push({ palette, mode, name: `computed box-shadow, ${state}`, ok, ...r, got: computed[state], want: ref[mode][name] });
+        const want = `${ref[mode].rimLayer}, ${ref[mode][`--pr-button-${state}-glass`]}`;
+        const r = compareShadows(computed[state], want); const ok = r.sameSet && r.order; if (ok) same++; else if (r.sameSet) setOnly++;
+        rows.push({ palette, mode, name: `computed box-shadow, ${state}`, ok, ...r, got: computed[state], want });
       }
     }
   }
@@ -322,6 +334,45 @@ if (!only || only === 'overlays') {
   save('overlays', checks);
   summary.sections.overlays = { checks: checks.length, pass: checks.filter((c) => c.ok).length };
   console.log(`overlays: ${checks.filter((c) => c.ok).length} of ${checks.length} paint their token (the accessible form, unblurred, when reduced)`); for (const c of checks.filter((x) => !x.ok)) console.log(`  ✗ ${c.name} ${c.mode} reduced=${c.reduced}: ${c.paint.slice(0, 80)} against ${c.token.slice(0, 80)}, blur ${c.blur}`);
+}
+
+/* ---- overlays as pixels (P-51 A, item 2: overlays within 2.0 levels) -------------------------- */
+/* Each "Overlay / <name> / Prism / <mode>" board (document 01) is a page under its overlay, with a
+   dialog above. Core draws the same Plastic with the overlay over it, and the two are compared
+   where nothing else is drawn: every pixel more than 12pt from the frame of any layer other than
+   the Plastic and the overlay itself. */
+if (!only || only === 'overlays') {
+  const doc = join(BASELINE, 'Prismata Baseline', '01 Foundations.sketch');
+  const tmp = mkdtempSync(join(tmpdir(), 'conf-ov-')); const copy = join(tmp, 'doc.sketch'); copyFileSync(doc, copy);
+  execFileSync('unzip', ['-q', '-o', copy, '-d', join(tmp, 'u')]);
+  const boards = readdirSync(join(tmp, 'u', 'pages')).flatMap((f) => JSON.parse(readFileSync(join(tmp, 'u', 'pages', f), 'utf8')).layers)
+    .filter((b) => /^Overlay \/ [A-Za-z]+ \/ Prism \/ (Light|Dark)$/.test(b.name));
+  execFileSync('/Applications/Sketch.app/Contents/MacOS/sketchtool', ['export', 'artboards', copy, `--items=${boards.map((b) => b.do_objectID).join(',')}`, '--formats=png', '--scales=2', '--use-id-for-name', `--output=${join(tmp, 'png')}`], { stdio: 'ignore' });
+  const MARGIN = 12, OVERLAY_TOL = 2.0, rows = [];
+  for (const b of boards) {
+    const [, name, , M] = b.name.split(' / '), mode = M.toLowerCase();
+    const others = b.layers.filter((l) => l.name !== 'Plastic' && !/^Overlay \//.test(l.name)).map((l) => [l.frame.x - MARGIN, l.frame.y - MARGIN, l.frame.x + l.frame.width + MARGIN, l.frame.y + l.frame.height + MARGIN]);
+    await setTheme('prism', mode);
+    await page.evaluate(([name, w, h]) => { document.getElementById('stage').innerHTML = `<div id="ov" class="pr-plastic" data-prismata-overlay="${name}" style="position:relative;width:${w}px;height:${h}px;overflow:hidden"><div class="pr-overlay" style="position:absolute;inset:0"></div></div>`; }, [name.toLowerCase(), b.frame.width, b.frame.height]);
+    await page.waitForTimeout(300);
+    const web = (await page.locator('#ov').screenshot({ animations: 'disabled' })).toString('base64');
+    const board = readFileSync(join(tmp, 'png', `${b.do_objectID}@2x.png`)).toString('base64');
+    const r = await page.evaluate(async ([web, board, others]) => {
+      const load = async (b64) => { const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode(); const c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d'); x.drawImage(img, 0, 0); return { d: x.getImageData(0, 0, img.width, img.height).data, W: img.width, H: img.height }; };
+      const A = await load(web), B = await load(board); let sum = 0, n = 0; const signed = [0, 0, 0];
+      for (let y = 0; y < Math.min(A.H, B.H); y++) for (let x = 0; x < Math.min(A.W, B.W); x++) {
+        const px = x / 2, py = y / 2; if (others.some(([x0, y0, x1, y1]) => px >= x0 && px < x1 && py >= y0 && py < y1)) continue;
+        const ia = (y * A.W + x) * 4, ib = (y * B.W + x) * 4;
+        sum += (Math.abs(A.d[ia] - B.d[ib]) + Math.abs(A.d[ia + 1] - B.d[ib + 1]) + Math.abs(A.d[ia + 2] - B.d[ib + 2])) / 3; n++;
+        for (let k = 0; k < 3; k++) signed[k] += A.d[ia + k] - B.d[ib + k];
+      }
+      return { mean: +(sum / n).toFixed(2), pixels: n, signed: signed.map((v) => +(v / n).toFixed(1)) };
+    }, [web, board, others]);
+    rows.push({ name, mode, ...r, ok: r.mean <= OVERLAY_TOL });
+  }
+  save('overlay-pixels', rows);
+  summary.sections.overlayPixels = { of: rows.length, within: rows.filter((r) => r.ok).length, tolerance: OVERLAY_TOL };
+  console.log(`overlays as pixels: ${rows.filter((r) => r.ok).length} of ${rows.length} within ${OVERLAY_TOL} levels`); for (const r of rows) console.log(`  ${r.ok ? '✓' : '✗'} ${r.name} ${r.mode}: ${r.mean} levels over ${r.pixels} pixels (signed ${r.signed.join(', ')})`);
 }
 
 /* ---- glass ----------------------------------------------------------------------------------- */

@@ -62,6 +62,45 @@ body { margin: 0; color: var(--pr-text); }
 .a-search { margin-inline-start: auto; }
 .a-menu-toggle { display: none; margin-inline-start: auto; }
 
+/* The reader's appearance: the palette menu and the light/dark toggle, round Resin controls
+   16px after Search (the bar's 32px gap, less 16). */
+.a-appearance { display: flex; align-items: center; gap: 8px; margin-inline-start: -16px; }
+.a-palette { position: relative; }
+.a-palette-dot { display: block; inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--pr-primary); box-shadow: inset 0 0 0 1px var(--pr-edge); }
+.a-mode-toggle svg { inline-size: 24px; block-size: 24px; }
+/* Between the phone layout and a full desktop (the shell's lg) the bar holds four doors,
+   Search and two controls: its gaps close from 32px to 20px so nothing wraps or leaves the
+   bar. The phone layout restores its own. */
+@media (max-width: 1150px) {
+  .a-header, .a-doors { gap: 20px; }
+  .a-doors { margin-inline-start: 0; }
+  .a-door { white-space: nowrap; }
+  .a-appearance { margin-inline-start: -12px; }
+}
+.a-mode-moon, :root[data-prismata-mode=dark] .a-mode-sun { display: none; }
+:root[data-prismata-mode=dark] .a-mode-moon { display: block; }
+/* The menu (catalogue: Menu): a Frost popover of the palettes, Haze rows, each row keeping
+   room at its start for the check so ticking one never moves its name. */
+.a-palette-menu {
+  position: absolute; inset-block-start: calc(100% + 12px); inset-inline-end: -8px; z-index: 50;
+  display: grid; gap: 2px; min-inline-size: 216px; padding: 8px; box-sizing: border-box; border-radius: 24px;
+  transform-origin: top right;
+  transition: opacity calc(240ms / var(--pr-motion-speed, 1)) var(--pr-ease-enter, ease-out),
+    translate calc(240ms / var(--pr-motion-speed, 1)) var(--pr-ease-enter, ease-out);
+}
+@starting-style { .a-palette-menu { opacity: 0; translate: 0 -8px; } }
+:root[data-motion=reduce] .a-palette-menu { transition: none; }
+.a-palette-row {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 0 16px 0 12px; box-sizing: border-box;
+  border: 0; border-radius: 16px; background: none; color: var(--pr-text); font: inherit; font-size: 15px; font-weight: 600; text-align: start; cursor: pointer;
+}
+.a-palette-row:is(:hover, :focus-visible) { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-raised); outline: none; }
+:root[data-prismata-modality=keyboard] .a-palette-row:focus-visible { box-shadow: var(--pr-shadow-raised), var(--pr-focus-ring); }
+.a-palette-check { inline-size: 20px; block-size: 20px; flex: none; visibility: hidden; }
+.a-palette-row[aria-checked=true] .a-palette-check { visibility: visible; }
+.a-palette-row[aria-checked=true] { font-weight: 750; }
+.a-swatch-ink.a-palette-ink { inline-size: 20px; block-size: 20px; flex: none; box-shadow: inset 0 0 0 1px var(--pr-edge); }
+
 /* ---- The rail: a Frost panel; the current page on raised Haze (R-9) ----- */
 
 .a-rail {
@@ -75,6 +114,11 @@ body { margin: 0; color: var(--pr-text); }
 .a-rail-row:hover { color: var(--pr-text); }
 .a-rail-row[aria-current=page] { color: var(--pr-text); font-weight: 750; }
 .a-rail-group + .a-rail-group { margin-top: 16px; }
+/* A category's components, under the category while the reader is in it: indented under its
+   label, a hairline down their leading edge, as a list inside the list. */
+.a-rail-open { color: var(--pr-text); font-weight: 750; }
+.a-rail .a-rail-children { margin: 4px 0 8px 16px; padding-inline-start: 8px; border-inline-start: 1px solid var(--pr-edge); }
+.a-rail-child { font-size: 15px; }
 /* On a wide screen the rail is the current section's pages; the menu (the
    same element, on a phone) is the whole site. */
 .a-rail-group:not([data-current-section]), .a-rail-search { display: none; }
@@ -432,9 +476,13 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
    move into the menu, which the Menu button opens over the page. */
 @media (max-width: 850px) {
   .a-page { padding: 12px 12px 16px; }
-  .a-header { top: 12px; min-height: 64px; padding: 0 8px 0 24px; }
+  .a-header { top: 12px; min-height: 64px; padding: 0 8px 0 24px; gap: 32px; }
   .a-doors, .a-search { display: none; }
-  .a-menu-toggle { display: inline-flex; }
+  .a-appearance { margin-inline-start: auto; }
+  /* The menu opens from the bar's end, not under its button, so it stays on a phone's screen. */
+  .a-palette { position: static; }
+  .a-palette-menu { inset-inline-end: 8px; }
+  .a-menu-toggle { display: inline-flex; margin-inline-start: -16px; }
   .a-body, .a-body.a-layout-doc.has-rail { display: block; padding-top: 0; }
   .a-rail { display: none; position: static; max-height: none; margin-top: 12px; }
   .a-page[data-menu-open] .a-rail { display: block; }
@@ -559,8 +607,10 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
    text starts 16pt after it (the magnifier's 24pt box: 56pt); the text ends 16pt before the
    trailing parts, which take 36pt each (52pt for one, 88pt for a stepper's two) */
 .a-model-wellbox > :first-child { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding-inline-start: calc(24px + var(--a-lead, 0) * 32px); padding-inline-end: calc(24px + var(--a-trail, 0) * 36px - min(var(--a-trail, 0), 1) * 8px); }
-.a-model-lead, .a-model-trail { position: absolute; inset-block: 0; display: flex; align-items: center; gap: 16px; pointer-events: none; }
-.a-model-lead { inset-inline-start: 16px; }
+/* A field's leading and trailing slots. Scoped to the well: the Lead component's part is
+   also called "Lead", and its text took this rule and collapsed. */
+.a-model-wellbox > :is(.a-model-lead, .a-model-trail) { position: absolute; inset-block: 0; display: flex; align-items: center; gap: 16px; pointer-events: none; }
+.a-model-wellbox > .a-model-lead { inset-inline-start: 16px; }
 /* the trailing 18pt glyph's box (27pt) stands 16pt in, so the glyph itself is 20.5pt in */
 .a-model-trail { inset-inline-end: 20.5px; }
 /* the slots here are the baseline's boxes, so core's R-66 room around a sprite glyph is already
@@ -4306,4 +4356,36 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
   .a-states [data-model-state] > [data-component=stock-indicator] { zoom: 0.89; }
   .a-states [data-model-state] > [data-component=checkout-steps] { zoom: 0.67; }
   .a-states [data-model-state] > [data-component=checkout-steps]:is([data-state=complete], [data-state=error]) { zoom: 0.62; }
+}
+
+/* ---- A component category: its components at rest, on a Frost plate ------ */
+
+.a-category-count { margin: 24px 0 16px; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--pr-muted); }
+.a-category {
+  list-style: none; margin: 0; padding: 16px; border-radius: var(--pr-radius);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 264px), 1fr)); gap: 16px;
+}
+/* The tile takes the press: its name's link covers it (a specimen holds controls and links of
+   its own, so the tile cannot be one link around them). */
+.a-category-tile { position: relative; display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; padding: 16px 20px 20px; box-sizing: border-box; }
+.a-category-stage {
+  display: grid; place-items: center; block-size: 184px; margin: 0 0 8px; overflow: hidden;
+  pointer-events: none; user-select: none;
+}
+/* A component with no appearance of its own (behaviour only). */
+.a-category-stage[data-empty]::after { content: 'Behaviour only, nothing drawn'; font-size: 13px; font-weight: 600; color: var(--pr-muted); }
+.a-category-name { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 700; }
+.a-category-name a { color: var(--pr-text); text-decoration: none; }
+.a-category-name a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.a-category-line { margin: 0; font-size: 14px; line-height: 1.5; color: var(--pr-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.a-category-tile:hover .a-category-name a { text-decoration: underline; text-underline-offset: 4px; }
+.a-category-tile:has(a:focus-visible) {
+  outline: var(--pr-focus-core-width) solid var(--pr-focus-core); outline-offset: var(--pr-focus-core-offset);
+}
+.a-category-name a:focus-visible { outline: none; }
+@media (max-width: 600px) { .a-category { padding: 8px; gap: 8px; } }
+@media (forced-colors: active) { .a-category-tile { border: 1px solid CanvasText; } }
+/* A palette's dot is the palette: forced colours keep it, with a system-coloured ring. */
+@media (forced-colors: active) {
+  .a-palette-dot, .a-palette-ink { forced-color-adjust: none; box-shadow: 0 0 0 1px CanvasText; }
 }

@@ -7,7 +7,9 @@
  *
  * The server renders every page in the library's defaults, and a page first
  * hydrates in them too, so what Vue expects is what the server sent. The saved
- * record is read once the page has mounted.
+ * record is read once the page has mounted. Before that, the document's head
+ * has already applied the mode and the theme (FIRST_PAINT, below) to <html>,
+ * which Vue does not render, so the first paint is the reader's own.
  */
 import { reactive, readonly } from 'vue';
 import { SITE_DEFAULTS } from '../site.js';
@@ -96,11 +98,29 @@ export function resetPreferences() {
   savePreferences();
 }
 
+/* The theme the next page paints before it runs a script of its own: this
+   state resolved in both modes, kept beside the record. The document's head
+   (FIRST_PAINT) reads it, so a reader in dark mode, or with a palette of their
+   own, never sees the site's defaults first. Written a moment after the last
+   change, so a slider dragged across its range writes it once. */
+export const PAINT_KEY = `${STORAGE_KEY}:paint`;
+let paintTimer = 0;
+function savePaint() {
+  clearTimeout(paintTimer);
+  paintTimer = setTimeout(() => {
+    const { state } = store;
+    try {
+      localStorage.setItem(PAINT_KEY, JSON.stringify({ light: library().resolve(state, 'light'), dark: library().resolve(state, 'dark') }));
+    } catch { /* the record still holds the choice; the next page shows it once it runs */ }
+  }, 250);
+}
+
 export function savePreferences() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store.state));
     store.storage = true;
   } catch { store.storage = false; }
+  savePaint();
 }
 
 /** Apply again without a change of state: the system's appearance or motion
@@ -108,3 +128,16 @@ export function savePreferences() {
 export const reapplyPreferences = apply;
 
 export const preferences = readonly(store);
+
+/* Run inline at the top of every page's head, before the first paint: the
+   saved mode, or the system's when the reader has not chosen one, and the
+   saved theme for that mode. Plain ES5 in a string, as the build inlines it. */
+export const FIRST_PAINT = `(function(){try{var r=document.documentElement,`
+  + `s=JSON.parse(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||'null')||{},`
+  + `m=s.mode==='light'||s.mode==='dark'?s.mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),`
+  + `p=JSON.parse(localStorage.getItem(${JSON.stringify(PAINT_KEY)})||'null');`
+  + `r.setAttribute('data-prismata-mode',m);r.style.colorScheme=m;`
+  + `if(p&&p[m])for(var k in p[m])r.style.setProperty(k,p[m][k]);`
+  + `if(s.reduceMotion)r.setAttribute('data-motion','reduce');if(s.reduced)r.setAttribute('data-effects','opaque');`
+  + `if(s.overlay)r.setAttribute('data-prismata-overlay',s.overlay);if(s.atmosphereStyle)r.setAttribute('data-prismata-atmosphere',s.atmosphereStyle)`
+  + `}catch(e){}})()`;

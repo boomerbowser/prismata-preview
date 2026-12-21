@@ -51,7 +51,7 @@ onMounted(() => { suite.openDrawer = open; });
       <h2 id="suite-drawer-title">Material inspector</h2>
       <button id="suite-drawer-close" ref="closeButton" aria-label="Close inspector sheet" class="tiny-button" @click="close">Close</button>
     </header>
-    <p>Frost supports the task, Haze protects the reading surface, and Mirage separates the sheet from the rest of the interface.</p>
+    <p>Frost supports the task, Haze protects the reading surface, and the overlay separates the sheet from the rest of the interface.</p>
     <label class="check-line"><input id="suite-inspector-extra" type="checkbox" @change="showNotes($event.target.checked)"> Show material notes</label>
     <p id="suite-inspector-notes" ref="notes" :hidden="!extra">Keep ordinary movement between 5 and 30px. Haze and Stone remain in place.</p>
     <footer><button id="suite-drawer-done" ref="doneButton" class="pr-button primary" @click="close">Done inspecting</button></footer>

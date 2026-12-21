@@ -1,12 +1,13 @@
 <script setup>
-/* The section menu: Home and the Playground, then every section's pages, so
-   the narrow layout's menu (this same element, opened from the header)
-   reaches the whole site. */
+/* The section rail (design 5, direction A): a Frost panel beside the page,
+   listing the current section's pages, the current one on raised Haze
+   (static on Frost, R-9). On a phone the same element is the menu: every
+   section, then the tools and the evidence, opened from the header. */
 import { onMounted, ref } from 'vue';
 import { usePage } from '../composables/page.js';
-import { SECTIONS } from '../site.js';
+import { EVIDENCE, SECTIONS, TOOLS } from '../site.js';
 
-const { root, path, section } = usePage();
+const { root, path, section, search } = usePage();
 const menu = ref(null);
 
 /* The menu lists the whole site, so the current page can sit below its fold:
@@ -21,27 +22,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <nav id="site-menu" ref="menu" class="site-menu pr-frost pr-scroll-frost" aria-label="Pages">
-    <div class="menu-section menu-start">
-      <div class="menu-group">
-        <a class="pr-nav-item menu-item" :href="`${root}index.html`">Home</a>
-        <a
-          class="pr-nav-item menu-item" :href="`${root}playground.html`"
-          :aria-current="path === 'playground.html' ? 'page' : undefined"
-        >Playground</a>
-      </div>
-    </div>
+  <nav id="site-menu" ref="menu" class="a-rail pr-frost pr-scroll-frost" aria-label="Pages">
+    <button
+      class="pr-button a-rail-search" type="button" data-search-open aria-haspopup="dialog"
+      @click="search.open?.($event.currentTarget)"
+    ><span class="pr-button-face">Search</span></button>
     <div
-      v-for="group in SECTIONS" :key="group.key" class="menu-section"
+      v-for="group in SECTIONS" :key="group.key" class="a-rail-group"
       :data-current-section="group.key === section?.key ? '' : undefined"
     >
-      <h2 :id="`menu-${group.key}`" class="menu-heading">{{ group.label }}</h2>
-      <div class="menu-group" role="group" :aria-labelledby="`menu-${group.key}`">
-        <a
-          v-for="page in group.pages" :key="page.path" class="pr-nav-item menu-item" :href="root + page.path"
-          :aria-current="page.path === path ? 'page' : undefined"
-        >{{ page.label }}</a>
-      </div>
+      <h2 :id="`menu-${group.key}`" class="a-rail-heading">{{ group.label }}</h2>
+      <ul :aria-labelledby="`menu-${group.key}`">
+        <li v-for="page in group.pages" :key="page.path">
+          <a
+            class="a-rail-row" :class="{ 'pr-haze raised': page.path === path }" :href="root + page.path"
+            :aria-current="page.path === path ? 'page' : undefined"
+          >{{ page.label }}</a>
+        </li>
+      </ul>
+    </div>
+    <div class="a-rail-group a-rail-more" :data-current-section="section ? undefined : ''">
+      <h2 id="menu-more" class="a-rail-heading">Tools and evidence</h2>
+      <ul aria-labelledby="menu-more">
+        <li v-for="[href, label] in [...TOOLS, ...EVIDENCE]" :key="href">
+          <a
+            class="a-rail-row" :class="{ 'pr-haze raised': href === path }" :href="root + href"
+            :aria-current="href === path ? 'page' : undefined"
+          >{{ label }}</a>
+        </li>
+      </ul>
     </div>
   </nav>
 </template>

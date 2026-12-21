@@ -34,7 +34,6 @@ for (const [needle, why] of [
   [`${m.contentFeather}px`, 'Haze feather'],
   [pct(m.labelVeil), 'Stone fill, light mode'],
   [pct(m.labelVeilDark), 'Stone fill, dark mode'],
-  [`${m.mirageBlur}px`, 'Mirage diffusion'],
 ]) expect('materials.md', needle, why);
 
 /* Engine versions, stated in two chapters. */
@@ -60,7 +59,7 @@ if (words[categories]) {
 const checks = read('website/verification/token-checks.json');
 expect('accessibility.md', checks.checks.toLocaleString(), 'the number of contrast cases actually computed');
 
-const report = { suite: 'documentation drift', checks: 20, failures };
+const report = { suite: 'documentation drift', checks: 19, failures };
 fs.writeFileSync(path.join(ROOT, 'website/verification/doc-drift-checks.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));
 process.exit(failures.length ? 1 : 0);

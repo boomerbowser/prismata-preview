@@ -2,7 +2,7 @@
   "scope": "Motion runtime contracts, run in headless Chromium on the installed Motion and GSAP bundle; not accessibility or cross-browser certification",
   "passed": 16,
   "failed": 0,
-  "recipes": 60,
+  "recipes": 69,
   "results": [
     {
       "name": "Installed Motion and GSAP versions",

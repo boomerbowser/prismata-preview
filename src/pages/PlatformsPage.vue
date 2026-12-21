@@ -1,35 +1,27 @@
 <script setup>
-/* Platforms: the libraries that implement Prismata, from the installed
-   registry, with the version each has published. */
+/* Platforms (design 5, direction A; 4A): a Frost card for each library, its
+   platform, name and status on raised Haze, and a Resin link to its own
+   documentation, or a disabled "Coming soon" where it has none yet. The
+   status is the installed registry's (tokens/libraries.json). */
 import { usePage } from '../composables/page.js';
 
-const { root, version, data } = usePage();
+const { data } = usePage();
 </script>
 
 <template>
-  <h1>Platforms</h1>
-  <p>Prismata is one specification with a library for each platform. A library takes every token, material and motion recipe from <code>@prismata/core</code> and defines none of its own; the bar it has to clear is in <a :href="`${root}docs/adoption.html`">Adoption</a>.</p>
-  <h2 id="component-libraries">Component libraries</h2>
-  <p>Prismata is implemented for each platform by its own library. This site is built against <code>@prismata/core</code> {{ version }}; each version below is the one its package has published. The list is <code>@prismata/core/libraries</code>.</p>
-  <div class="pr-table-scroll">
-    <table class="pr-table">
-      <thead>
-        <tr><th>Platform</th><th>Library</th><th>Status</th><th>Package</th><th>Version</th><th>Documentation</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="lib in data.libraries" :key="lib.framework">
-          <td>{{ lib.framework }}</td>
-          <td>{{ lib.name || 'Not yet named' }}</td>
-          <td>{{ lib.status }}</td>
-          <td><a v-if="lib.package" :href="lib.registry"><code>{{ lib.package }}</code></a><template v-else>Not yet published</template></td>
-          <td>{{ lib.version || 'Not published' }}</td>
-          <td>
-            <a v-if="lib.documentation" :href="lib.documentation">Documentation</a>
-            <template v-else-if="lib.repository"><a :href="lib.repository">Repository</a>; no documentation website yet</template>
-            <template v-else>Not yet</template>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <header class="a-page-head">
+    <h1 class="a-display a-page-title">Platforms</h1>
+    <p class="a-page-line">One design, drawn once in Sketch, built natively on each platform.</p>
+  </header>
+  <ul class="a-platforms">
+    <li v-for="lib in data.libraries" :key="lib.name" class="a-platform pr-frost">
+      <div class="a-platform-plate pr-haze raised">
+        <h2>{{ lib.on }}</h2>
+        <p class="a-platform-name">{{ lib.name }}</p>
+        <p class="a-platform-status">{{ lib.status }}</p>
+      </div>
+      <a v-if="lib.docs" class="pr-button" :href="lib.docs"><span class="pr-button-face">Open the {{ lib.short }} docs</span></a>
+      <button v-else class="pr-button" type="button" disabled><span class="pr-button-face">Coming soon</span></button>
+    </li>
+  </ul>
 </template>

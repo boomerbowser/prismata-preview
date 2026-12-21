@@ -46,7 +46,7 @@
       "status": "pass"
     },
     {
-      "name": "motion plate wears resin",
+      "name": "the depth card holds its states",
       "status": "pass"
     },
     {
@@ -222,11 +222,11 @@
       "status": "pass"
     },
     {
-      "name": "the front page wears a generated palette and checks none of the six",
+      "name": "the front page wears a generated palette and checks none of the eight",
       "status": "pass"
     },
     {
-      "name": "reset restores the library defaults",
+      "name": "reset restores the site defaults (Graphite)",
       "status": "pass"
     },
     {

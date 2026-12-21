@@ -82,5 +82,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/docs/icons.html",
+      "destination": "/docs/typography.html#icons",
+      "permanent": true
+    },
+    {
+      "source": "/docs/accessibility.html",
+      "destination": "/docs/principles.html#accessibility-contract-and-validation",
+      "permanent": true
+    }
   ]
 }

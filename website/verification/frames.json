@@ -113,7 +113,7 @@
     },
     {
       "id": "icons",
-      "page": "docs/typography.html",
+      "page": "docs/typography.html", "anchor": "#icons",
       "why": "Icon grid rendering and the 24px/1.8px stroke contract. Icons live on the Typography & Icons page since 20 December 2026. The path was wrong until 2026-09-17 and this frame silently guarded a 404 page; the capture driver now refuses a non-OK response."
     },
     {

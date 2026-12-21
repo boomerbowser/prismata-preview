@@ -68,6 +68,15 @@ body { margin: 0; color: var(--pr-text); }
 .a-palette { position: relative; }
 .a-palette-dot { display: block; inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--pr-primary); box-shadow: inset 0 0 0 1px var(--pr-edge); }
 .a-mode-toggle svg { inline-size: 24px; block-size: 24px; }
+/* Between the phone layout and a full desktop (the shell's lg) the bar holds four doors,
+   Search and two controls: its gaps close from 32px to 20px so nothing wraps or leaves the
+   bar. The phone layout restores its own. */
+@media (max-width: 1150px) {
+  .a-header, .a-doors { gap: 20px; }
+  .a-doors { margin-inline-start: 0; }
+  .a-door { white-space: nowrap; }
+  .a-appearance { margin-inline-start: -12px; }
+}
 .a-mode-moon, :root[data-prismata-mode=dark] .a-mode-sun { display: none; }
 :root[data-prismata-mode=dark] .a-mode-moon { display: block; }
 /* The menu (catalogue: Menu): a Frost popover of the palettes, Haze rows, each row keeping
@@ -467,9 +476,12 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
    move into the menu, which the Menu button opens over the page. */
 @media (max-width: 850px) {
   .a-page { padding: 12px 12px 16px; }
-  .a-header { top: 12px; min-height: 64px; padding: 0 8px 0 24px; }
+  .a-header { top: 12px; min-height: 64px; padding: 0 8px 0 24px; gap: 32px; }
   .a-doors, .a-search { display: none; }
   .a-appearance { margin-inline-start: auto; }
+  /* The menu opens from the bar's end, not under its button, so it stays on a phone's screen. */
+  .a-palette { position: static; }
+  .a-palette-menu { inset-inline-end: 8px; }
   .a-menu-toggle { display: inline-flex; margin-inline-start: -16px; }
   .a-body, .a-body.a-layout-doc.has-rail { display: block; padding-top: 0; }
   .a-rail { display: none; position: static; max-height: none; margin-top: 12px; }
@@ -595,8 +607,10 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
    text starts 16pt after it (the magnifier's 24pt box: 56pt); the text ends 16pt before the
    trailing parts, which take 36pt each (52pt for one, 88pt for a stepper's two) */
 .a-model-wellbox > :first-child { flex: 1 1 auto; inline-size: 100%; min-inline-size: 0; padding-inline-start: calc(24px + var(--a-lead, 0) * 32px); padding-inline-end: calc(24px + var(--a-trail, 0) * 36px - min(var(--a-trail, 0), 1) * 8px); }
-.a-model-lead, .a-model-trail { position: absolute; inset-block: 0; display: flex; align-items: center; gap: 16px; pointer-events: none; }
-.a-model-lead { inset-inline-start: 16px; }
+/* A field's leading and trailing slots. Scoped to the well: the Lead component's part is
+   also called "Lead", and its text took this rule and collapsed. */
+.a-model-wellbox > :is(.a-model-lead, .a-model-trail) { position: absolute; inset-block: 0; display: flex; align-items: center; gap: 16px; pointer-events: none; }
+.a-model-wellbox > .a-model-lead { inset-inline-start: 16px; }
 /* the trailing 18pt glyph's box (27pt) stands 16pt in, so the glyph itself is 20.5pt in */
 .a-model-trail { inset-inline-end: 20.5px; }
 /* the slots here are the baseline's boxes, so core's R-66 room around a sprite glyph is already
@@ -4355,10 +4369,11 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
    its own, so the tile cannot be one link around them). */
 .a-category-tile { position: relative; display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; padding: 16px 20px 20px; box-sizing: border-box; }
 .a-category-stage {
-  display: grid; place-items: center; block-size: 168px; margin: 0 -4px 8px; overflow: hidden;
+  display: grid; place-items: center; block-size: 184px; margin: 0 0 8px; overflow: hidden;
   pointer-events: none; user-select: none;
 }
-.a-category-stage > * { max-inline-size: 100%; }
+/* A component with no appearance of its own (behaviour only). */
+.a-category-stage[data-empty]::after { content: 'Behaviour only, nothing drawn'; font-size: 13px; font-weight: 600; color: var(--pr-muted); }
 .a-category-name { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 700; }
 .a-category-name a { color: var(--pr-text); text-decoration: none; }
 .a-category-name a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }

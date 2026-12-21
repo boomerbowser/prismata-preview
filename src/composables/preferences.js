@@ -73,6 +73,9 @@ export function startPreferences() {
   store.state = read();
   store.ready = true;
   apply();
+  /* Refresh the first-paint theme from the record, so a reader who saved
+     before it existed gets one, and a new library's tokens replace old ones. */
+  try { if (localStorage.getItem(STORAGE_KEY)) savePaint(); } catch { /* no storage, no cache */ }
   media.addEventListener('change', () => { if (store.state.mode === 'system') apply(); });
   /* Another tab changed the record: follow it. */
   addEventListener('storage', (event) => {

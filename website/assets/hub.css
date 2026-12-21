@@ -4370,3 +4370,7 @@ span.a-model-label { color: var(--pr-muted); font-size: 13px; }
 .a-category-name a:focus-visible { outline: none; }
 @media (max-width: 600px) { .a-category { padding: 8px; gap: 8px; } }
 @media (forced-colors: active) { .a-category-tile { border: 1px solid CanvasText; } }
+/* A palette's dot is the palette: forced colours keep it, with a system-coloured ring. */
+@media (forced-colors: active) {
+  .a-palette-dot, .a-palette-ink { forced-color-adjust: none; box-shadow: 0 0 0 1px CanvasText; }
+}

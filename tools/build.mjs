@@ -33,11 +33,12 @@ const json = (...parts) => JSON.parse(readFileSync(at(...parts), 'utf8'));
 const DIST = at('dist');
 
 execFileSync(process.execPath, [at('tools/assemble-site.mjs')], { cwd: ROOT, stdio: 'inherit' });
+execFileSync(process.execPath, [at('tools/shell-data.mjs')], { cwd: ROOT, stdio: 'inherit' });
 
 await build({ root: ROOT, logLevel: 'warn' });
 await build({ root: ROOT, logLevel: 'warn', build: { ssr: true } });
 const site = await import(pathToFileURL(at('.ssr/entry-server.mjs')).href);
-const { CORE, SECTIONS, UNSECTIONED, DESCRIPTION, SITE_DEFAULTS, LIBRARIES, rootOf, sectionOf } = site;
+const { CORE, SECTIONS, UNSECTIONED, DESCRIPTION, SITE_DEFAULTS, LIBRARIES, FIRST_PAINT, rootOf, sectionOf } = site;
 
 /* The site's resting theme, exported by the installed library. */
 {
@@ -95,7 +96,9 @@ function document({ page, body, title, entry, styles = [], scripts = [], headExt
   if (!chunk) throw new Error(`No built script for ${entry}; is it listed in vite.config.mjs?`);
   /* The page's data, for the browser to render the same page the server did. */
   const data = JSON.stringify(page).replace(/</g, '\\u003c');
+  /* The reader's mode and theme, applied before anything paints (preferences.js). */
   return '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    + `<script>${FIRST_PAINT}</script>`
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<meta name="color-scheme" content="light dark">'
     + `<meta name="description" content="${escape(DESCRIPTION)}">`
@@ -346,6 +349,28 @@ await write({
   /* core's icons the specimens draw (src/model/web-map.mjs, GLYPHS), inlined so they take the ink */
   const icons = Object.fromEntries(Object.values(GLYPHS).filter((g) => g.file).map((g) => g.file).map((n) => [n, readFileSync(at('node_modules/@prismata/core/assets/icons', `${n}.svg`), 'utf8').replace('<svg ', '<svg aria-hidden="true" focusable="false" ')]));
   const LINES = { button: 'Starts an action. It rests raised, swells when you hover and dips when you press.' };
+  const models = Object.fromEntries(index.categories.flatMap((category) => json(MODEL, category.file).components).map((m) => [m.id, m]));
+  /* A category's page: every component in it at rest, in the catalogue's order. */
+  for (const category of catalogue.categories) {
+    if (models[category.id]) throw new Error(`The category ${category.id} and a component share the path components/${category.id}.html`);
+    await write({
+      title: category.name,
+      entry: 'src/entry-doc.js',
+      page: {
+        path: `components/${category.id}.html`, kind: 'category', layout: 'doc', skip: `Skip to ${category.name}`, version: VERSION,
+        footerLink: ['docs/catalogue.html', 'The catalogue'],
+        data: {
+          category: { id: category.id, name: category.name, description: category.description },
+          components: category.components.map((c) => {
+            const model = models[c.id];
+            if (!model) throw new Error(`${c.id} has no component model`);
+            return { id: c.id, name: c.name, summary: LINES[c.id] || c.summary || c.anatomy, model, state: Object.keys(model.states)[0] };
+          }),
+          patterns, icons, base: '../',
+        },
+      },
+    });
+  }
   for (const category of index.categories) {
     for (const model of json(MODEL, category.file).components) {
       const component = byId[model.id];
@@ -451,7 +476,7 @@ await write({
 /* Every page and each of its second-level headings, read back from the pages
    just rendered, so search finds exactly what the site has. */
 const labels = { ...UNSECTIONED };
-for (const section of SECTIONS) for (const page of section.pages) labels[page.path] = page.label;
+for (const section of SECTIONS) for (const page of section.pages) for (const each of [page, ...(page.children ?? [])]) labels[each.path] = each.label;
 const entries = [];
 for (const { path, body, html } of built) {
   const label = labels[path] || path;

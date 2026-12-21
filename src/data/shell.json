@@ -1,0 +1,1288 @@
+{
+ "palettes": [
+  {
+   "key": "prism",
+   "name": "Prism",
+   "light": "#7C4FD8",
+   "dark": "#B8A5F9"
+  },
+  {
+   "key": "fuchsia",
+   "name": "Fuchsia",
+   "light": "#C22879",
+   "dark": "#F98CBA"
+  },
+  {
+   "key": "ember",
+   "name": "Ember",
+   "light": "#AA5915",
+   "dark": "#F99956"
+  },
+  {
+   "key": "ion",
+   "name": "Ion",
+   "light": "#568018",
+   "dark": "#8BCB32"
+  },
+  {
+   "key": "harbor",
+   "name": "Harbor",
+   "light": "#19846D",
+   "dark": "#36D0AE"
+  },
+  {
+   "key": "cobalt",
+   "name": "Cobalt",
+   "light": "#187BA7",
+   "dark": "#53C1F9"
+  },
+  {
+   "key": "graphite",
+   "name": "Graphite",
+   "light": "#222222",
+   "dark": "#EBEBEB"
+  },
+  {
+   "key": "fog",
+   "name": "Fog",
+   "light": "#5D777A",
+   "dark": "#9FBABD"
+  }
+ ],
+ "categories": [
+  {
+   "id": "layout",
+   "name": "Layout and structure",
+   "line": "Surfaces and arrangement.",
+   "components": [
+    {
+     "id": "app-shell",
+     "name": "App shell"
+    },
+    {
+     "id": "container",
+     "name": "Container"
+    },
+    {
+     "id": "grid",
+     "name": "Grid"
+    },
+    {
+     "id": "simple-grid",
+     "name": "Simple grid"
+    },
+    {
+     "id": "stack",
+     "name": "Stack"
+    },
+    {
+     "id": "group",
+     "name": "Group"
+    },
+    {
+     "id": "divider",
+     "name": "Divider"
+    },
+    {
+     "id": "aspect-ratio",
+     "name": "Aspect ratio"
+    },
+    {
+     "id": "scroll-area",
+     "name": "Scroll area"
+    },
+    {
+     "id": "center",
+     "name": "Center"
+    },
+    {
+     "id": "space",
+     "name": "Space"
+    },
+    {
+     "id": "app-bar",
+     "name": "App bar"
+    },
+    {
+     "id": "masonry",
+     "name": "Masonry"
+    },
+    {
+     "id": "overflow-list",
+     "name": "Overflow list"
+    }
+   ]
+  },
+  {
+   "id": "navigation",
+   "name": "Navigation",
+   "line": "Moving between destinations.",
+   "components": [
+    {
+     "id": "anchor",
+     "name": "Anchor"
+    },
+    {
+     "id": "nav-link",
+     "name": "Nav link"
+    },
+    {
+     "id": "nav-rail",
+     "name": "Navigation rail"
+    },
+    {
+     "id": "dock",
+     "name": "Destination dock"
+    },
+    {
+     "id": "breadcrumbs",
+     "name": "Breadcrumbs"
+    },
+    {
+     "id": "tabs",
+     "name": "Tabs"
+    },
+    {
+     "id": "pagination",
+     "name": "Pagination"
+    },
+    {
+     "id": "stepper",
+     "name": "Stepper"
+    },
+    {
+     "id": "burger",
+     "name": "Burger"
+    },
+    {
+     "id": "command-palette",
+     "name": "Command palette"
+    },
+    {
+     "id": "tree-view",
+     "name": "Tree view"
+    },
+    {
+     "id": "affix",
+     "name": "Affix"
+    },
+    {
+     "id": "bottom-navigation",
+     "name": "Bottom navigation"
+    },
+    {
+     "id": "navigation-menu",
+     "name": "Navigation menu"
+    },
+    {
+     "id": "table-of-contents",
+     "name": "Table of contents"
+    },
+    {
+     "id": "menubar",
+     "name": "Menubar"
+    },
+    {
+     "id": "submenu",
+     "name": "Submenu"
+    }
+   ]
+  },
+  {
+   "id": "actions",
+   "name": "Actions",
+   "line": "Controls that do something.",
+   "components": [
+    {
+     "id": "button",
+     "name": "Button"
+    },
+    {
+     "id": "icon-button",
+     "name": "Icon button"
+    },
+    {
+     "id": "button-group",
+     "name": "Button group"
+    },
+    {
+     "id": "split-button",
+     "name": "Split button"
+    },
+    {
+     "id": "floating-action",
+     "name": "Floating action"
+    },
+    {
+     "id": "copy-button",
+     "name": "Copy button"
+    },
+    {
+     "id": "close-button",
+     "name": "Close button"
+    },
+    {
+     "id": "action-bar",
+     "name": "Action bar"
+    },
+    {
+     "id": "speed-dial",
+     "name": "Speed dial"
+    }
+   ]
+  },
+  {
+   "id": "inputs",
+   "name": "Inputs and forms",
+   "line": "Data entry.",
+   "components": [
+    {
+     "id": "text-input",
+     "name": "Text input"
+    },
+    {
+     "id": "textarea",
+     "name": "Textarea"
+    },
+    {
+     "id": "number-input",
+     "name": "Number input"
+    },
+    {
+     "id": "password-input",
+     "name": "Password input"
+    },
+    {
+     "id": "search-input",
+     "name": "Search input"
+    },
+    {
+     "id": "select",
+     "name": "Select"
+    },
+    {
+     "id": "combobox",
+     "name": "Combobox"
+    },
+    {
+     "id": "multi-select",
+     "name": "Multi select"
+    },
+    {
+     "id": "checkbox",
+     "name": "Checkbox"
+    },
+    {
+     "id": "checkbox-group",
+     "name": "Checkbox group"
+    },
+    {
+     "id": "radio",
+     "name": "Radio"
+    },
+    {
+     "id": "radio-group",
+     "name": "Radio group"
+    },
+    {
+     "id": "switch",
+     "name": "Switch"
+    },
+    {
+     "id": "slider",
+     "name": "Slider"
+    },
+    {
+     "id": "range-slider",
+     "name": "Range slider"
+    },
+    {
+     "id": "segmented-control",
+     "name": "Segmented control"
+    },
+    {
+     "id": "rating",
+     "name": "Rating"
+    },
+    {
+     "id": "pin-input",
+     "name": "PIN input"
+    },
+    {
+     "id": "tags-input",
+     "name": "Tags input"
+    },
+    {
+     "id": "chip",
+     "name": "Chip"
+    },
+    {
+     "id": "color-input",
+     "name": "Colour input"
+    },
+    {
+     "id": "date-input",
+     "name": "Date input"
+    },
+    {
+     "id": "date-picker",
+     "name": "Date picker"
+    },
+    {
+     "id": "date-range-picker",
+     "name": "Date range picker"
+    },
+    {
+     "id": "time-input",
+     "name": "Time input"
+    },
+    {
+     "id": "file-input",
+     "name": "File input"
+    },
+    {
+     "id": "dropzone",
+     "name": "Dropzone"
+    },
+    {
+     "id": "form-field",
+     "name": "Form field"
+    },
+    {
+     "id": "fieldset",
+     "name": "Fieldset"
+    },
+    {
+     "id": "transfer",
+     "name": "Transfer"
+    },
+    {
+     "id": "cascader",
+     "name": "Cascader"
+    },
+    {
+     "id": "mentions",
+     "name": "Mentions"
+    },
+    {
+     "id": "rich-text-surface",
+     "name": "Rich text surface"
+    },
+    {
+     "id": "helper-text",
+     "name": "Helper text"
+    },
+    {
+     "id": "autocomplete",
+     "name": "Autocomplete"
+    },
+    {
+     "id": "native-select",
+     "name": "Native select"
+    },
+    {
+     "id": "date-time-picker",
+     "name": "Date and time picker"
+    },
+    {
+     "id": "month-picker",
+     "name": "Month picker"
+    },
+    {
+     "id": "year-picker",
+     "name": "Year picker"
+    },
+    {
+     "id": "digital-clock",
+     "name": "Digital clock"
+    },
+    {
+     "id": "angle-slider",
+     "name": "Angle slider"
+    },
+    {
+     "id": "knob",
+     "name": "Knob"
+    },
+    {
+     "id": "mask-input",
+     "name": "Mask input"
+    },
+    {
+     "id": "json-input",
+     "name": "JSON input"
+    },
+    {
+     "id": "color-area",
+     "name": "Colour area"
+    },
+    {
+     "id": "color-slider",
+     "name": "Colour slider"
+    },
+    {
+     "id": "color-wheel",
+     "name": "Colour wheel"
+    },
+    {
+     "id": "color-swatch",
+     "name": "Colour swatch"
+    },
+    {
+     "id": "color-swatch-picker",
+     "name": "Colour swatch picker"
+    },
+    {
+     "id": "token-field",
+     "name": "Token field"
+    },
+    {
+     "id": "upload",
+     "name": "Upload"
+    },
+    {
+     "id": "upload-zone",
+     "name": "Upload zone"
+    }
+   ]
+  },
+  {
+   "id": "data-display",
+   "name": "Data display",
+   "line": "Presenting content.",
+   "components": [
+    {
+     "id": "card",
+     "name": "Card"
+    },
+    {
+     "id": "table",
+     "name": "Table"
+    },
+    {
+     "id": "data-table",
+     "name": "Data table"
+    },
+    {
+     "id": "list",
+     "name": "List"
+    },
+    {
+     "id": "description-list",
+     "name": "Description list"
+    },
+    {
+     "id": "avatar",
+     "name": "Avatar"
+    },
+    {
+     "id": "avatar-group",
+     "name": "Avatar group"
+    },
+    {
+     "id": "badge",
+     "name": "Badge"
+    },
+    {
+     "id": "status-badge",
+     "name": "Status badge"
+    },
+    {
+     "id": "indicator",
+     "name": "Indicator"
+    },
+    {
+     "id": "image",
+     "name": "Image"
+    },
+    {
+     "id": "timeline",
+     "name": "Timeline"
+    },
+    {
+     "id": "accordion",
+     "name": "Accordion"
+    },
+    {
+     "id": "collapse",
+     "name": "Collapse"
+    },
+    {
+     "id": "spoiler",
+     "name": "Spoiler"
+    },
+    {
+     "id": "carousel",
+     "name": "Carousel"
+    },
+    {
+     "id": "statistic",
+     "name": "Statistic"
+    },
+    {
+     "id": "code",
+     "name": "Code"
+    },
+    {
+     "id": "kbd",
+     "name": "Keyboard key"
+    },
+    {
+     "id": "theme-icon",
+     "name": "Theme icon"
+    },
+    {
+     "id": "authored-bubble",
+     "name": "Authored bubble"
+    },
+    {
+     "id": "caption",
+     "name": "Caption"
+    },
+    {
+     "id": "calendar",
+     "name": "Calendar"
+    },
+    {
+     "id": "data-view",
+     "name": "Data view"
+    },
+    {
+     "id": "image-list",
+     "name": "Image list"
+    },
+    {
+     "id": "organization-chart",
+     "name": "Organization chart"
+    },
+    {
+     "id": "rolling-number",
+     "name": "Rolling number"
+    },
+    {
+     "id": "image-compare",
+     "name": "Image compare"
+    },
+    {
+     "id": "marquee",
+     "name": "Marquee"
+    },
+    {
+     "id": "overlay-badge",
+     "name": "Overlay badge"
+    },
+    {
+     "id": "navigation-tree",
+     "name": "Navigation tree"
+    },
+    {
+     "id": "resizable-table",
+     "name": "Resizable table"
+    },
+    {
+     "id": "stat-card",
+     "name": "Stat card"
+    },
+    {
+     "id": "kpi-tile",
+     "name": "KPI tile"
+    },
+    {
+     "id": "trend-indicator",
+     "name": "Trend indicator"
+    },
+    {
+     "id": "delta-badge",
+     "name": "Delta badge"
+    }
+   ]
+  },
+  {
+   "id": "feedback",
+   "name": "Feedback and status",
+   "line": "Telling people what happened and what is happening.",
+   "components": [
+    {
+     "id": "alert",
+     "name": "Alert"
+    },
+    {
+     "id": "toast",
+     "name": "Toast"
+    },
+    {
+     "id": "notification",
+     "name": "Notification"
+    },
+    {
+     "id": "progress",
+     "name": "Progress"
+    },
+    {
+     "id": "ring-progress",
+     "name": "Ring progress"
+    },
+    {
+     "id": "loader",
+     "name": "Loader"
+    },
+    {
+     "id": "skeleton",
+     "name": "Skeleton"
+    },
+    {
+     "id": "loading-overlay",
+     "name": "Loading overlay"
+    },
+    {
+     "id": "empty-state",
+     "name": "Empty state"
+    },
+    {
+     "id": "result",
+     "name": "Result"
+    },
+    {
+     "id": "popconfirm",
+     "name": "Inline confirm"
+    },
+    {
+     "id": "tour",
+     "name": "Tour"
+    },
+    {
+     "id": "semi-circle-progress",
+     "name": "Semi-circle progress"
+    },
+    {
+     "id": "meter-group",
+     "name": "Meter group"
+    },
+    {
+     "id": "banner",
+     "name": "Banner"
+    }
+   ]
+  },
+  {
+   "id": "overlays",
+   "name": "Overlays",
+   "line": "Surfaces that sit above the scene.",
+   "components": [
+    {
+     "id": "dialog",
+     "name": "Dialog"
+    },
+    {
+     "id": "drawer",
+     "name": "Drawer"
+    },
+    {
+     "id": "menu",
+     "name": "Menu"
+    },
+    {
+     "id": "context-menu",
+     "name": "Context menu"
+    },
+    {
+     "id": "popover",
+     "name": "Popover"
+    },
+    {
+     "id": "hover-card",
+     "name": "Hover card"
+    },
+    {
+     "id": "tooltip",
+     "name": "Tooltip"
+    },
+    {
+     "id": "scrim",
+     "name": "Scrim"
+    },
+    {
+     "id": "portal",
+     "name": "Portal"
+    },
+    {
+     "id": "floating-window",
+     "name": "Floating window"
+    },
+    {
+     "id": "overlay-arrow",
+     "name": "Overlay arrow"
+    }
+   ]
+  },
+  {
+   "id": "typography",
+   "name": "Typography",
+   "line": "Reading.",
+   "components": [
+    {
+     "id": "title",
+     "name": "Title"
+    },
+    {
+     "id": "text",
+     "name": "Text"
+    },
+    {
+     "id": "blockquote",
+     "name": "Blockquote"
+    },
+    {
+     "id": "mark",
+     "name": "Mark"
+    },
+    {
+     "id": "prose",
+     "name": "Prose"
+    },
+    {
+     "id": "highlight",
+     "name": "Highlight"
+    },
+    {
+     "id": "number-formatter",
+     "name": "Number formatter"
+    },
+    {
+     "id": "display",
+     "name": "Display"
+    },
+    {
+     "id": "heading",
+     "name": "Heading"
+    },
+    {
+     "id": "lead",
+     "name": "Lead"
+    },
+    {
+     "id": "prose-list",
+     "name": "Prose list"
+    },
+    {
+     "id": "code-block",
+     "name": "Code block"
+    },
+    {
+     "id": "truncate",
+     "name": "Truncate"
+    },
+    {
+     "id": "cite",
+     "name": "Cite"
+    },
+    {
+     "id": "abbreviation",
+     "name": "Abbreviation"
+    },
+    {
+     "id": "text-balance",
+     "name": "Balanced text"
+    },
+    {
+     "id": "gradient-text",
+     "name": "Gradient text"
+    }
+   ]
+  },
+  {
+   "id": "utility",
+   "name": "Utility and behaviour",
+   "line": "Components with little or no appearance whose behaviour is nonetheless part of the contract.",
+   "components": [
+    {
+     "id": "visually-hidden",
+     "name": "Visually hidden"
+    },
+    {
+     "id": "skip-link",
+     "name": "Skip link"
+    },
+    {
+     "id": "focus-trap",
+     "name": "Focus trap"
+    },
+    {
+     "id": "transition",
+     "name": "Transition"
+    },
+    {
+     "id": "direction-provider",
+     "name": "Direction provider"
+    },
+    {
+     "id": "theme-provider",
+     "name": "Theme provider"
+    },
+    {
+     "id": "reduced-effects",
+     "name": "Reduced effects"
+    },
+    {
+     "id": "resizable",
+     "name": "Resizable region"
+    },
+    {
+     "id": "watermark",
+     "name": "Watermark"
+    },
+    {
+     "id": "qr-code",
+     "name": "QR code"
+    },
+    {
+     "id": "click-away",
+     "name": "Click away"
+    },
+    {
+     "id": "animate-on-scroll",
+     "name": "Animate on scroll"
+    },
+    {
+     "id": "no-ssr",
+     "name": "No SSR"
+    },
+    {
+     "id": "global-styles",
+     "name": "Global styles"
+    },
+    {
+     "id": "terminal",
+     "name": "Terminal"
+    },
+    {
+     "id": "border-beam",
+     "name": "Border beam"
+    },
+    {
+     "id": "pressable",
+     "name": "Pressable"
+    },
+    {
+     "id": "focusable",
+     "name": "Focusable"
+    },
+    {
+     "id": "drag-handle",
+     "name": "Drag handle"
+    },
+    {
+     "id": "drop-indicator",
+     "name": "Drop indicator"
+    },
+    {
+     "id": "virtualizer",
+     "name": "Virtualizer"
+    },
+    {
+     "id": "shared-element-transition",
+     "name": "Shared element transition"
+    },
+    {
+     "id": "toolbar",
+     "name": "Toolbar"
+    },
+    {
+     "id": "router-provider",
+     "name": "Router provider"
+    },
+    {
+     "id": "ssr-provider",
+     "name": "SSR provider"
+    }
+   ]
+  },
+  {
+   "id": "charts",
+   "name": "Charts",
+   "line": "Data visualisation on one shared surface.",
+   "components": [
+    {
+     "id": "chart-surface",
+     "name": "Chart surface"
+    },
+    {
+     "id": "bar-chart",
+     "name": "Bar chart"
+    },
+    {
+     "id": "line-chart",
+     "name": "Line chart"
+    },
+    {
+     "id": "area-chart",
+     "name": "Area chart"
+    },
+    {
+     "id": "pie-chart",
+     "name": "Pie chart"
+    },
+    {
+     "id": "donut-chart",
+     "name": "Donut chart"
+    },
+    {
+     "id": "scatter-chart",
+     "name": "Scatter chart"
+    },
+    {
+     "id": "radar-chart",
+     "name": "Radar chart"
+    },
+    {
+     "id": "spark-line",
+     "name": "Spark line"
+    },
+    {
+     "id": "gauge",
+     "name": "Gauge"
+    },
+    {
+     "id": "heatmap",
+     "name": "Heatmap"
+    },
+    {
+     "id": "funnel-chart",
+     "name": "Funnel chart"
+    },
+    {
+     "id": "chart-legend",
+     "name": "Chart legend"
+    },
+    {
+     "id": "chart-tooltip",
+     "name": "Chart tooltip"
+    },
+    {
+     "id": "calendar-heatmap",
+     "name": "Calendar heatmap"
+    },
+    {
+     "id": "treemap",
+     "name": "Treemap"
+    },
+    {
+     "id": "sankey",
+     "name": "Sankey"
+    },
+    {
+     "id": "candlestick-chart",
+     "name": "Candlestick chart"
+    },
+    {
+     "id": "waterfall-chart",
+     "name": "Waterfall chart"
+    },
+    {
+     "id": "bullet-chart",
+     "name": "Bullet chart"
+    },
+    {
+     "id": "box-plot",
+     "name": "Box plot"
+    },
+    {
+     "id": "histogram",
+     "name": "Histogram"
+    },
+    {
+     "id": "geo-map",
+     "name": "Geographic map"
+    },
+    {
+     "id": "network-graph",
+     "name": "Network graph"
+    }
+   ]
+  },
+  {
+   "id": "media",
+   "name": "Media",
+   "line": "Video, audio and galleries.",
+   "components": [
+    {
+     "id": "video-player",
+     "name": "Video player"
+    },
+    {
+     "id": "audio-player",
+     "name": "Audio player"
+    },
+    {
+     "id": "media-controls",
+     "name": "Media controls"
+    },
+    {
+     "id": "gallery",
+     "name": "Gallery"
+    },
+    {
+     "id": "lightbox",
+     "name": "Lightbox"
+    }
+   ]
+  },
+  {
+   "id": "commerce",
+   "name": "Commerce",
+   "line": "Functional e-commerce components.",
+   "components": [
+    {
+     "id": "price",
+     "name": "Price"
+    },
+    {
+     "id": "price-range",
+     "name": "Price range"
+    },
+    {
+     "id": "discount-badge",
+     "name": "Discount badge"
+    },
+    {
+     "id": "quantity-stepper",
+     "name": "Quantity stepper"
+    },
+    {
+     "id": "variant-selector",
+     "name": "Variant selector"
+    },
+    {
+     "id": "stock-indicator",
+     "name": "Stock indicator"
+    },
+    {
+     "id": "product-card",
+     "name": "Product card"
+    },
+    {
+     "id": "product-gallery",
+     "name": "Product gallery"
+    },
+    {
+     "id": "cart-item",
+     "name": "Cart item"
+    },
+    {
+     "id": "cart-summary",
+     "name": "Cart summary"
+    },
+    {
+     "id": "coupon-input",
+     "name": "Coupon input"
+    },
+    {
+     "id": "checkout-steps",
+     "name": "Checkout steps"
+    },
+    {
+     "id": "payment-method",
+     "name": "Payment method"
+    },
+    {
+     "id": "address-form",
+     "name": "Address form"
+    },
+    {
+     "id": "order-summary",
+     "name": "Order summary"
+    },
+    {
+     "id": "shipping-selector",
+     "name": "Shipping selector"
+    },
+    {
+     "id": "delivery-estimate",
+     "name": "Delivery estimate"
+    },
+    {
+     "id": "wishlist-button",
+     "name": "Wishlist button"
+    },
+    {
+     "id": "review",
+     "name": "Review"
+    },
+    {
+     "id": "rating-summary",
+     "name": "Rating summary"
+    },
+    {
+     "id": "filter-panel",
+     "name": "Filter panel"
+    },
+    {
+     "id": "sort-select",
+     "name": "Sort select"
+    },
+    {
+     "id": "compare-table",
+     "name": "Compare table"
+    },
+    {
+     "id": "recently-viewed",
+     "name": "Recently viewed"
+    }
+   ]
+  },
+  {
+   "id": "screens",
+   "name": "Screens",
+   "line": "Whole views and the chrome around them, for interactive applications rather than documents.",
+   "components": [
+    {
+     "id": "screen",
+     "name": "Screen"
+    },
+    {
+     "id": "page-header",
+     "name": "Page header"
+    },
+    {
+     "id": "view-stack",
+     "name": "View stack"
+    },
+    {
+     "id": "master-detail",
+     "name": "Master detail"
+    },
+    {
+     "id": "split-view",
+     "name": "Split view"
+    },
+    {
+     "id": "command-bar",
+     "name": "Command bar"
+    },
+    {
+     "id": "status-bar",
+     "name": "Status bar"
+    },
+    {
+     "id": "workspace",
+     "name": "Workspace"
+    },
+    {
+     "id": "focus-mode",
+     "name": "Focus mode"
+    },
+    {
+     "id": "empty-screen",
+     "name": "Empty screen"
+    },
+    {
+     "id": "error-screen",
+     "name": "Error screen"
+    },
+    {
+     "id": "loading-screen",
+     "name": "Loading screen"
+    },
+    {
+     "id": "offline-screen",
+     "name": "Offline screen"
+    },
+    {
+     "id": "not-found-screen",
+     "name": "Not found screen"
+    },
+    {
+     "id": "permission-screen",
+     "name": "Permission screen"
+    }
+   ]
+  },
+  {
+   "id": "blocks",
+   "name": "Blocks",
+   "line": "Composed arrangements that solve a recognisable product problem: a dashboard shell, a checkout, a player, a storefront.",
+   "components": [
+    {
+     "id": "dashboard-shell",
+     "name": "Dashboard shell"
+    },
+    {
+     "id": "metrics-row",
+     "name": "Metrics row"
+    },
+    {
+     "id": "analytics-panel",
+     "name": "Analytics panel"
+    },
+    {
+     "id": "data-table-block",
+     "name": "Data table block"
+    },
+    {
+     "id": "crud-form-block",
+     "name": "CRUD form block"
+    },
+    {
+     "id": "settings-block",
+     "name": "Settings block"
+    },
+    {
+     "id": "auth-block",
+     "name": "Auth block"
+    },
+    {
+     "id": "profile-block",
+     "name": "Profile block"
+    },
+    {
+     "id": "activity-feed",
+     "name": "Activity feed"
+    },
+    {
+     "id": "notification-centre",
+     "name": "Notification centre"
+    },
+    {
+     "id": "player-shell",
+     "name": "Player shell"
+    },
+    {
+     "id": "playlist-block",
+     "name": "Playlist block"
+    },
+    {
+     "id": "storefront-block",
+     "name": "Storefront block"
+    },
+    {
+     "id": "product-detail-block",
+     "name": "Product detail block"
+    },
+    {
+     "id": "checkout-block",
+     "name": "Checkout block"
+    },
+    {
+     "id": "cart-drawer",
+     "name": "Cart drawer"
+    },
+    {
+     "id": "pricing-block",
+     "name": "Pricing block"
+    },
+    {
+     "id": "onboarding-block",
+     "name": "Onboarding block"
+    },
+    {
+     "id": "search-block",
+     "name": "Search block"
+    },
+    {
+     "id": "editor-block",
+     "name": "Editor block"
+    }
+   ]
+  }
+ ]
+}

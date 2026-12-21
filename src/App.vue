@@ -33,7 +33,7 @@ const menuOpen = computed(() => (menu.open ? '' : undefined));
     <SiteHeader />
     <div class="a-body" :class="[`a-layout-${layout}`, { 'has-rail': layout === 'doc' && rail }]">
       <SectionNav />
-      <main id="main" class="a-main" :class="{ 'doc-body': (layout === 'doc' && kind !== 'component') || layout === 'wide' }"><component :is="view" /><PagePager v-if="layout === 'doc'" /></main>
+      <main id="main" class="a-main" :class="{ 'doc-body': (layout === 'doc' && kind !== 'component' && kind !== 'category') || layout === 'wide' }"><component :is="view" /><PagePager v-if="layout === 'doc'" /></main>
       <PageRail v-if="layout === 'doc' && rail" :headings="headings" />
     </div>
     <SiteFooter />

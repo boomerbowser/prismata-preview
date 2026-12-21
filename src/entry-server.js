@@ -3,6 +3,7 @@ import { createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import App from './App.vue';
 import { SPEC_HTML, VIEW } from './composables/view.js';
+import CategoryPage from './pages/CategoryPage.vue';
 import ComponentPage from './pages/ComponentPage.vue';
 import ContractsPage from './pages/ContractsPage.vue';
 import FoundationsPage from './pages/FoundationsPage.vue';
@@ -16,6 +17,7 @@ import PlatformsPage from './pages/PlatformsPage.vue';
 import ReportPage from './pages/ReportPage.vue';
 import SpecPage from './pages/SpecPage.js';
 
+export { FIRST_PAINT } from './composables/preferences.js';
 export { SECTIONS, UNSECTIONED, CORE, DESCRIPTION, SITE_DEFAULTS, LIBRARIES, rootOf, sectionOf } from './site.js';
 
 const VIEWS = {
@@ -25,6 +27,7 @@ const VIEWS = {
   foundations: { view: FoundationsPage },
   start: { view: GetStartedPage },
   component: { view: ComponentPage },
+  category: { view: CategoryPage },
   playground: { view: PlaygroundPage, tail: PlaygroundTail },
   motion: { view: MotionPage, tail: MotionTail },
   report: { view: ReportPage },

@@ -5,8 +5,16 @@
  * all of them and a page missing here is reachable from none.
  *
  * Paths are relative to the site root. Each page is [path, label, abstract];
- * the abstract is one line, for the search results.
+ * the abstract is one line, for the search results. A page may hold pages of
+ * its own (a component category holds its components): the rail shows them
+ * under it while the reader is inside it.
  */
+import shell from './data/shell.json';
+
+/* From the installed library (tools/shell-data.mjs). */
+export const PALETTES = shell.palettes;
+export const CATEGORIES = shell.categories;
+
 export const SECTIONS = [
   ['foundations', 'Foundations', [
     ['foundations.html', 'Overview', 'What every Prismata screen is made of, on every platform.'],
@@ -21,9 +29,11 @@ export const SECTIONS = [
   ]],
   ['components', 'Components', [
     ['docs/components.html', 'Overview', 'How each component wears the materials, state by state.'],
-    ['components/button.html', 'Button', 'Starts an action. It rests raised, swells when you hover and dips when you press.'],
-    ['docs/catalogue.html', 'Catalogue', 'Every component Prismata specifies, by category.'],
+    /* One page per category, in the catalogue's order, each holding its components. */
+    ...CATEGORIES.map((category) => [`components/${category.id}.html`, category.name, category.line,
+      category.components.map(({ id, name }) => [`components/${id}.html`, name, null])]),
     ['docs/motion-components.html', 'Component motion', 'The motion each component plays, and when it plays it.'],
+    ['docs/catalogue.html', 'Full catalogue', 'Every component Prismata specifies, on one page.'],
   ]],
   ['platforms', 'Platforms', [
     ['platforms.html', 'Platforms', 'Which library carries Prismata where.'],
@@ -33,7 +43,9 @@ export const SECTIONS = [
     ['get-started.html', 'Get started', 'Pick your platform, install it and wrap your app.'],
   ]],
 ].map(([key, label, pages]) => ({
-  key, label, pages: pages.map(([path, name, abstract]) => ({ path, label: name, abstract })),
+  key, label, pages: pages.map(function page([path, name, abstract, children]) {
+    return { path, label: name, abstract, ...(children && { children: children.map(page) }) };
+  }),
 }));
 
 /* The tools and the evidence: reached from their topic pages and the footer,
@@ -82,11 +94,16 @@ export const DESCRIPTION = 'Prismata, the design system for Meridian Digital pro
 /** How many levels up the site root is, from a page at `path`. */
 export const rootOf = (path) => '../'.repeat(path.split('/').length - 1);
 
+/** Every sectioned page in reading order, a page's own pages after it, for
+ *  previous and next. */
+export const flatPages = () => SECTIONS.flatMap((section) => section.pages.flatMap((page) => [page, ...(page.children ?? [])]));
+
 export function sectionOf(path) {
-  const listed = SECTIONS.find((section) => section.pages.some((page) => page.path === path));
-  // every component page is in Components, listed in the rail or not (the model's pages, 3B)
+  const listed = SECTIONS.find((section) => section.pages.some((page) => page.path === path || page.children?.some((child) => child.path === path)));
+  // every component page is in Components (the model's pages, 3B)
   return listed || (path.startsWith('components/') ? SECTIONS.find((section) => section.key === 'components') : null);
 }
 
-/** Every sectioned page in reading order, for previous and next. */
-export const flatPages = () => SECTIONS.flatMap((section) => section.pages);
+/** The page in the section's list that holds `path`: itself, or the page it sits under. */
+export const parentOf = (path) => SECTIONS.flatMap((section) => section.pages)
+  .find((page) => page.path === path || page.children?.some((child) => child.path === path)) ?? null;

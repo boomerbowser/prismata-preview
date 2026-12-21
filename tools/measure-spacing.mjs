@@ -55,10 +55,20 @@ for (const width of WIDTHS) {
             left: Math.min(...rects.map((r) => r.left)), right: Math.max(...rects.map((r) => r.right)),
             top: Math.min(...rects.map((r) => r.top)), bottom: Math.max(...rects.map((r) => r.bottom)),
           };
-          const box = surface.getBoundingClientRect();
+          let box = surface.getBoundingClientRect();
           if (!box.width || !box.height) continue;
-          /* A surface that scrolls is measured to its visible box only where
-             the text is inside it. */
+          /* A surface that scrolls (the rail, taller than the window) holds
+             more than its visible box: its text is measured to the edges of
+             what it scrolls, where the text sits when scrolled to it. */
+          const { overflowX, overflowY } = getComputedStyle(surface);
+          if (/auto|scroll/.test(overflowY) && surface.scrollHeight > surface.clientHeight) {
+            const top = box.top - surface.scrollTop;
+            box = { left: box.left, right: box.right, top, bottom: top + surface.scrollHeight + (box.height - surface.clientHeight) };
+          }
+          if (/auto|scroll/.test(overflowX) && surface.scrollWidth > surface.clientWidth) {
+            const left = box.left - surface.scrollLeft;
+            box = { ...box, left, right: left + surface.scrollWidth + (box.right - box.left - surface.clientWidth) };
+          }
           const sides = { left: text.left - box.left, right: box.right - text.right, top: text.top - box.top, bottom: box.bottom - text.bottom };
           const least = Math.min(...Object.values(sides));
           const kind = [...surface.classList].find((c) => c.startsWith('pr-')) || surface.tagName;

@@ -20,10 +20,10 @@ const LEVELS = [['float', 4, 'Floats'], ['content', 2, 'Raised'], ['dipped', 0, 
     <li v-for="topic in topics" :key="topic.key" class="a-topic pr-frost">
       <div class="a-specimen" :data-topic="topic.key" aria-hidden="true" inert>
         <template v-if="topic.key === 'principles'">
-          <span class="a-stack"><span class="a-stack-layer">Plastic</span><span class="a-stack-layer">Frost</span><span class="pr-resin a-pill">Resin</span></span>
+          <span class="a-layers pr-plastic"><span class="a-layers-name">Plastic</span><span class="a-layers-frost pr-frost"><span class="a-layers-name">Frost</span><span class="pr-resin a-pill a-pill-small">Resin</span></span></span>
         </template>
         <template v-else-if="topic.key === 'materials'">
-          <span class="pr-haze raised a-plate">Haze</span><span class="pr-resin a-pill">Resin</span><span class="pr-stone raised a-label">Stone</span>
+          <span class="pr-plastic a-chip">Plastic</span><span class="pr-frost a-chip">Frost</span><span class="pr-resin a-pill a-pill-small">Resin</span><span class="pr-haze raised a-chip">Haze</span><span class="pr-stone raised a-chip">Stone</span>
         </template>
         <template v-else-if="topic.key === 'colour'">
           <span v-for="p in palettes" :key="p.key" class="pr-resin a-dot"><i :style="{ '--swatch-light': p.light.primary, '--swatch-dark': p.dark.primary }" class="a-swatch-ink" /></span>

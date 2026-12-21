@@ -32,7 +32,7 @@ import { chromium, devices } from 'playwright';
 
 const ORIGIN = process.env.PRISMATA_ORIGIN || 'http://localhost:4321';
 const PAGES = [
-  'index.html', 'playground.html', 'motion.html',
+  'index.html', 'components/actions.html', 'motion.html',
   'docs/materials.html', 'docs/components.html', 'docs/tokens.html', 'docs/catalogue.html',
 ];
 
@@ -55,14 +55,21 @@ for (const [label, contextOptions] of [
     await tab.waitForTimeout(700);
 
     /* A dialog with content in it, through the site's own control. Every dialog
-       below is shown empty, and an empty dialog has no code block to scroll —
+       below is shown empty, and an empty dialog has no code block to scroll,
        which is how `.pr-dialog pre` went without a stable gutter, moving its
-       text 10px on a desktop, until a phone opened this one (Prismata's D-4). */
-    const opener = await tab.$('#inspect-export');
+       text 10px on a desktop, until a phone opened one (Prismata's D-4). The
+       Playground's export was the dialog that held code; since it was retired
+       the motion studies' dialog is opened and given a long code block. */
+    const opener = await tab.$('#motion-dialog');
     if (opener) {
       await opener.scrollIntoViewIfNeeded();
       await opener.click();
       await tab.waitForTimeout(500);
+      await tab.evaluate(() => {
+        const pre = document.createElement('pre');
+        pre.textContent = Array.from({ length: 80 }, (_, i) => `--pr-sample-${i}: var(--pr-primary); /* a line long enough to need the room */`).join('\n');
+        document.getElementById('dialog-content').append(pre);
+      });
     }
 
     /* A closed dialog has no layout, so a contract checked only on what is on

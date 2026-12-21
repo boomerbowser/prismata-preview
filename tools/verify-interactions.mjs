@@ -28,9 +28,9 @@ const HARNESS = `<div id="probe">
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-const response = await page.goto(`${BASE}/playground.html`, { waitUntil: 'load' });
+const response = await page.goto(`${BASE}/motion.html`, { waitUntil: 'load' });
 if (!response || !response.ok()) {
-  console.error(`Cannot reach ${BASE}/playground.html`);
+  console.error(`Cannot reach ${BASE}/motion.html`);
   process.exit(1);
 }
 await page.evaluate(() => document.fonts.ready);
@@ -81,7 +81,7 @@ for (const [label, recipe, selector, act] of CASES) {
 /* Reduced motion must still apply the state, and must apply it instantly. */
 const reducedPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await reducedPage.emulateMedia({ reducedMotion: 'reduce' });
-await reducedPage.goto(`${BASE}/playground.html`, { waitUntil: 'load' });
+await reducedPage.goto(`${BASE}/motion.html`, { waitUntil: 'load' });
 await reducedPage.evaluate(html => document.body.insertAdjacentHTML('beforeend', html), HARNESS);
 await reducedPage.click('#cb');
 await reducedPage.waitForTimeout(80);

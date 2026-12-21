@@ -47,59 +47,51 @@
   },
   "frames": [
     {
-      "id": "playground-light",
-      "page": "playground.html",
-      "anchor": "#playground",
-      "why": "The primary composition. Guards the material hierarchy, pill geometry and focus ring."
+      "id": "category-light",
+      "page": "components/actions.html",
+      "why": "The primary composition since the Playground was retired: a category page, its Frost plate, the Haze tiles and the header controls. Guards the material hierarchy and pill geometry."
     },
     {
-      "id": "playground-dark",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "id": "category-dark",
+      "page": "components/actions.html",
       "mode": "dark",
       "why": "Dark mode resolves a different Stone fill; regressions here do not show in light."
     },
     {
       "id": "components-light",
-      "page": "playground.html",
-      "anchor": "#components",
-      "why": "Control surfaces: dock, segmented, tabs, fields, table."
+      "page": "components/navigation.html",
+      "why": "Control surfaces drawn from the component model: dock, tabs, pagination and stepper, each with a selection."
     },
     {
-      "id": "playground-reduced-transparency",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "id": "category-reduced-transparency",
+      "page": "components/navigation.html",
       "effects": "reduced-transparency",
-      "why": "Caught a real defect: selected controls rendered white-on-white at 1:1 after a specificity change. Four full-effects frames missed it."
+      "why": "Caught a real defect: selected controls rendered white-on-white at 1:1 after a specificity change. Four full-effects frames missed it. The navigation category holds the most selections."
     },
     {
-      "id": "playground-opaque",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "id": "category-opaque",
+      "page": "components/navigation.html",
       "effects": "opaque",
       "why": "The [data-effects=opaque] path carries its own selector weight and can drift from the media-query path."
     },
     {
       "id": "forced-colours-light",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "page": "components/navigation.html",
       "forcedColors": "active",
-      "why": "Forced colours discards box-shadow, so the focus ring must survive as an outline."
+      "why": "Forced colours discards box-shadow, so borders and selections must survive as system colours."
     },
     {
       "id": "forced-colours-dark",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "page": "components/navigation.html",
       "mode": "dark",
       "forcedColors": "active",
-      "why": "Caught a real defect: a Highlight fill put HighlightText on Chromium's Canvas-coloured text backplate, erasing the selected segment's label."
+      "why": "Caught a real defect: a Highlight fill put HighlightText on Chromium's Canvas-coloured text backplate, erasing a selected segment's label."
     },
     {
-      "id": "playground-rtl",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "id": "category-rtl",
+      "page": "components/actions.html",
       "direction": "rtl",
-      "why": "Logical properties must mirror: bubble corners, menu padding, no horizontal overflow."
+      "why": "Logical properties must mirror: the rail, the header controls and the tile grid, with no horizontal overflow."
     },
     {
       "id": "motion",
@@ -113,13 +105,13 @@
     },
     {
       "id": "icons",
-      "page": "docs/typography.html", "anchor": "#icons",
+      "page": "docs/typography.html",
+      "anchor": "#icons",
       "why": "Icon grid rendering and the 24px/1.8px stroke contract. Icons live on the Typography & Icons page since 20 December 2026. The path was wrong until 2026-09-17 and this frame silently guarded a 404 page; the capture driver now refuses a non-OK response."
     },
     {
-      "id": "playground-narrow",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "id": "category-narrow",
+      "page": "components/actions.html",
       "viewport": {
         "width": 390,
         "height": 844
@@ -161,30 +153,27 @@
       "id": "haze-in-resin",
       "page": "docs/materials.html",
       "anchor": "#the-correct-composition-live",
-      "why": "The only composition on the site that exercises Haze inside a Resin frame. The rule forbidding Resin inside Resin is audited in the DOM, but the recess that makes the Haze fill read as the frame's content \u2014 an inset dark top edge and light bottom edge, under a light source above \u2014 is purely visual and was gated by nothing. Clipped to the composition itself: anchored to the page, the frame re-rasterised on every edit to the prose above it, and a baseline that changes for reasons unrelated to what it guards is a baseline nobody reads carefully. Clipped to the composition itself: anchored to the page, the frame re-rasterised on every edit to the prose above it, and a baseline that changes for reasons unrelated to what it guards is a baseline nobody reads carefully.",
+      "why": "The only composition on the site that exercises Haze inside a Resin frame. The rule forbidding Resin inside Resin is audited in the DOM, but the recess that makes the Haze fill read as the frame's content — an inset dark top edge and light bottom edge, under a light source above — is purely visual and was gated by nothing. Clipped to the composition itself: anchored to the page, the frame re-rasterised on every edit to the prose above it, and a baseline that changes for reasons unrelated to what it guards is a baseline nobody reads carefully. Clipped to the composition itself: anchored to the page, the frame re-rasterised on every edit to the prose above it, and a baseline that changes for reasons unrelated to what it guards is a baseline nobody reads carefully.",
       "clip": "#haze-in-resin-demo"
     },
     {
       "id": "focus-ring-light",
-      "page": "playground.html",
-      "anchor": "#components",
-      "focus": "#open-dialog",
-      "why": "The focus ring, actually focused. Every other frame photographs a page where nothing holds focus, so the six-layer recipe had no visual coverage at all \u2014 2.1.0 changed it from four halo layers to six and all eighteen frames passed at zero tolerance."
+      "page": "components/actions.html",
+      "focus": ".a-mode-toggle",
+      "why": "The focus ring, actually focused. Every other frame photographs a page where nothing holds focus, so the six-layer recipe had no visual coverage at all — 2.1.0 changed it from four halo layers to six and all eighteen frames passed at zero tolerance."
     },
     {
       "id": "focus-ring-dark",
-      "page": "playground.html",
-      "anchor": "#components",
+      "page": "components/actions.html",
       "mode": "dark",
-      "focus": "#open-dialog",
+      "focus": ".a-mode-toggle",
       "why": "The feather alphas differ by mode (46/30/17/8 light, 56/38/22/11 dark), so a light-only focus frame guards half the recipe."
     },
     {
       "id": "focus-ring-forced-colours",
-      "page": "playground.html",
-      "anchor": "#components",
+      "page": "components/actions.html",
       "forcedColors": "active",
-      "focus": "#open-dialog",
+      "focus": ".a-mode-toggle",
       "why": "Forced colours discards box-shadow, so the ring must survive as an outline. forced-colours-light has claimed to guard exactly this since it was written, with nothing focused in it."
     },
     {
@@ -192,7 +181,7 @@
       "page": "docs/tokens.html",
       "scrollbars": true,
       "clip": "#component-chip ~ .pr-table-scroll",
-      "why": "The Resin scrollbar. `.pr-scroll-resin` appears on this site only as escaped sample code, so the live Resin scroller is `.pr-table-scroll`, and it overflows only when the viewport is narrow \u2014 at 390px this one scrolls 243px sideways and paints a 12px horizontal bar. Anchored to the heading rather than to an index, because `.pr-table-scroll` matches thirty-two elements on this page and the twenty-third of them is not a thing anybody can keep true. Headless Chromium paints no scrollbar only because Playwright passes --hide-scrollbars; this frame drops it, which is what D-4 recorded as a property of the browser.",
+      "why": "The Resin scrollbar. `.pr-scroll-resin` appears on this site only as escaped sample code, so the live Resin scroller is `.pr-table-scroll`, and it overflows only when the viewport is narrow — at 390px this one scrolls 243px sideways and paints a 12px horizontal bar. Anchored to the heading rather than to an index, because `.pr-table-scroll` matches thirty-two elements on this page and the twenty-third of them is not a thing anybody can keep true. Headless Chromium paints no scrollbar only because Playwright passes --hide-scrollbars; this frame drops it, which is what D-4 recorded as a property of the browser.",
       "viewport": {
         "width": 390,
         "height": 844

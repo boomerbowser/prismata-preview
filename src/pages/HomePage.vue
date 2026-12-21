@@ -23,7 +23,8 @@ const { palettes } = data;
 
 /* The palette is the reader's saved one once the page has mounted, and the
    site's resting one until then, which is what the server rendered. A palette
-   generated in the Playground is none of these eight. */
+   generated in the retired Playground, still in a reader's storage, is none
+   of these eight. */
 const palette = computed(() => {
   const saved = preferences.state?.palette;
   return saved === undefined ? SITE_DEFAULTS.palette : (typeof saved === 'string' ? saved : null);

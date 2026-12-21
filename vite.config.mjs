@@ -12,7 +12,6 @@ import { defineConfig } from 'vite';
 export const ENTRIES = {
   doc: 'src/entry-doc.js',
   home: 'src/entry-home.js',
-  playground: 'src/entry-playground.js',
   motion: 'src/entry-motion.js',
   contracts: 'src/entry-contracts.js',
 };

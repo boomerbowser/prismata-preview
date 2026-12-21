@@ -31,7 +31,7 @@ import { _android as android } from 'playwright';
 
 const PORT = 4321;
 const PAGES = [
-  'index.html', 'playground.html', 'motion.html',
+  'index.html', 'components/actions.html', 'motion.html',
   'docs/materials.html', 'docs/components.html', 'docs/tokens.html', 'docs/catalogue.html',
 ];
 const keepAt = process.argv.indexOf('--keep');
@@ -56,18 +56,8 @@ for (const page of PAGES) {
   const tab = await context.newPage();
   await tab.goto(`http://localhost:${PORT}/${page}`, { waitUntil: 'load' });
   await tab.waitForTimeout(900);
-  /* A vertical scroller, put there by the site's own control. On a phone every
-     container the pages show at rest scrolls across (tables), so without this
-     the one question this script adds would never be asked. The playground's
-     "inspect the export" opens the specification dialog with the generated CSS
-     as code, which scrolls down inside the dialog's body: the scroller a Prismata
-     dialog has had since 2.3.0. */
-  const opener = await tab.$('#inspect-export');
-  if (opener) {
-    await opener.scrollIntoViewIfNeeded();
-    await opener.click();
-    await tab.waitForTimeout(600);
-  }
+  /* A vertical scroller inside a dialog: every dialog on the page is shown, so
+     a Prismata dialog's scrolling body is measured where a page has one. */
   await tab.evaluate(() => {
     for (const dialog of document.querySelectorAll('dialog')) if (!dialog.open) dialog.show();
   });

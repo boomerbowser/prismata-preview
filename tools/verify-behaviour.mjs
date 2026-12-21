@@ -2,9 +2,9 @@
  *
  * The other browser checks hold a property of every page (it hydrates, it
  * scrolls, it survives forced colours). This one uses the site: it searches,
- * re-inks the book, drives the Playground's controls, plays the motion
- * studies' components and reads a chapter with scripting off. Each line is one
- * thing a reader does and what must then be true.
+ * re-inks the book, uses the header's palette menu and light or dark switch,
+ * plays the motion studies' components and reads a chapter with scripting
+ * off. Each line is one thing a reader does and what must then be true.
  *
  * It exists because the hashing example on the motion page was broken for two
  * months and nothing failed: no check pressed its button.
@@ -60,22 +60,17 @@ await p.locator('.a-swatch[data-palette=cobalt]').focus(); await p.keyboard.pres
 /* Retired with the old front page (design 5): 'motion plate wears resin'. The
    depth card's held states are checked instead. */
 ok('the depth card holds its states', await p.evaluate(()=>{const [a,b]=document.querySelectorAll('.a-card-actions .pr-button');return a.dataset.prismataState==='convex' && b.dataset.prismataState==='dipped';}));
-// playground
-await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__);
-ok('playground opens in saved palette', await p.evaluate(()=>document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true' && document.getElementById('palette-name').textContent==='Graphite'));
-ok('audit rendered', await p.locator('#audit-body tr').count()>3 && /:1$/.test(await p.locator('#contrast-metric').textContent()));
-ok('config names version', (await p.locator('#config-preview').textContent()).includes('"version": "'));
-await p.locator('#mode-control [data-mode=dark]').click(); ok('dark mode', await p.evaluate(()=>document.documentElement.dataset.prismataMode==='dark' && document.documentElement.dataset.mode==='dark'));
-await p.locator('#radius').fill('18'); ok('radius applies', (await p.evaluate(()=>document.documentElement.style.getPropertyValue('--pr-radius'))).includes('18') && (await p.locator('#radius-value').textContent())==='18px');
-await p.locator('[data-density=compact]').click(); ok('compact', await p.evaluate(()=>document.body.classList.contains('compact')));
-await p.locator('[data-scene=library]').click(); await p.waitForTimeout(150); ok('scene switches', await p.evaluate(()=>!document.getElementById('scene-library').hidden && document.getElementById('scene-workspace').hidden && document.getElementById('scene-label').textContent==='Library'));
-ok('announces', (await p.locator('#announcement').textContent())==='Library preview selected.');
-await p.locator('#open-dialog').click(); await p.waitForTimeout(100); ok('dialog opens with copy', await p.evaluate(()=>document.getElementById('spec-dialog').open && document.getElementById('dialog-title').textContent==='A quiet place to decide.' && document.activeElement.id==='close-dialog'));
-await p.keyboard.press('Escape'); ok('dialog closes, focus returns', await eventually(()=>!document.getElementById('spec-dialog').open && document.activeElement.id==='open-dialog'));
-await p.locator('#inspect-export').click(); await p.waitForTimeout(100); ok('export inspected', (await p.locator('#dialog-content pre').textContent()).includes('--pr-primary')); await p.locator('#done-dialog').click(); await closed('spec-dialog');
-await p.locator('#demo-name').fill('Atlas'); await p.locator('#name-form button[type=submit], #name-form .pr-button').first().click(); ok('rename', (await p.locator('#product-name').textContent())==='Atlas');
-await p.locator('#width-toggle').click(); ok('narrow canvas keeps its indicator', await p.evaluate(()=>document.getElementById('stage-wrap').classList.contains('narrow') && !!document.querySelector('#width-toggle .pr-indicator')));
-await p.locator('#reset').click(); ok('reset', await p.evaluate(()=>document.getElementById('radius').value==='28' && document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true' && document.getElementById('radius').style.getPropertyValue('--pr-range-progress')==='100%'));
+// header: the palette menu and the light or dark switch, on every page
+await p.goto(O+'/docs/colors.html'); await p.waitForFunction(()=>document.body.__vue_app__);
+await p.locator('[aria-controls=palette-menu]').click(); ok('the palette menu opens on the current palette', await eventually(()=>getComputedStyle(document.getElementById('palette-menu')).display!=='none' && document.activeElement.getAttribute('role')==='menuitemradio' && document.activeElement.getAttribute('aria-checked')==='true'));
+await p.keyboard.press('Escape'); ok('escape closes the palette menu, focus returns', await eventually(()=>getComputedStyle(document.getElementById('palette-menu')).display==='none' && document.activeElement.getAttribute('aria-controls')==='palette-menu'));
+await p.locator('[aria-controls=palette-menu]').click(); await p.locator('#palette-menu [role=menuitemradio]', { hasText: 'Cobalt' }).click();
+ok('the palette menu chooses, saves and closes', await eventually(()=>JSON.parse(localStorage.getItem('prismata-design-system-v1')).palette==='cobalt' && document.querySelector('[aria-controls=palette-menu]').getAttribute('aria-label')==='Palette: Cobalt' && getComputedStyle(document.getElementById('palette-menu')).display==='none'));
+const wasMode=await p.evaluate(()=>document.documentElement.dataset.prismataMode);
+await p.locator('.a-mode-toggle').click(); ok('the mode switch turns the page', await eventually((was)=>['light','dark'].includes(document.documentElement.dataset.prismataMode) && document.documentElement.dataset.prismataMode!==was, wasMode));
+const nowMode=await p.evaluate(()=>document.documentElement.dataset.prismataMode);
+await p.goto(O+'/docs/tokens.html', { waitUntil: 'domcontentloaded' }); ok('the next page opens in the chosen palette and mode', await p.evaluate((mode)=>document.documentElement.dataset.prismataMode===mode && getComputedStyle(document.documentElement).getPropertyValue('--pr-primary').trim()!=='', nowMode));
+await p.waitForFunction(()=>document.body.__vue_app__); await p.locator('.a-mode-toggle').click(); ok('the mode switch hands back to the system', await eventually(()=>JSON.parse(localStorage.getItem('prismata-design-system-v1')).mode==='system'));
 // motion
 await p.goto(O+'/motion.html'); await p.waitForFunction(()=>document.body.__vue_app__);
 /* As many as the installed library publishes (69 in 4.0). */
@@ -97,20 +92,6 @@ await p.locator('#suite-drawer-open').click(); await p.waitForTimeout(200); ok('
 await p.locator('#suite-work').click(); ok('work completes and frees its button', await eventually(()=>/Computed 24 digests/.test(document.getElementById('suite-work-status').textContent) && !document.getElementById('suite-work').disabled));
 await p.locator('#motion-dialog').click(); await p.waitForTimeout(200); ok('motion dialog', await p.evaluate(()=>document.getElementById('spec-dialog').open && document.getElementById('dialog-content').textContent.includes('enter together'))); await p.keyboard.press('Escape'); await closed('spec-dialog');
 await p.locator('#motion-mode').selectOption('light'); ok('motion mode saves', await p.evaluate(()=>JSON.parse(localStorage.getItem('prismata-design-system-v1')).mode==='light'));
-// what 3.1 added to the Playground
-await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__);
-ok('the canvas states the installed version', /^Prismata \d+\.\d+\.\d+/.test(await p.locator('.stage-actions .version').textContent()) && (await p.locator('#config-preview').textContent()).includes(JSON.parse(await p.locator('#page-data').textContent()).version));
-await p.locator('#atmosphere-style').selectOption('horizon'); ok('atmosphere style is worn and saved', await p.evaluate(()=>document.documentElement.dataset.prismataAtmosphere==='horizon' && JSON.parse(localStorage.getItem('prismata-design-system-v1')).atmosphereStyle==='horizon'));
-await p.locator('#brand-colour').fill('zzz'); await p.locator('.brand-line button').click(); ok('a colour that is not one is refused', await p.evaluate(()=>document.getElementById('brand-colour').getAttribute('aria-invalid')==='true'));
-await p.locator('#brand-colour').fill('#0B7A53'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
-ok('a palette is generated and worn', await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prismata-design-system-v1'));return typeof s.palette==='object' && document.querySelectorAll('.swatch[aria-pressed=true]').length===0 && document.documentElement.style.getPropertyValue('--pr-primary').toLowerCase()==='#0b7a53';}), await p.locator('#brand-status').textContent());
-ok('the generated palette clears the audit', await p.locator('#audit-body tr').count()>3 && !(await p.locator('#audit-body').textContent()).includes('Review'));
-await p.locator('#inspect-export').click(); ok('a generated palette exports under its own name', await eventually(()=>document.getElementById('spec-dialog').open && /· Custom\n/.test(document.querySelector('#dialog-content pre')?.textContent || '') && document.querySelector('#dialog-content pre').textContent.toLowerCase().includes('--pr-primary: #0b7a53'))); await p.keyboard.press('Escape'); await closed('spec-dialog');
-{ const [file] = await Promise.all([p.waitForEvent('download'), p.locator('#export-css').click()]); ok('the theme downloads', file.suggestedFilename()==='prismata-theme.css'); }
-for (const tier of ['full','lite','baseline']) { await p.locator(`[data-fidelity=${tier}]`).click(); await p.waitForTimeout(200); ok(`fidelity ${tier} is the canvas's alone`, await p.evaluate((t)=>(document.getElementById('stage').getAttribute('data-prismata-fidelity')||'baseline')===t && !document.documentElement.hasAttribute('data-prismata-fidelity'), tier)); }
-await p.locator('[data-fidelity=full]').click(); await p.locator('#reduced').check(); await p.waitForTimeout(200); ok('reduced transparency renders the canvas at baseline', await p.evaluate(()=>!document.getElementById('stage').hasAttribute('data-prismata-fidelity')));
-await p.goto(O+'/index.html'); await p.waitForFunction(()=>document.body.__vue_app__); ok('the front page wears a generated palette and checks none of the eight', await p.evaluate(()=>document.querySelectorAll('.a-swatch[aria-checked=true]').length===0 && document.documentElement.dataset.prismataAtmosphere==='horizon'));
-await p.goto(O+'/playground.html'); await p.waitForFunction(()=>document.body.__vue_app__); await p.locator('#reset').click(); ok('reset restores the site defaults (Graphite)', await p.evaluate(()=>!document.documentElement.hasAttribute('data-prismata-atmosphere') && document.getElementById('atmosphere-style').value==='aurora' && document.querySelector('.swatch[data-palette=graphite]').getAttribute('aria-pressed')==='true'));
 // narrow menu
 const q=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); await q.goto(O+'/docs/materials.html'); await q.waitForFunction(()=>document.body.__vue_app__);
 await q.locator('#menu-toggle').click(); ok('menu toggles', await q.evaluate(()=>document.querySelector('.a-page').hasAttribute('data-menu-open') && getComputedStyle(document.getElementById('site-menu')).display!=='none' && document.getElementById('menu-toggle').getAttribute('aria-expanded')==='true'));

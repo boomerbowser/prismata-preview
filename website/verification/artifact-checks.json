@@ -1,7 +1,7 @@
 {
   "scope": "Static artifact integrity; not product or complete WCAG validation",
-  "htmlPages": 20,
-  "localLinksAndAssets": 2373,
+  "htmlPages": 19,
+  "localLinksAndAssets": 2224,
   "iconsChecked": 1065,
   "preservedSourceCopies": 5,
   "errors": []

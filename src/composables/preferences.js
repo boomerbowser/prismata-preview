@@ -1,7 +1,7 @@
 /* The reader's appearance preferences, shared by every page.
  *
- * One record in this browser's storage holds them, so a palette chosen on the
- * front page is the palette the Playground opens in, and the other way round.
+ * One record in this browser's storage holds them, so a palette chosen in the
+ * header or on the front page is the palette every other page opens in.
  * Normalising, resolving and auditing are the library's (`Prismata`, from
  * @prismata/core's prismata.js); nothing here knows a token's value.
  *

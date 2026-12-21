@@ -14,7 +14,7 @@ const { tokens, artifact, motion, behaviour, frames, previews, capture } = data;
   <h2>Executed checks</h2>
   <ul>
     <li>{{ tokens.checks }} solid-pair and bounded composite contrast cases; {{ tokens.failures }} failures, last recorded {{ tokens.date }}. Minimum normal-text result: {{ tokens.minimum }}:1. Essential non-text cases use their separate 3:1 threshold.</li>
-    <li>{{ behaviour.cases }} things a reader can do, done in a real browser against the built site: search, the palette rail, the Playground's controls, scenes, dialog focus, exports and downloads, fidelity tiers, the narrow menu and a chapter read with scripting off. {{ behaviour.passed }} passed, {{ behaviour.failed }} failed.</li>
+    <li>{{ behaviour.cases }} things a reader can do, done in a real browser against the built site: search, the header's palette menu and light or dark switch, the palette rail, the motion studies' components, dialog and drawer focus, the narrow menu and a chapter read with scripting off. {{ behaviour.passed }} passed, {{ behaviour.failed }} failed.</li>
     <li>{{ frames.length }} frames of the built site compared pixel for pixel with committed baselines, across both modes, reduced transparency, the opaque setting, forced colours, right-to-left, 390px and a focused control.</li>
     <li>{{ artifact.sources }} immutable source specification copies verified against their SHA-256 manifest. The manifest and the copies are kept in the repository rather than published.</li>
     <li>{{ artifact.pages }} HTML pages and {{ artifact.links }} local links/assets checked; {{ artifact.errors }} errors.</li>
@@ -41,7 +41,7 @@ const { tokens, artifact, motion, behaviour, frames, previews, capture } = data;
     <li v-for="frame in frames" :key="frame.id"><a :href="`captures/${capture}/${frame.id}.png`">{{ frame.id }}</a></li>
   </ul>
   <h2>Captured previews</h2>
-  <p>Pictures of the current build, taken by the same capture as the frames and compared with nothing. The motion suite and the Playground are the live rendering.</p>
+  <p>Pictures of the current build, taken by the same capture as the frames and compared with nothing. The motion studies are the live rendering.</p>
   <ul>
     <li v-for="preview in previews" :key="preview.id"><a :href="`../artifacts/${preview.id}.png`">{{ preview.shows }}</a></li>
   </ul>

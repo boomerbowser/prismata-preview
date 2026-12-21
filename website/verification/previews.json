@@ -1,8 +1,11 @@
 {
-  "$description": "The preview pictures the verification report shows. Each is one rendering of the built site, taken by tools/capture-frames.mjs with `npm run capture:previews`, the same driver the visual regression frames use. They are documentation: no gate compares them, so they keep the installed version's label, and they are taken again when a release changes what they show. Captured from @prismata/core 3.2.2 on 4 December 2026.",
+  "$description": "The preview pictures the verification report shows. Each is one rendering of the built site, taken by tools/capture-frames.mjs with `npm run capture:previews`, the same driver the visual regression frames use. They are documentation: no gate compares them, so they keep the installed version's label, and they are taken again when a release changes what they show. Captured from @prismata/core 4.0.0 on 21 December 2026.",
   "versionLabel": "installed",
   "defaults": {
-    "viewport": { "width": 1280, "height": 900 },
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
     "palette": "prism",
     "mode": "light",
     "density": "comfortable",
@@ -19,16 +22,15 @@
     },
     {
       "id": "prismata-mirage-chromatic",
-      "page": "playground.html",
-      "anchor": "#supporting-materials",
-      "press": "#open-mirage",
-      "shows": "Mirage, the chromatic scrim behind a modal, previewed over the supporting materials."
+      "page": "docs/materials.html",
+      "clip": ".a-study:has(.a-study-overlay)",
+      "shows": "The five Mirage overlays, each over the same scene, from the Materials page."
     },
     {
       "id": "prismata-named-materials",
-      "page": "playground.html",
-      "anchor": "#supporting-materials",
-      "shows": "Haze, Stone and Mirage: the three named supporting materials."
+      "page": "docs/materials.html",
+      "clip": ".a-study:has(.a-study-plate)",
+      "shows": "Haze, raised to read and dipped where something goes in, on Frost."
     },
     {
       "id": "prismata-content-blending",
@@ -39,25 +41,24 @@
     },
     {
       "id": "prismata-desktop-dark",
-      "page": "playground.html",
-      "anchor": "#playground",
+      "page": "components/actions.html",
       "mode": "dark",
-      "press": "[data-scene=conversation]",
-      "shows": "The Playground's conversation scene, dark, at desktop width."
+      "shows": "A component category, dark, at desktop width."
     },
     {
       "id": "prismata-mobile-light",
-      "page": "playground.html",
-      "anchor": "#playground",
-      "viewport": { "width": 390, "height": 844 },
-      "press": "[data-scene=conversation]",
-      "shows": "The Playground's conversation scene, light, at 390px."
+      "page": "components/actions.html",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "shows": "A component category, light, at 390px."
     },
     {
       "id": "prismata-material-hierarchy",
-      "page": "playground.html",
-      "anchor": "#foundations",
-      "shows": "The six materials and their hierarchy."
+      "page": "docs/materials.html",
+      "clip": ".a-study:has(.a-study-chip)",
+      "shows": "The five materials in their order: Plastic, Frost, Resin, Haze and Stone."
     }
   ]
 }

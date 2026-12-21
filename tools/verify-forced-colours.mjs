@@ -31,7 +31,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.argv.includes('--base')
   ? process.argv[process.argv.indexOf('--base') + 1]
   : 'http://127.0.0.1:4321';
-const PAGES = ['playground.html', 'docs/components.html', 'docs/materials.html', 'motion.html'];
+const PAGES = ['components/actions.html', 'docs/components.html', 'docs/materials.html', 'motion.html'];
 
 /* An element for each surface selector a page can be given. A selector made of
    one compound (`.pr-frost.bar`, `a.pr-button`, `button`) becomes that element;

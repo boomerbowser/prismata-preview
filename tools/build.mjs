@@ -18,7 +18,6 @@
  * be corrected from this side.
  */
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -54,17 +53,12 @@ const { CORE, SECTIONS, UNSECTIONED, DESCRIPTION, SITE_DEFAULTS, LIBRARIES, FIRS
 const manifest = json('dist/build/manifest.json');
 
 /* The version of Prismata this site was built against: the installed
-   package's. Every footer states it, and so does the Playground, so the site
-   never names a version it does not show. */
+   package's. Every footer states it, so the site never names a version it
+   does not show. */
 const VERSION = json('node_modules/@prismata/core/package.json').version;
 const tokens = json('node_modules/@prismata/core/tokens/prismata.json');
 const registry = json('node_modules/@prismata/core/tokens/libraries.json').libraries;
 const published = json('src/data/library-versions.json').packages;
-/* The headless core, for the choices it defines: the Playground offers what
-   the installed library offers, in the library's order. */
-const core = createRequire(import.meta.url);
-const { ATMOSPHERE_STYLES } = core('@prismata/core/core/preferences');
-const { TIERS } = core('@prismata/core/core/fidelity');
 
 /* ---- What each page loads ------------------------------------------------ */
 
@@ -88,7 +82,7 @@ const MOTION_STYLES = [`${CORE}/assets/motion.css`];
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function document({ page, body, title, entry, styles = [], scripts = [], headExtra = '' }) {
+function document({ page, body, title, entry, styles = [], scripts = [] }) {
   const root = rootOf(page.path);
   const link = (href) => `<link rel="stylesheet" href="${root}${href}">`;
   const script = (src) => `<script src="${root}${src}" defer></script>`;
@@ -109,7 +103,6 @@ function document({ page, body, title, entry, styles = [], scripts = [], headExt
     + `<script type="application/json" id="page-data">${data}</script>`
     + [...BASE_SCRIPTS, ...scripts].map(script).join('')
     + `<script type="module" src="${root}${chunk.file}"></script>`
-    + headExtra
     + '</head>'
     + `<body class="hub-body" data-root="${root || './'}" data-layout="${page.layout}">${body}</body></html>`;
 }
@@ -194,6 +187,11 @@ const specPages = [
 /* Links into a chapter that now lives inside another page follow it there (the ids travel with it). */
 const MOVED_TO = { 'accessibility.html': 'principles.html', 'icons.html': 'typography.html' };
 for (const p of specPages) p.html = p.html.replace(/href="((?:\.\.\/docs\/|docs\/)?)(accessibility|icons)\.html/g, (_, dir, stem) => `href="${dir}${MOVED_TO[`${stem}.html`]}`);
+/* The Playground was retired on 21 December 2026. Core 4.0.0's chapters still
+   link it; until the installed core stops, each link goes where that content
+   now is. Nothing matches once it has. */
+const PLAYGROUND_TO = { '': 'colors.html', '#components': 'components.html', '#foundations': 'materials.html#material-stacking-and-framing', '#supporting-materials': 'materials.html#overlays' };
+for (const p of specPages) p.html = p.html.replace(/href="\.\.\/playground\.html(#[\w-]+)?"/g, (_, hash = '') => `href="${PLAYGROUND_TO[hash] ?? PLAYGROUND_TO['']}"`);
 for (const p of specPages) chapterHeadings[p.path] = [...p.html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
 for (const p of specPages) {
   const headings = [...p.html.matchAll(HEADING)].map(([, id, text]) => ({ id, text: plain(text) }));
@@ -269,10 +267,6 @@ await write({
   styles: MOTION_STYLES,
   /* The motion plate plays real recipes, so the page loads the motion runtime. */
   scripts: MOTION,
-  /* Fragments never reach the server, so an inbound link to the old
-     index.html#playground anchor can only be forwarded in the page. */
-  headExtra: '<script>if(location.hash&&/^#(playground|workbench|palettes|foundations|content-blending|supporting-materials|components|media-and-text|accessibility|adoption|specification)$/.test(location.hash))'
-    + 'location.replace("playground.html"+location.hash);</script>',
   page: {
     path: 'index.html', kind: 'home', layout: 'home', skip: 'Skip to content', version: VERSION,
     footerLink: ['verification/report.html', 'Verification report'], data: homeData(),
@@ -426,25 +420,6 @@ await write({
 /* ---- 4. The interactive pages ---------------------------------------------- */
 
 const palettes = Object.entries(tokens.palettes).map(([key, p]) => ({ key, name: p.name, seed: p.seed, companion: p.companion }));
-
-await write({
-  title: 'Playground',
-  entry: 'src/entry-playground.js',
-  /* The fidelity stylesheet applies to nothing until a scope asks for a tier. */
-  styles: [...MOTION_STYLES, `${CORE}/assets/prismata-fidelity.css`],
-  scripts: [...MOTION, `${CORE}/assets/core/palette.js`, `${CORE}/assets/core/fidelity.js`],
-  page: {
-    path: 'playground.html', kind: 'playground', layout: 'wide', skip: 'Skip to content', version: VERSION,
-    footerLink: ['verification/report.html', 'Verification report'],
-    data: {
-      defaults: tokens.default, palettes, atmosphereStyles: ATMOSPHERE_STYLES, fidelityTiers: TIERS,
-      /* Counted from the installed catalogue; the page said 59 after there were 60. */
-      recipes: json('node_modules/@prismata/core/tokens/motion-recipes.json').recipes.length,
-      /* The reading rhythm is the installed library's, not a literal in the page. */
-      rhythm: `${tokens.typography.readingSize} / ${tokens.typography.readingLeading}`,
-    },
-  },
-});
 
 /* The motion studies are the suite: their own layout on top of the shared one. */
 await write({

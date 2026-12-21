@@ -51,7 +51,7 @@ export const SECTIONS = [
 /* The tools and the evidence: reached from their topic pages and the footer,
    not from the header (answer 3A, 16 December 2026). */
 export const TOOLS = [
-  ['playground.html', 'Playground'], ['motion.html', 'Motion studies'],
+  ['motion.html', 'Motion studies'],
 ];
 export const EVIDENCE = [
   ['verification/report.html', 'Verification'], ['motion-contracts.html', 'Motion runtime checks'],
@@ -78,7 +78,7 @@ export const LICENCE = 'Code is MIT. Documentation, pictures and Sketch files ar
 
 /* Pages that belong to no section: the front page, the tools and the evidence. */
 export const UNSECTIONED = {
-  'index.html': 'Prismata', 'playground.html': 'Playground', 'motion.html': 'Motion studies',
+  'index.html': 'Prismata', 'motion.html': 'Motion studies',
   'verification/report.html': 'Verification', 'motion-contracts.html': 'Motion runtime checks',
 };
 

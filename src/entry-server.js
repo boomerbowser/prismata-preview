@@ -11,8 +11,6 @@ import GetStartedPage from './pages/GetStartedPage.vue';
 import HomePage from './pages/HomePage.vue';
 import MotionPage from './pages/MotionPage.vue';
 import MotionTail from './pages/MotionTail.vue';
-import PlaygroundPage from './pages/PlaygroundPage.vue';
-import PlaygroundTail from './pages/PlaygroundTail.vue';
 import PlatformsPage from './pages/PlatformsPage.vue';
 import ReportPage from './pages/ReportPage.vue';
 import SpecPage from './pages/SpecPage.js';
@@ -28,7 +26,6 @@ const VIEWS = {
   start: { view: GetStartedPage },
   component: { view: ComponentPage },
   category: { view: CategoryPage },
-  playground: { view: PlaygroundPage, tail: PlaygroundTail },
   motion: { view: MotionPage, tail: MotionTail },
   report: { view: ReportPage },
   contracts: { view: ContractsPage },

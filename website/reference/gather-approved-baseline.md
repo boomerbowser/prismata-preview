@@ -16,7 +16,7 @@ This approval establishes the demonstrated styling and feel. It does not imply a
 
 | Area | Approved requirement |
 |---|---|
-| Foundation | Opaque, visibly colored Mica-inspired foundation; primary and tertiary tones remain visible through the open conversation layout. Do not flatten it into a nearly uniform neutral canvas |
+| Foundation | Opaque, visibly colored Plastic foundation; primary and tertiary tones remain visible through the open conversation layout. Do not flatten it into a nearly uniform neutral canvas |
 | Messages | Solid readable bubbles with shallow contact and ambient shadows. Incoming corner radii are 6/22/22/22px; own-message corners are 22/6/22/22px, mirrored for future RTL. Own messages use the primary-container pair |
 | Supporting material | Visible Frost around the composer and appropriate overlays, with solid text wells. Preserve the contrast between translucent surroundings and opaque reading content |
 | Destination toolbar | One floating glass plane, three labeled icons, an integrated primary-colored active destination, defined rim, shared label tint and the clearest floating shadow. Do not turn it into three separate glass objects |

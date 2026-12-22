@@ -16,7 +16,7 @@
     {
       "source": "design/crystal/approved-baseline.md",
       "copy": "reference/gather-approved-baseline.md",
-      "sha256": "1fd53c2444ed3f42786148c89bc9b171ae988f595d10add66c6069b139926446"
+      "sha256": "2a0513f8eedeeabc63ef1dba089b9d0c5d89a167f43c4203a9b52c8c7efa6277"
     },
     {
       "source": "design/tokens.json",

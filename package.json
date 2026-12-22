@@ -27,7 +27,7 @@
     "verify:specimens": "node tools/verify-specimens.mjs"
   },
   "dependencies": {
-    "@prismata/core": "^4.0.0"
+    "@prismata/core": "^5.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",

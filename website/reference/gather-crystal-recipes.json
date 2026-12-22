@@ -2,10 +2,10 @@
   "revision": "crystal-03-balanced",
   "status": "user-approved Crystal visual reference; Gather-authored recipes, not vendor constants",
   "light": {
-    "mica-tint": "36%",
-    "acrylic-tint": "58%",
-    "acrylic-blur": "24px",
-    "acrylic-saturation": "145%",
+    "plastic-tint": "36%",
+    "frost-tint": "58%",
+    "frost-blur": "24px",
+    "frost-saturation": "145%",
     "glass-tint": "48%",
     "glass-blur": "20px",
     "glass-saturation": "165%",
@@ -15,10 +15,10 @@
     "content-surface": "var(--surfaceContainerLowest)"
   },
   "dark": {
-    "mica-tint": "20%",
-    "acrylic-tint": "54%",
-    "acrylic-blur": "24px",
-    "acrylic-saturation": "145%",
+    "plastic-tint": "20%",
+    "frost-tint": "54%",
+    "frost-blur": "24px",
+    "frost-saturation": "145%",
     "glass-tint": "44%",
     "glass-blur": "20px",
     "glass-saturation": "165%",
@@ -28,7 +28,7 @@
     "content-surface": "var(--surfaceContainerLow)"
   },
   "shared": {
-    "acrylic-grain": ".035",
+    "frost-grain": ".035",
     "selected-tint": "100%",
     "reading-size": "16px",
     "reading-leading": "24px",

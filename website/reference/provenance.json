@@ -6,7 +6,7 @@
     {
       "source": "design/crystal/crystal-recipes.json",
       "copy": "reference/gather-crystal-recipes.json",
-      "sha256": "21cec9907b69d8a26e3b0bd01d8ae00de4cbf63dc62f6f09f2e2dc35d62ef20d"
+      "sha256": "9fcea2e28ff6f323b8bbee251c4b243b313371a7d69d3ac8a7d4d51064224aca"
     },
     {
       "source": "design/crystal/feedback-colors.json",
@@ -16,12 +16,7 @@
     {
       "source": "design/crystal/approved-baseline.md",
       "copy": "reference/gather-approved-baseline.md",
-      "sha256": "87cda0c7e86c3c04ca43be79282d4aead0dc854574b39030bbe9ad6406effb9e"
-    },
-    {
-      "source": "design/crystal/materials.md",
-      "copy": "reference/gather-materials.md",
-      "sha256": "a9cdaf1ce6d65e4e30dfe2c0571220148b3d91f388a3b21568b1373bfc73ccd5"
+      "sha256": "1fd53c2444ed3f42786148c89bc9b171ae988f595d10add66c6069b139926446"
     },
     {
       "source": "design/tokens.json",

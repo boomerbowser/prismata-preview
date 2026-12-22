@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16T16:53:01.649Z",
+  "date": "2026-12-22T00:50:09.202Z",
   "scope": "Token pairs, bounded composite models, normalization and exported theme behavior. Not a WCAG certification.",
   "checks": 4144,
   "minimum": 2.9482,
@@ -78,7 +78,7 @@
   ],
   "results": [
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.5437,
       "minimum": 4.5,
       "palette": "prism",
@@ -2678,7 +2678,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.5018,
       "minimum": 4.5,
       "palette": "prism",
@@ -5278,7 +5278,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.5399,
       "minimum": 4.5,
       "palette": "fuchsia",
@@ -7878,7 +7878,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.4684,
       "minimum": 4.5,
       "palette": "fuchsia",
@@ -10478,7 +10478,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.4993,
       "minimum": 4.5,
       "palette": "ember",
@@ -13078,7 +13078,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.4486,
       "minimum": 4.5,
       "palette": "ember",
@@ -15678,7 +15678,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.1917,
       "minimum": 4.5,
       "palette": "ion",
@@ -18278,7 +18278,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.5203,
       "minimum": 4.5,
       "palette": "ion",
@@ -20878,7 +20878,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.1159,
       "minimum": 4.5,
       "palette": "harbor",
@@ -23478,7 +23478,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.6119,
       "minimum": 4.5,
       "palette": "harbor",
@@ -26078,7 +26078,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.2145,
       "minimum": 4.5,
       "palette": "cobalt",
@@ -28678,7 +28678,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.537,
       "minimum": 4.5,
       "palette": "cobalt",
@@ -31278,7 +31278,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.2694,
       "minimum": 4.5,
       "palette": "graphite",
@@ -33878,7 +33878,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.4806,
       "minimum": 4.5,
       "palette": "graphite",
@@ -36478,7 +36478,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 15.2495,
       "minimum": 4.5,
       "palette": "fog",
@@ -39078,7 +39078,7 @@
       "kind": "foundation-composite"
     },
     {
-      "label": "Inactive Mica text",
+      "label": "Inactive Plastic text",
       "ratio": 14.5585,
       "minimum": 4.5,
       "palette": "fog",

@@ -31,8 +31,8 @@ const named=r=>AS_DRAWN.find(e=>e.palette===r.palette&&e.mode===r.mode&&e.label=
 function check(label,a,b,min,details){const ratio=C.contrast(a,b);const result={label,ratio:Number(ratio.toFixed(4)),minimum:min,...details};results.push(result);if(ratio+1e-9>=min)return;(named(result)?asDrawn:failures).push(result);}
 for(const palette of Object.keys(D.palettes))for(const mode of ['light','dark']){
  const p=D.palettes[palette].modes[mode],config={palette,mode};
- check('Inactive Mica text',p.text,D.material.micaInactive[mode],4.5,{palette,mode,kind:'inactive-foundation'});
- assert.equal(C.resolve(config,mode)['--pr-mica-inactive'],D.material.micaInactive[mode]);
+ check('Inactive Plastic text',p.text,D.material.plasticInactive[mode],4.5,{palette,mode,kind:'inactive-foundation'});
+ assert.equal(C.resolve(config,mode)['--pr-plastic-inactive'],D.material.plasticInactive[mode]);
  for(const pair of pairs(C.resolve(config,mode)))check(pair.pair,pair.foreground,pair.background,pair.floor,{palette,mode,kind:'baseline'});
  for(const pair of C.audit(config,mode))check(pair.label,pair.foreground,pair.background,pair.minimum,{palette,mode,kind:'solid'});
  for(const background of [p.surface,p.primarySoft])check('Compact control marker',p.primary,background,3,{palette,mode,kind:'control-marker'});

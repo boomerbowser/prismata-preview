@@ -34,6 +34,7 @@ const check = (name, fn) => {
    which is not Prismata's to own. The allowlist is short and each entry says
    what it is, so adding a width is an explicit decision. */
 const COMPONENT_WIDTHS = new Map([
+  [1259, 'the front page\'s headline and its 610px picture stop fitting side by side'],
   [1000, 'the documentation shell narrows its sidebar before the marketing shell does'],
   [860, 'the documentation shell drops its sidebar'],
   [700, 'the reference image strip goes from three across to two'],
